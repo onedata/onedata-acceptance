@@ -287,6 +287,26 @@ def assert_members_number_in_space_members_tile(
 
 
 @wt(
+    parsers.parse(
+        "user of {browser_id} sees that they belong to the space through "
+        '"{group_name}" group in space membership tile'
+    )
+)
+@repeat_failed(timeout=WAIT_FRONTEND)
+def assert_user_belongs_to_space_through_group_in_membership_tile(
+    selenium: SeleniumDrivers, browser_id: str, group_name: str
+) -> None:
+    driver = selenium[browser_id]
+    membership_tile = OZLoggedIn(driver).data.overview_page.membership_tile
+    visible_groups = [group.text for group in membership_tile.groups]
+
+    assert group_name in visible_groups, (
+        f'user membership through "{group_name}" group not found in space '
+        f"membership tile; visible groups: {visible_groups}"
+    )
+
+
+@wt(
     parsers.re(
         r'user of (?P<browser_id>.*) clicks on "(?P<member_name>.*)" '
         r"member relation menu button to "
