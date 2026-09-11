@@ -8,6 +8,10 @@ Feature: Multi Browser basic management of spaces ownership
     And initial groups configuration in "onezone" Onezone service:
       group1:
           owner: user1
+          groups:
+            - group2
+      group2:
+          owner: space-owner-user
     And initial spaces configuration in "onezone" Onezone service:
           space1:
               owner: space-owner-user
@@ -70,6 +74,14 @@ Feature: Multi Browser basic management of spaces ownership
     And user of browser1 clicks "Members" of "space2" space in the sidebar
 
     Then user of browser1 sees [you, owner, direct] status labels for "user1" user in space members subpage
+
+
+  Scenario: User sees space membership information as a member of a group
+    When user of browser1 clicks on "Data" in the main menu
+    And user of browser1 clicks "space2" on the spaces list in the sidebar
+    And user of browser1 clicks "Overview" of "space2" space in the sidebar
+    Then user of browser1 sees 1 direct, 2 effective groups and 1 direct, 2 effective users in space members tile
+    And user of browser1 sees that they belong to the space through "group1" group in space membership tile
 
 
   Scenario: Space creator becomes owner of space
