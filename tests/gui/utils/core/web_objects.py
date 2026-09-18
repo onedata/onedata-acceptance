@@ -1,7 +1,6 @@
 """Utils and fixtures to facilitate operations on various web objects in web GUI."""
 
 from collections.abc import Iterator, Sequence
-from typing import Optional, TypeVar
 
 from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.remote.webelement import WebElement as SeleniumWebElement
@@ -19,9 +18,6 @@ class PageObjectNotFoundError(RuntimeError):
     """Raised when an item cannot be found in a page-object sequence."""
 
 
-PageObjectT = TypeVar("PageObjectT", bound=PageObject)
-
-
 class ButtonPageObject(PageObject):
     object_name = "button"
     item_not_found_msg = "{text} btn not found in {parent}"
@@ -31,11 +27,6 @@ class ButtonPageObject(PageObject):
 
     def __call__(self) -> None:
         self.click()
-
-    def is_enabled(self) -> bool:
-        return self.web_elem.is_enabled() and element_has_class(
-            self.web_elem, "disabled"
-        )
 
     def is_active(self) -> bool:
         return element_has_class(self.web_elem, "active")
@@ -58,7 +49,7 @@ class PageObjectsSequence[PageObjectT: PageObject]:
         driver: WebDriver,
         items: Sequence[SeleniumWebElement],
         cls: type[PageObjectT],
-        parent: Optional[object] = None,
+        parent: object | None = None,
     ) -> None:
         self.driver = driver
         self.items = items
@@ -82,9 +73,8 @@ class PageObjectsSequence[PageObjectT: PageObject]:
             yield self.cls(self.driver, item, self.parent)
 
     def __reversed__(self) -> Iterator[PageObjectT]:
-        return (
-            self.cls(self.driver, item, self.parent) for item in reversed(self.items)
-        )
+        for item in reversed(self.items):
+            yield self.cls(self.driver, item, self.parent)
 
     def __getitem__(self, sel: int | str) -> PageObjectT:
         if isinstance(sel, int):
@@ -115,9 +105,7 @@ class PageObjectsSequence[PageObjectT: PageObject]:
         return len(self)
 
     def index(self, item_for_idx: object) -> int:
-        item_searched = (
-            item_for_idx.id if isinstance(item_for_idx, self.cls) else item_for_idx
-        )
+        item_searched = item_for_idx.id if isinstance(item_for_idx, self.cls) else item_for_idx
 
         for i, item in enumerate(self):
             if item.id == item_searched:
