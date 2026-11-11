@@ -49,7 +49,8 @@ from tests.utils.http_exceptions import HTTPBadRequest, HTTPConflict, HTTPNotFou
 from tests.utils.user_utils import Users
 
 EX_ERR_MSGS_REST = [
-    "Operation failed with POSIX error: enotsup.",
+    # the message holds the response body as JSON text, with its quotes escaped
+    r"The operation failed with the POSIX error \"enotsup\".",
     "This operation is not supported.",
 ]
 
@@ -280,7 +281,7 @@ def try_to_move_special_dir_by_id(
         with pytest.raises(HTTPNotFound) as exc_info:
             cdmi(hosts[host]["ip"], users[user].token).move_item_by_id(dir_id, "/new_name")
         error_message = str(exc_info.value)
-        assert "Operation failed with POSIX error: enoent." in error_message, (
+        assert r"The operation failed with the POSIX error \"enoent\"." in error_message, (
             f"Unexpected error occurred:\n {error_message}"
         )
     elif "oneclient" in client.lower():
