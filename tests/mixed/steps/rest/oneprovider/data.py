@@ -1,7 +1,7 @@
 """Utils to facilitate data operations in Oneprovider using REST API."""
 
 __author__ = "Michal Cwiertnia, Michal Stanisz"
-__copyright__ = "Copyright (C) 2017-2018 ACK CYFRONET AGH"
+__copyright__ = "Copyright (C) 2017-2018 Onedata (onedata.org)"
 __license__ = "This software is released under the MIT license cited in LICENSE.txt"
 
 from collections.abc import Iterable, Mapping
@@ -447,9 +447,9 @@ def set_posix_permissions_in_op_rest(
 
     if result == "fails":
         with pytest.raises(OPException):
-            file_api.set_attr(file_id, attribute={"mode": perm})
+            file_api.set_attr(file_id, attribute={"posixPermissions": perm})
     else:
-        file_api.set_attr(file_id, attribute={"mode": perm})
+        file_api.set_attr(file_id, attribute={"posixPermissions": perm})
 
 
 def get_time_for_file_in_op_rest(
