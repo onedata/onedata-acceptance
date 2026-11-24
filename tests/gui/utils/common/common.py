@@ -119,6 +119,7 @@ class _Toggle(PageObject):
 
 
 class _DropdownSelector(PageObject, ExpandableMixin):
+    search_input = Input("input.ember-power-select-search-input")
     selected = Label(".ember-power-select-trigger")
     options = WebItemsSequence("ul li", cls=ButtonWithTextPageObject)
     _toggle = WebElement('.ember-basic-dropdown-trigger[role="button"]')

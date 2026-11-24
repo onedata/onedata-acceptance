@@ -105,6 +105,7 @@ SEQUENCE_ELEMENT = rf'(?:{QUOTED_ELEMENT}|[^,\]"\n]+)'
 #   [abc def, ghi]         -> element 1: abc def   | element 2: ghi
 #   ["abc", "def ghi"]     -> element 1: abc       | element 2: def ghi
 #   ["abc, def", ghi]      -> element 1: abc, def  | element 2: ghi
+
 BRACKETED_SEQUENCE = rf"\[\s*{SEQUENCE_ELEMENT}" rf"(?:\s*,\s*{SEQUENCE_ELEMENT})*\s*\]"
 
 # An element sequence can be:
@@ -117,8 +118,20 @@ BRACKETED_SEQUENCE = rf"\[\s*{SEQUENCE_ELEMENT}" rf"(?:\s*,\s*{SEQUENCE_ELEMENT}
 #   [abc def, ghi]         -> element 1: abc def   | element 2: ghi
 #   ["abc", "def ghi"]     -> element 1: abc       | element 2: def ghi
 #   ["abc, def", ghi]      -> element 1: abc, def  | element 2: ghi
+
 ELEMENTS_SEQUENCE_PATTERN = (
     rf"(?:{QUOTED_ELEMENT}|{UNQUOTED_ELEMENT}|{BRACKETED_SEQUENCE}|{EMPTY_SEQUENCE})"
+)
+
+# A compact arithmetic sequence whose elements end in numbers.
+# Examples:
+#   group00, group01, ..., group50
+#   group001, group002, group003, ..., group940
+NUMBERED_ELEMENTS_SEQUENCE_PATTERN = (
+    rf"(?:{QUOTED_ELEMENT}|{UNQUOTED_ELEMENT})\s*,\s*"
+    rf"(?:{QUOTED_ELEMENT}|{UNQUOTED_ELEMENT})"
+    rf"(?:\s*,\s*(?:{QUOTED_ELEMENT}|{UNQUOTED_ELEMENT}))*"
+    rf"\s*,\s*\.\.\.\s*,\s*(?:{QUOTED_ELEMENT}|{UNQUOTED_ELEMENT})"
 )
 
 
@@ -126,6 +139,51 @@ def parse_elements_sequence(value: str) -> list[str]:
     if re.fullmatch(ELEMENTS_SEQUENCE_PATTERN, value) is None:
         raise ValueError(f"Invalid elements sequence: {value!r}")
     return parse_seq(value)
+
+
+def parse_numbered_elements_sequence(value: str) -> list[str]:
+    """Expand a compact sequence of elements with trailing numbers."""
+    if re.fullmatch(NUMBERED_ELEMENTS_SEQUENCE_PATTERN, value) is None:
+        raise ValueError(f"Invalid numbered elements sequence: {value!r}")
+
+    elements = parse_seq(value)
+    ellipsis_index = elements.index("...")
+    samples = elements[:ellipsis_index]
+    last_element = elements[ellipsis_index + 1]
+
+    parsed_elements: list[tuple[str, str]] = []
+    for element in [*samples, last_element]:
+        match = re.fullmatch(r"(?P<prefix>.*?)(?P<number>\d+)", element)
+        if match is None:
+            raise ValueError(f"Sequence element must end in a number: {element!r}")
+        parsed_elements.append((match.group("prefix"), match.group("number")))
+
+    prefix, first_number_text = parsed_elements[0]
+    if any(element_prefix != prefix for element_prefix, _ in parsed_elements[1:]):
+        raise ValueError(f"Sequence elements have different prefixes: {value!r}")
+
+    number_width = len(first_number_text)
+    numbers = [int(number_text) for _, number_text in parsed_elements]
+    for (_, number_text), number in zip(parsed_elements, numbers, strict=True):
+        if number_text != f"{number:0{number_width}d}":
+            raise ValueError(f"Sequence elements use inconsistent zero-padding: {value!r}")
+
+    step = numbers[1] - numbers[0]
+    if step == 0:
+        raise ValueError(f"Sequence step cannot be zero: {value!r}")
+
+    for position, number in enumerate(numbers[2:-1], start=2):
+        expected_number = numbers[0] + position * step
+        if number != expected_number:
+            raise ValueError(f"Sequence samples do not form an arithmetic sequence: {value!r}")
+
+    last_number = numbers[-1]
+    distance = last_number - numbers[0]
+    if distance * step < 0 or distance % step != 0:
+        raise ValueError(f"Sequence endpoint is not reachable: {value!r}")
+
+    stop = last_number + (1 if step > 0 else -1)
+    return [f"{prefix}{number:0{number_width}d}" for number in range(numbers[0], stop, step)]
 
 
 def parse_time(value: str) -> datetime:
