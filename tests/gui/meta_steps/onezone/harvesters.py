@@ -364,24 +364,18 @@ def change_privilege_config_in_harvester(
     option: str,
 ) -> None:
     where: MembersParentType = "harvester"
-    list_type = "user"
+    member_type = "user"
     menu_option = "Members"
 
     click_on_option_of_harvester_on_left_sidebar_menu(
         selenium, browser_id, harvester_name, menu_option
     )
-    click_element_in_members_list(
-        selenium,
-        browser_id,
-        user_name,
-        where,
-        list_type + "s",
-    )
+    click_element_in_members_list(selenium, browser_id, where, member_type, user_name)
     try_setting_privileges_in_members_subpage(
         selenium,
         browser_id,
         user_name,
-        list_type,
+        member_type,
         where,
         config,
         option,

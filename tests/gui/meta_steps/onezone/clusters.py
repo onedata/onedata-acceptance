@@ -136,12 +136,11 @@ def change_privilege_config_in_cluster(
     config: str,
 ) -> None:
     member_type = "user"
-    list_type = "users"
     option = "sets"
     cluster = "oneprovider-1"
 
     wt_click_on_subitem_for_item(selenium, [browser_id], "CLUSTERS", "Members", cluster, hosts)
-    click_element_in_members_list(selenium, browser_id, user_name, where, list_type)
+    click_element_in_members_list(selenium, browser_id, where, member_type, user_name)
     see_privileges_for_member(selenium, browser_id, where, member_type, user_name)
     try_setting_privileges_in_members_subpage(
         selenium,

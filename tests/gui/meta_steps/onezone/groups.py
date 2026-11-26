@@ -229,11 +229,10 @@ def leave_groups_using_op_gui(selenium: SeleniumDrivers, user: str, group_list: 
 
 def _open_member_from_list(selenium: SeleniumDrivers, user: str, parent: str) -> None:
     where: MembersParentType = "group"
-    list_type = "users"
     subpage = "members"
 
     open_group_subpage(selenium, user, parent, subpage)
-    click_element_in_members_list(selenium, user, user, where, list_type)
+    click_element_in_members_list(selenium, user, where, "user", user)
 
 
 def assert_subgroups_using_op_gui(

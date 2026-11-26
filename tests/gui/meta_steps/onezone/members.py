@@ -6,6 +6,11 @@ __author__ = "Katarzyna Such"
 __copyright__ = "Copyright (C) 2021 ACK CYFRONET AGH"
 __license__ = "This software is released under the MIT license cited in LICENSE.txt"
 
+from typing import get_args
+
+import yaml
+
+from tests.gui.meta_steps.onezone.common import get_membership_paths
 from tests.gui.steps.common.common import get_onezone_subpage
 from tests.gui.steps.common.notifies import dismiss_notifies_if_present
 from tests.gui.steps.modals.modal import (
@@ -13,6 +18,7 @@ from tests.gui.steps.modals.modal import (
     click_modal_button,
     wt_wait_for_modal_to_appear,
 )
+from tests.gui.steps.onepanel.common import wt_click_on_subitem_for_item
 from tests.gui.steps.onezone.groups import open_group_subpage
 from tests.gui.steps.onezone.members import (
     assert_member_is_in_parent_members_list,
@@ -25,6 +31,7 @@ from tests.gui.steps.onezone.members import (
     click_on_bulk_edit,
     click_on_option_in_members_list_menu,
     click_remove_member_option,
+    find_members_page,
     open_members_page_for_parent,
     see_privileges_for_member,
     set_privileges_in_members_subpage_on_modal,
@@ -33,7 +40,7 @@ from tests.gui.steps.onezone.members import (
 from tests.gui.steps.onezone.spaces import click_on_option_of_space_on_left_sidebar_menu
 from tests.gui.type_definitions import MembersParentType, MemberType, TmpMemory
 from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence
-from tests.type_definitions import SeleniumDrivers
+from tests.type_definitions import Hosts, SeleniumDrivers
 from tests.utils.bdd_utils import parsers, wt
 
 
@@ -82,17 +89,16 @@ def fail_to_set_privileges_using_op_gui(
     user: str,
     space_name: str,
     member_name: str,
-    member_type: str,
+    member_type: MemberType,
     config: str,
     selenium: SeleniumDrivers,
 ) -> None:
     button = "Members"
     option = "fails to set"
-    list_type = "users"
     where: MembersParentType = "space"
 
     click_on_option_of_space_on_left_sidebar_menu(selenium, user, space_name, button)
-    click_element_in_members_list(selenium, user, member_name, where, list_type)
+    click_element_in_members_list(selenium, user, where, member_type, member_name)
     try_setting_privileges_in_members_subpage(
         selenium,
         user,
@@ -108,15 +114,14 @@ def assert_privileges_in_space_using_op_gui(
     user: str,
     space_name: str,
     member_name: str,
-    member_type: str,
+    member_type: MemberType,
     config: str,
     selenium: SeleniumDrivers,
 ) -> None:
     option = "Members"
-    list_type = "users"
     where: MembersParentType = "space"
     click_on_option_of_space_on_left_sidebar_menu(selenium, user, space_name, option)
-    click_element_in_members_list(selenium, user, member_name, where, list_type)
+    click_element_in_members_list(selenium, user, where, member_type, member_name)
     assert_privileges_in_members_subpage(
         selenium,
         user,
@@ -212,11 +217,11 @@ def choose_member_and_set_privileges_on_groups_subpage(
     group_name: str,
     browser_id: str,
     member_name: str,
-    member_type: str,
+    member_type: MemberType,
     config: str,
 ) -> None:
     open_group_subpage(selenium, browser_id, group_name, "members")
-    click_element_in_members_list(selenium, browser_id, member_name, "group", f"{member_type}s")
+    click_element_in_members_list(selenium, browser_id, "group", member_type, member_name)
     see_privileges_for_member(selenium, browser_id, "group", member_type, member_name)
     click_member_checkbox(selenium, browser_id, member_name, f"{member_type}s")
     click_on_bulk_edit(browser_id, selenium)
@@ -236,12 +241,51 @@ def choose_member_and_assert_privileges_on_groups_subpage(
     group_name: str,
     browser_id: str,
     member_name: str,
-    member_type: str,
+    member_type: MemberType,
     option: str,
     config: str,
 ) -> None:
     open_group_subpage(selenium, browser_id, group_name, "members")
-    click_element_in_members_list(selenium, browser_id, member_name, "group", f"{member_type}s")
+    click_element_in_members_list(selenium, browser_id, "group", member_type, member_name)
     assert_privileges_in_members_subpage(
         selenium, browser_id, member_name, member_type, "group", config, option
     )
+
+
+MEMBERS_PARENT_TYPE_PATTERN = "|".join(get_args(MembersParentType.__value__))
+
+
+@wt(
+    parsers.re(
+        r"user of (?P<browser_id>\w+) sees following membership rows for "
+        r'(?P<member_type>user|group) "(?P<member_name>[^"]+)" '
+        rf"in (?P<parent_type>{MEMBERS_PARENT_TYPE_PATTERN}) "
+        r'"(?P<parent_name>[^"]+)" members subpage:\n(?P<config>[\s\S]*)'
+    )
+)
+def assert_presence_of_given_membership_rows(
+    selenium: SeleniumDrivers,
+    browser_id: str,
+    member_type: MemberType,
+    member_name: str,
+    parent_type: MembersParentType,
+    parent_name: str,
+    config: str,
+    hosts: Hosts,
+) -> None:
+    driver = selenium[browser_id]
+    if parent_type == "cluster":
+        wt_click_on_subitem_for_item(
+            selenium, [browser_id], "CLUSTERS", "Members", parent_name, hosts
+        )
+    else:
+        main_page = get_onezone_subpage(driver, change_to_tab_name(parent_type))
+        open_members_page_for_parent(driver, main_page, parent_type, parent_name)
+
+    click_element_in_members_list(selenium, browser_id, parent_type, member_type, member_name)
+    records = find_members_page(driver, parent_type).memberships
+    actual_paths = get_membership_paths(driver, records)
+
+    for row in yaml.safe_load(config):
+        expected_path = [name.strip() for name in row.split("->")]
+        assert expected_path in actual_paths, f"Missing membership path: {expected_path!r}"
