@@ -151,10 +151,9 @@ def write_to_file_in_op_in_space_with_alias(
 
 
 @wt(
-    parsers.re(
-        r'using (?P<client>.*), (?P<user>\w+) reads "(?P<content>.*)" from '
-        r'file named "(?P<file_name>.*)" in space with test alias '
-        r'"(?P<alias>.*)" in (?P<host>.*)'
+    parsers.parse(
+        'using {client}, {user} reads "{content}" from file named "{file_name}" '
+        'in space with test alias "{alias}" in {host}'
     )
 )
 def read_from_file_in_op_in_space_with_alias(
@@ -171,6 +170,29 @@ def read_from_file_in_op_in_space_with_alias(
         oneclient_host = change_client_name_to_hostname(client_lower)
         full_path = create_path_for_item_in_space_with_alias(space_aliases, alias, file_name)
         multi_reg_file_steps.read_text(user, str(content), full_path, oneclient_host, users)
+    else:
+        raise NoSuchClientException(f"Client: {client} not found")
+
+
+@wt(
+    parsers.parse(
+        'using {client}, {user} cannot read file named "{file_name}" '
+        'in space with test alias "{alias}" in {host}'
+    )
+)
+def cannot_read_file_in_op_in_space_with_alias(
+    client: str,
+    user: str,
+    users: Users,
+    file_name: str,
+    alias: str,
+    space_aliases: SpaceAliases,
+) -> None:
+    client_lower = client.lower()
+    if "oneclient" in client_lower:
+        oneclient_host = change_client_name_to_hostname(client_lower)
+        full_path = create_path_for_item_in_space_with_alias(space_aliases, alias, file_name)
+        multi_reg_file_steps.cannot_read(user, full_path, oneclient_host, users)
     else:
         raise NoSuchClientException(f"Client: {client} not found")
 
