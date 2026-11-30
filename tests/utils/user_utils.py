@@ -171,7 +171,7 @@ class User:
 
         return rpyc_connection
 
-    @repeat_failed(attempts=10, interval=1, exceptions=ConnectionRefusedError)
+    @repeat_failed(timeout=60, interval=1, exceptions=ConnectionRefusedError)
     def _connect_to_rpyc(self, ip: str, port: int) -> RpycConnectionLike:
         return cast(RpycConnectionLike, rpyc.classic.connect(ip, port=port))
 
