@@ -1,5 +1,9 @@
 """Meta-steps for managing automation inventory members in the Onezone GUI."""
 
+__author__ = "Jakub Karczewski"
+__copyright__ = "Copyright (C) 2026 Onedata (onedata.org)"
+__license__ = "This software is released under the MIT license cited in LICENSE.txt"
+
 from tests.gui.steps.common.copy_paste import send_copied_item_to_other_users
 from tests.gui.steps.modals.modal import close_modal
 from tests.gui.steps.onezone.automation.automation_basic import go_to_inventory_subpage
