@@ -287,5 +287,8 @@ def assert_presence_of_given_membership_rows(
     actual_paths = get_membership_paths(driver, records)
 
     for row in yaml.safe_load(config):
-        expected_path = [name.strip() for name in row.split("->")]
-        assert expected_path in actual_paths, f"Missing membership path: {expected_path!r}"
+        alternatives = row["at least one of"] if isinstance(row, dict) else [row]
+        expected_paths = [[name.strip() for name in path.split("->")] for path in alternatives]
+        assert any(path in actual_paths for path in expected_paths), (
+            f"Expected at least one membership path from {expected_paths!r}, found {actual_paths!r}"
+        )

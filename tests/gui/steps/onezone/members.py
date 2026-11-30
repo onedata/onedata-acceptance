@@ -11,7 +11,11 @@ import time
 from typing import Any, Literal, Protocol, cast
 
 import yaml
-from selenium.common.exceptions import NoSuchElementException, TimeoutException
+from selenium.common.exceptions import (
+    NoSuchElementException,
+    StaleElementReferenceException,
+    TimeoutException,
+)
 from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.support.ui import WebDriverWait
@@ -57,7 +61,12 @@ from tests.gui.utils.core.web_objects import (
 )
 from tests.gui.utils.generic import transform
 from tests.gui.utils.onezone.generic_page import SidebarPanelPage
-from tests.gui.utils.onezone.members_subpage import MembershipRow, MembersPage
+from tests.gui.utils.onezone.members_subpage import (
+    MembershipRow,
+    MembersList,
+    MembersPage,
+    PagesControl,
+)
 from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence
 from tests.type_definitions import Hosts, SeleniumDrivers
 from tests.utils.bdd_utils import parsers, wt
@@ -402,13 +411,70 @@ def click_element_in_members_list(
 ) -> None:
     driver = selenium[browser_id]
     page = find_members_page(driver, parent_type)
+    members_list: MembersList = getattr(page, f"{member_type}s")
+    wait = WebDriverWait(
+        driver, WAIT_FRONTEND, ignored_exceptions=(StaleElementReferenceException,)
+    )
 
-    members_list = getattr(page, f"{member_type}s").items
-    for member in members_list:
-        if member.is_opened():
-            member.header.click()
+    pages_control: PagesControl | None = None
+    with contextlib.suppress(NoSuchElementException):
+        pages_control = members_list.pages_control
 
-    members_list[member_name].click()
+    if pages_control is not None and pages_control.current_page > 1:
+        # reset page to the first
+        pages_control.first_page.click()
+        wait.until(lambda _: members_list.pages_control.current_page == 1)
+
+    seen_member_names: set[str] = set()
+    while True:
+        for member in members_list.get_visible_members():
+            # close all opened members, because they extend the view
+            if member.is_opened():
+                member.header.click()
+
+        members = members_list.get_visible_members()
+        member_names = {member.name for member in members}
+        if member_name in member_names:
+            members_list.items[member_name].click()
+            return
+
+        if members:
+            seen_member_names.update(member_names)
+            # scroll into the view of last visible member
+            driver.execute_script("arguments[0].scrollIntoView(true);", members[-1].web_elem)
+
+            try:
+                # Wait for a member name we haven’t seen on this page.
+                wait.until(
+                    lambda _: set(members_list.get_visible_member_names()) - seen_member_names
+                )
+                continue
+            except TimeoutException:
+                pass
+
+        if pages_control is None:
+            # there is no pagination for this list
+            break
+
+        pages_control = members_list.pages_control
+        current_page = pages_control.current_page
+        if current_page == pages_control.pages_count:
+            # we reached last page
+            break
+
+        pages_control.next_page.click()
+        # wait for displayed page number to change for the next
+        wait.until(
+            lambda _, expected_page=current_page + 1: (
+                members_list.pages_control.current_page == expected_page
+            )
+        )
+        # Reset the seen names for the new page.
+        seen_member_names.clear()
+
+    raise NoSuchElementException(
+        f'Could not find {member_type} "{member_name}" in the {parent_type} members list'
+    )
 
 
 @wt(
