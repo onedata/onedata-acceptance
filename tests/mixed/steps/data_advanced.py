@@ -217,10 +217,6 @@ def remove_space_with_alias_in_oz(
         user_client = login_to_oz(user, users[user].password, hosts[host]["hostname"])
         space_api = SpaceApi(user_client)
         space_api.remove_space(space_aliases[alias]["sid"])
-        # Keep the alias because some scenarios verify that an already mounted
-        # Oneclient cannot still access the removed space through its cached,
-        # id-annotated path.  It must not, however, make active spaces with the
-        # same name look ambiguous.
         space_aliases[alias]["removed"] = True
     else:
         raise NoSuchClientException(f"Client: {client} not found")
