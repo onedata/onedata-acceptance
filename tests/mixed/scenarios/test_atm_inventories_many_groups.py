@@ -8,6 +8,7 @@ import pytest
 from pytest_bdd import scenarios
 
 from tests.gui.meta_steps.onezone.automation.inventory_members import *
+from tests.gui.meta_steps.onezone.members import *
 from tests.gui.meta_steps.onezone.tokens import *
 from tests.gui.steps.common.browser_creation import *
 from tests.gui.steps.common.copy_paste import *
