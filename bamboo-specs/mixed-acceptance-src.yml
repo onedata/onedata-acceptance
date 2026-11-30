@@ -61,6 +61,7 @@ stages:
         - Access tokens
         - Access tokens id caveats
         - Access tokens path caveats
+        - atm inventories many groups
         - ACL one entry
         - ACL two entries
         - File details API
@@ -393,6 +394,22 @@ Access tokens path caveats:
         <<: *run-acceptance-tests
         scripts:
           - make SUITE=test_access_tokens_path_caveats test_mixed_src
+
+atm inventories many groups:
+  <<: *acceptance-mixed-tests-in-chrome-job
+  key: CAIMG
+  tasks:
+    - script: *clear-env
+    - script: *restart-minikube
+    - checkout: *checkout-default-repository
+    - script: *init-submodules
+    - script: *quarantine-hack-pull-surefire
+    - script: *download-artifacts
+    - script: *build-swaggers
+    - script:
+        <<: *run-acceptance-tests
+        scripts:
+          - make SUITE=test_atm_inventories_many_groups test_mixed_src
 
 ACL one entry:
   <<: *acceptance-mixed-tests-in-chrome-job
