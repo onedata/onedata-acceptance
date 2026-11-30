@@ -421,14 +421,13 @@ def click_element_in_members_list(
         pages_control = members_list.pages_control
 
     if pages_control is not None and pages_control.current_page > 1:
-        # reset page to the first
         pages_control.first_page.click()
         wait.until(lambda _: members_list.pages_control.current_page == 1)
 
     seen_member_names: set[str] = set()
     while True:
         for member in members_list.get_visible_members():
-            # close all opened members, because they extend the view
+            # Expanded rows affect which members are visible.
             if member.is_opened():
                 member.header.click()
 
@@ -440,7 +439,6 @@ def click_element_in_members_list(
 
         if members:
             seen_member_names.update(member_names)
-            # scroll into the view of last visible member
             driver.execute_script("arguments[0].scrollIntoView(true);", members[-1].web_elem)
 
             try:
@@ -453,23 +451,19 @@ def click_element_in_members_list(
                 pass
 
         if pages_control is None:
-            # there is no pagination for this list
             break
 
         pages_control = members_list.pages_control
         current_page = pages_control.current_page
         if current_page == pages_control.pages_count:
-            # we reached last page
             break
 
         pages_control.next_page.click()
-        # wait for displayed page number to change for the next
         wait.until(
             lambda _, expected_page=current_page + 1: (
                 members_list.pages_control.current_page == expected_page
             )
         )
-        # Reset the seen names for the new page.
         seen_member_names.clear()
 
     raise NoSuchElementException(

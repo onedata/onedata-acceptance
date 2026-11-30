@@ -163,6 +163,7 @@ class MembersPage(PageObject):
     lack_users_view_privileges = WebElement(".row.user-list-row .alert")
 
     token = WebItem(".invitation-token-presenter", cls=InvitationTokenArea)
+    memberships_limit_info = Label(".membership-row.limit-info")
     memberships = WebItemsSequence(".membership-visualiser .membership-row", cls=MembershipRow)
 
     forbidden_alert = WebElement(".alert.forbidden")

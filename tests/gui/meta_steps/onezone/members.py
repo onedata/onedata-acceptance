@@ -39,6 +39,7 @@ from tests.gui.steps.onezone.members import (
 )
 from tests.gui.steps.onezone.spaces import click_on_option_of_space_on_left_sidebar_menu
 from tests.gui.type_definitions import MembersParentType, MemberType, TmpMemory
+from tests.gui.utils.onezone.members_subpage import MembersPage
 from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence
 from tests.type_definitions import Hosts, SeleniumDrivers
 from tests.utils.bdd_utils import parsers, wt
@@ -255,6 +256,28 @@ def choose_member_and_assert_privileges_on_groups_subpage(
 MEMBERS_PARENT_TYPE_PATTERN = "|".join(get_args(MembersParentType.__value__))
 
 
+def open_member_in_members_list(
+    selenium: SeleniumDrivers,
+    browser_id: str,
+    parent_type: MembersParentType,
+    parent_name: str,
+    member_type: MemberType,
+    member_name: str,
+    hosts: Hosts,
+) -> MembersPage:
+    driver = selenium[browser_id]
+    if parent_type == "cluster":
+        wt_click_on_subitem_for_item(
+            selenium, [browser_id], "CLUSTERS", "Members", parent_name, hosts
+        )
+    else:
+        main_page = get_onezone_subpage(driver, change_to_tab_name(parent_type))
+        open_members_page_for_parent(driver, main_page, parent_type, parent_name)
+
+    click_element_in_members_list(selenium, browser_id, parent_type, member_type, member_name)
+    return find_members_page(driver, parent_type)
+
+
 @wt(
     parsers.re(
         r"user of (?P<browser_id>\w+) sees following membership rows for "
@@ -274,17 +297,10 @@ def assert_presence_of_given_membership_rows(
     hosts: Hosts,
 ) -> None:
     driver = selenium[browser_id]
-    if parent_type == "cluster":
-        wt_click_on_subitem_for_item(
-            selenium, [browser_id], "CLUSTERS", "Members", parent_name, hosts
-        )
-    else:
-        main_page = get_onezone_subpage(driver, change_to_tab_name(parent_type))
-        open_members_page_for_parent(driver, main_page, parent_type, parent_name)
-
-    click_element_in_members_list(selenium, browser_id, parent_type, member_type, member_name)
-    records = find_members_page(driver, parent_type).memberships
-    actual_paths = get_membership_paths(driver, records)
+    members_page = open_member_in_members_list(
+        selenium, browser_id, parent_type, parent_name, member_type, member_name, hosts
+    )
+    actual_paths = get_membership_paths(driver, members_page.memberships)
 
     for row in yaml.safe_load(config):
         alternatives = row["at least one of"] if isinstance(row, dict) else [row]
@@ -292,3 +308,31 @@ def assert_presence_of_given_membership_rows(
         assert any(path in actual_paths for path in expected_paths), (
             f"Expected at least one membership path from {expected_paths!r}, found {actual_paths!r}"
         )
+
+
+@wt(
+    parsers.re(
+        r"user of (?P<browser_id>\w+) sees message about limit of displayed membership paths for "
+        r'(?P<member_type>user|group) "(?P<member_name>[^"]+)" '
+        rf"in (?P<parent_type>{MEMBERS_PARENT_TYPE_PATTERN}) "
+        r'"(?P<parent_name>[^"]+)" members subpage'
+    )
+)
+def assert_membership_paths_limit_message_displayed(
+    selenium: SeleniumDrivers,
+    browser_id: str,
+    parent_type: MembersParentType,
+    parent_name: str,
+    member_type: MemberType,
+    member_name: str,
+    hosts: Hosts,
+) -> None:
+    members_page = open_member_in_members_list(
+        selenium, browser_id, parent_type, parent_name, member_type, member_name, hosts
+    )
+    expected_message = "Limit reached — showing first 10 results."
+    displayed_message = members_page.memberships_limit_info
+
+    assert displayed_message == expected_message, (
+        f"Message: {displayed_message} is not as expected: {expected_message}"
+    )
