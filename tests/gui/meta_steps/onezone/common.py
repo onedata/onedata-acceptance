@@ -271,7 +271,8 @@ def get_membership_paths(
             ".membership-row-element.membership-block",
         )
         relations = [elem.text.split()[0] for elem in elements if elem.text]
-        all_relations.append(relations)
+        if relations:
+            all_relations.append(relations)
     return all_relations
 
 
