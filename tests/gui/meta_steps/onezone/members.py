@@ -6,10 +6,18 @@ __author__ = "Katarzyna Such"
 __copyright__ = "Copyright (C) 2021 ACK CYFRONET AGH"
 __license__ = "This software is released under the MIT license cited in LICENSE.txt"
 
+import contextlib
 from typing import get_args
 
 import yaml
+from selenium.common.exceptions import (
+    NoSuchElementException,
+    StaleElementReferenceException,
+    TimeoutException,
+)
+from selenium.webdriver.support.ui import WebDriverWait
 
+from tests.gui.constants import WAIT_FRONTEND
 from tests.gui.meta_steps.onezone.common import get_membership_paths
 from tests.gui.steps.common.common import get_onezone_subpage
 from tests.gui.steps.common.notifies import dismiss_notifies_if_present
@@ -25,7 +33,6 @@ from tests.gui.steps.onezone.members import (
     assert_membership_access_denied_message_and_bulk_edit_button,
     assert_privileges_in_members_subpage,
     change_to_tab_name,
-    click_element_in_members_list,
     click_member_checkbox,
     click_member_menu,
     click_on_bulk_edit,
@@ -39,10 +46,86 @@ from tests.gui.steps.onezone.members import (
 )
 from tests.gui.steps.onezone.spaces import click_on_option_of_space_on_left_sidebar_menu
 from tests.gui.type_definitions import MembersParentType, MemberType, TmpMemory
-from tests.gui.utils.onezone.members_subpage import MembersPage
+from tests.gui.utils.onezone.members_subpage import MembersList, MembersPage, PagesControl
 from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence
 from tests.type_definitions import Hosts, SeleniumDrivers
 from tests.utils.bdd_utils import parsers, wt
+
+
+def click_element_in_members_list(
+    selenium: SeleniumDrivers,
+    browser_id: str,
+    parent_type: MembersParentType,
+    member_type: MemberType,
+    member_name: str,
+) -> None:
+    driver = selenium[browser_id]
+    page = find_members_page(driver, parent_type)
+    members_list: MembersList = getattr(page, f"{member_type}s")
+    wait = WebDriverWait(
+        driver, WAIT_FRONTEND, ignored_exceptions=(StaleElementReferenceException,)
+    )
+
+    pages_control: PagesControl | None = None
+    with contextlib.suppress(NoSuchElementException):
+        pages_control = members_list.pages_control
+
+    if pages_control is not None and pages_control.current_page > 1:
+        pages_control.first_page.click()
+        wait.until(lambda _: members_list.pages_control.current_page == 1)
+
+    seen_member_names: set[str] = set()
+    while True:
+        for member in members_list.get_visible_members():
+            # Expanded rows affect which members are visible.
+            if member.is_opened():
+                if member_name == member.name:
+                    return
+                member.header.click()
+
+        members = members_list.get_visible_members()
+        member_names = {member.name for member in members}
+
+        if member_name in member_names:
+            members_list.items[member_name].click()
+            return
+
+        if members:
+            seen_member_names.update(member_names)
+            driver.execute_script("arguments[0].scrollIntoView(true);", members[-1].web_elem)
+
+            try:
+                # Wait for a member name we haven’t seen on this page.
+                wait.until(
+                    lambda _: set(members_list.get_visible_member_names()) - seen_member_names
+                )
+                continue
+            except TimeoutException:
+                pass
+
+        # Check for another page when scrolling finds no new members
+        # or the current page is empty.
+        if pages_control is None:
+            break
+
+        pages_control = members_list.pages_control
+        current_page = pages_control.current_page
+        if current_page == pages_control.pages_count:
+            break
+
+        # The pagination controls show that another page exists.
+        pages_control.next_page.click()
+        wait.until(
+            lambda _, expected_page=current_page + 1: (
+                members_list.pages_control.current_page == expected_page
+            )
+        )
+        seen_member_names.clear()
+
+    raise NoSuchElementException(
+        f'Could not find {member_type} "{member_name}" in the {parent_type} members list'
+    )
+
 
 
 @wt(

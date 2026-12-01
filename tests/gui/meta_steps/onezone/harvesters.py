@@ -13,6 +13,7 @@ from selenium.common.exceptions import (
 )
 
 from tests.gui.constants import WAIT_FRONTEND
+from tests.gui.meta_steps.onezone.members import click_element_in_members_list
 from tests.gui.steps.common.copy_paste import send_copied_item_to_other_users
 from tests.gui.steps.common.notifies import is_notify_popup_visible_and_close_all_alert_popups
 from tests.gui.steps.modals.modal import click_modal_button, close_modal
@@ -48,7 +49,6 @@ from tests.gui.steps.onezone.harvesters.indices import (
     uncheck_toggles_on_create_index_page,
 )
 from tests.gui.steps.onezone.members import (
-    click_element_in_members_list,
     click_on_option_in_members_list_menu,
     click_on_option_of_harvester_on_left_sidebar_menu,
     copy_token_from_modal,

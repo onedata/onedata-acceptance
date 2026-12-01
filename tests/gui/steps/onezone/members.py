@@ -13,7 +13,6 @@ from typing import Any, Literal, Protocol, cast
 import yaml
 from selenium.common.exceptions import (
     NoSuchElementException,
-    StaleElementReferenceException,
     TimeoutException,
 )
 from selenium.webdriver.common.by import By
@@ -65,7 +64,6 @@ from tests.gui.utils.onezone.members_subpage import (
     MembershipRow,
     MembersList,
     MembersPage,
-    PagesControl,
 )
 from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence
 from tests.type_definitions import Hosts, SeleniumDrivers
@@ -406,85 +404,11 @@ def change_member_row_expansion(
     member_name: str,
 ) -> None:
     if action == "opens":
+        from tests.gui.meta_steps.onezone.members import click_element_in_members_list
+
         click_element_in_members_list(selenium, browser_id, parent_type, member_type, member_name)
     else:
         close_element_in_members_list(selenium, browser_id, parent_type, member_type, member_name)
-
-
-@repeat_failed(timeout=WAIT_BACKEND)
-def click_element_in_members_list(
-    selenium: SeleniumDrivers,
-    browser_id: str,
-    parent_type: MembersParentType,
-    member_type: MemberType,
-    member_name: str,
-) -> None:
-    driver = selenium[browser_id]
-    page = find_members_page(driver, parent_type)
-    members_list: MembersList = getattr(page, f"{member_type}s")
-    wait = WebDriverWait(
-        driver, WAIT_FRONTEND, ignored_exceptions=(StaleElementReferenceException,)
-    )
-
-    pages_control: PagesControl | None = None
-    with contextlib.suppress(NoSuchElementException):
-        pages_control = members_list.pages_control
-
-    if pages_control is not None and pages_control.current_page > 1:
-        pages_control.first_page.click()
-        wait.until(lambda _: members_list.pages_control.current_page == 1)
-
-    seen_member_names: set[str] = set()
-    while True:
-        for member in members_list.get_visible_members():
-            # Expanded rows affect which members are visible.
-            if member.is_opened():
-                if member_name == member.name:
-                    return
-                member.header.click()
-
-        members = members_list.get_visible_members()
-        member_names = {member.name for member in members}
-
-        if member_name in member_names:
-            members_list.items[member_name].click()
-            return
-
-        if members:
-            seen_member_names.update(member_names)
-            driver.execute_script("arguments[0].scrollIntoView(true);", members[-1].web_elem)
-
-            try:
-                # Wait for a member name we haven’t seen on this page.
-                wait.until(
-                    lambda _: set(members_list.get_visible_member_names()) - seen_member_names
-                )
-                continue
-            except TimeoutException:
-                pass
-
-        # Check for another page when scrolling finds no new members
-        # or the current page is empty.
-        if pages_control is None:
-            break
-
-        pages_control = members_list.pages_control
-        current_page = pages_control.current_page
-        if current_page == pages_control.pages_count:
-            break
-
-        # The pagination controls show that another page exists.
-        pages_control.next_page.click()
-        wait.until(
-            lambda _, expected_page=current_page + 1: (
-                members_list.pages_control.current_page == expected_page
-            )
-        )
-        seen_member_names.clear()
-
-    raise NoSuchElementException(
-        f'Could not find {member_type} "{member_name}" in the {parent_type} members list'
-    )
 
 
 @wt(
@@ -1203,6 +1127,8 @@ def assert_privilege_config_for_user(
     target: MemberType,
     hosts: Hosts,
 ) -> None:
+    from tests.gui.meta_steps.onezone.members import click_element_in_members_list
+
     list_type = target + "s"
 
     option = item_type + "s" if item_type != "inventory" else "automation"

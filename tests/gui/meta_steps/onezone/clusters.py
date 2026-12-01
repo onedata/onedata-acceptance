@@ -18,7 +18,10 @@ from selenium.common.exceptions import (
 )
 
 from tests.gui.constants import WAIT_FRONTEND
-from tests.gui.meta_steps.onezone.members import remove_member_from_parent
+from tests.gui.meta_steps.onezone.members import (
+    click_element_in_members_list,
+    remove_member_from_parent,
+)
 from tests.gui.meta_steps.onezone.tokens import consume_token_from_copied_token
 from tests.gui.steps.common.copy_paste import send_copied_item_to_other_users
 from tests.gui.steps.common.miscellaneous import click_option_in_popup_text_menu
@@ -37,7 +40,6 @@ from tests.gui.steps.onezone.harvesters.discovery import (
     choose_element_from_dropdown_in_add_element_modal,
 )
 from tests.gui.steps.onezone.members import (
-    click_element_in_members_list,
     click_on_option_in_members_list_menu,
     copy_token_from_modal,
     see_privileges_for_member,
