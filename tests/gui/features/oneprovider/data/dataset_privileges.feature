@@ -26,7 +26,7 @@ Feature: Dataset browser tests using user who is not the owner of a space
     When user of space_owner_browser creates dataset for item "dir1" in "space1"
 
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: False
@@ -41,7 +41,7 @@ Feature: Dataset browser tests using user who is not the owner of a space
     When user of space_owner_browser clicks "space1" on the spaces list in the sidebar
 
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: False
@@ -58,7 +58,7 @@ Feature: Dataset browser tests using user who is not the owner of a space
     When user of space_owner_browser creates dataset for item "dir1" in "space1"
 
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: False
@@ -73,7 +73,7 @@ Feature: Dataset browser tests using user who is not the owner of a space
     When user of space_owner_browser creates dataset for item "dir1" in "space1"
 
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: False
@@ -90,7 +90,7 @@ Feature: Dataset browser tests using user who is not the owner of a space
     When user of space_owner_browser creates dataset for item "dir1" in "space1"
 
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: False
@@ -104,7 +104,7 @@ Feature: Dataset browser tests using user who is not the owner of a space
   Scenario: User successfully creates dataset if he has manage datasets privilege
     When user of space_owner_browser clicks "space1" on the spaces list in the sidebar
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: Partially
@@ -119,7 +119,7 @@ Feature: Dataset browser tests using user who is not the owner of a space
     When user of space_owner_browser creates dataset for item "dir1" in "space1"
 
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: Partially
@@ -140,7 +140,7 @@ Feature: Dataset browser tests using user who is not the owner of a space
     When user of space_owner_browser creates dataset for item "dir1" in "space1"
 
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: Partially
@@ -162,7 +162,7 @@ Feature: Dataset browser tests using user who is not the owner of a space
     When user of space_owner_browser creates dataset for item "dir1" in "space1"
 
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: Partially
@@ -187,7 +187,7 @@ Feature: Dataset browser tests using user who is not the owner of a space
     When user of space_owner_browser creates dataset for item "dir1" in "space1"
 
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: Partially
@@ -210,7 +210,7 @@ Feature: Dataset browser tests using user who is not the owner of a space
           layout: plain
 
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: False

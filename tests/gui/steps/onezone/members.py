@@ -372,35 +372,45 @@ def click_option_in_relation_menu_button(
     Popups(driver).membership_relation_menu.options[option].click()
 
 
-@wt(
-    parsers.re(
-        r'user of (?P<browser_id>.*) clicks "(?P<type_name>.*)" '
-        r"(?P<type>user|group) to close his dropdown list in "
-        r'"(?P<member_name>.*)" (?P<where>space|group|cluster|harvester) '
-        r"members (?P<list_type>users|groups) list"
-    )
-)
 @repeat_failed(timeout=WAIT_FRONTEND)
-def click_element_to_close_its_dropdown(
+def close_element_in_members_list(
     selenium: SeleniumDrivers,
     browser_id: str,
-    type_name: str,
-    where: MembersParentType,
-    list_type: str,
+    parent_type: MembersParentType,
+    member_type: MemberType,
+    member_name: str,
 ) -> None:
     driver = selenium[browser_id]
-    page = find_members_page(driver, where)
-    getattr(page, list_type).items[type_name].header.click()
+    page = find_members_page(driver, parent_type)
+    members_list: MembersList = getattr(page, f"{member_type}s")
+    for member in members_list.get_visible_members():
+        if member.is_opened() and member.name == member_name:
+            member.header.click()
+            return
 
 
 @wt(
     parsers.re(
-        r'user of (?P<browser_id>.*) clicks "(?P<member_name>.*)" '
+        r'user of (?P<browser_id>.*) (?P<action>opens|closes) "(?P<member_name>.*)" '
         r'(?P<member_type>user|group) in "(?P<name>.*)" '
         r"(?P<parent_type>space|group|cluster|harvester|automation) members "
         r"(?P<list_type>user|group)s list"
     )
 )
+def change_member_row_expansion(
+    selenium: SeleniumDrivers,
+    browser_id: str,
+    action: Literal["opens", "closes"],
+    parent_type: MembersParentType,
+    member_type: MemberType,
+    member_name: str,
+) -> None:
+    if action == "opens":
+        click_element_in_members_list(selenium, browser_id, parent_type, member_type, member_name)
+    else:
+        close_element_in_members_list(selenium, browser_id, parent_type, member_type, member_name)
+
+
 @repeat_failed(timeout=WAIT_BACKEND)
 def click_element_in_members_list(
     selenium: SeleniumDrivers,
@@ -429,10 +439,13 @@ def click_element_in_members_list(
         for member in members_list.get_visible_members():
             # Expanded rows affect which members are visible.
             if member.is_opened():
+                if member_name == member.name:
+                    return
                 member.header.click()
 
         members = members_list.get_visible_members()
         member_names = {member.name for member in members}
+
         if member_name in member_names:
             members_list.items[member_name].click()
             return
@@ -450,6 +463,8 @@ def click_element_in_members_list(
             except TimeoutException:
                 pass
 
+        # Check for another page when scrolling finds no new members
+        # or the current page is empty.
         if pages_control is None:
             break
 
@@ -458,6 +473,7 @@ def click_element_in_members_list(
         if current_page == pages_control.pages_count:
             break
 
+        # The pagination controls show that another page exists.
         pages_control.next_page.click()
         wait.until(
             lambda _, expected_page=current_page + 1: (

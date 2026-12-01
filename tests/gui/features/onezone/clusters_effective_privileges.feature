@@ -34,19 +34,19 @@ Feature: Clusters effective privileges
   Scenario: User sees that group effective privileges are the sum of its direct parent direct privileges and its direct privileges
     When user of browser_admin adds "child_group1" group to "oneprovider-1" cluster
     And user of browser_admin adds "parent_group1" group to "oneprovider-1" cluster
-    And user of browser_admin clicks "child_group1" group in "oneprovider-1" cluster members groups list
+    And user of browser_admin opens "child_group1" group in "oneprovider-1" cluster members groups list
     And user of browser_admin sets following privileges for "child_group1" group in cluster members subpage:
           Cluster management:
             granted: True
           Group management:
             granted: False
-    And user of browser_admin clicks "parent_group1" group in "oneprovider-1" cluster members groups list
+    And user of browser_admin opens "parent_group1" group in "oneprovider-1" cluster members groups list
     And user of browser_admin sets following privileges for "parent_group1" group in cluster members subpage:
           Cluster management:
             granted: False
           Group management:
             granted: True
-    And user of browser_admin clicks "child_group1" group in "oneprovider-1" cluster members groups list
+    And user of browser_admin opens "child_group1" group in "oneprovider-1" cluster members groups list
     Then user of browser_admin sees following effective privileges of "child_group1" group in cluster members subpage:
           Cluster management:
             granted: True
@@ -59,14 +59,14 @@ Feature: Clusters effective privileges
     And user of browser_user2 joins to cluster
 
     And user of browser_admin adds "parent_group1" group to "oneprovider-1" cluster
-    And user of browser_admin clicks "parent_group1" group in "oneprovider-1" cluster members groups list
+    And user of browser_admin opens "parent_group1" group in "oneprovider-1" cluster members groups list
     And user of browser_admin sets following privileges for "parent_group1" group in cluster members subpage:
           Cluster management:
             granted: True
           Group management:
             granted: False
 
-    And user of browser_admin clicks "user2" user in "oneprovider-1" cluster members users list
+    And user of browser_admin opens "user2" user in "oneprovider-1" cluster members users list
     And user of browser_admin sets following privileges for "user2" user in cluster members subpage:
           Cluster management:
             granted: False
@@ -74,7 +74,7 @@ Feature: Clusters effective privileges
             granted: False
           Group management:
             granted: True
-    And user of browser_admin clicks "user2" user in "oneprovider-1" cluster members users list
+    And user of browser_admin opens "user2" user in "oneprovider-1" cluster members users list
     Then user of browser_admin sees following effective privileges of "user2" user in cluster members subpage:
           Cluster management:
             granted: True
@@ -87,7 +87,7 @@ Feature: Clusters effective privileges
   Scenario: User sees that group effective privileges are the sum of its direct parents direct privileges
     When user of browser_admin adds "parent_group1" group to "oneprovider-1" cluster
     And user of browser_admin adds "parent_group2" group to "oneprovider-1" cluster
-    And user of browser_admin clicks "parent_group1" group in "oneprovider-1" cluster members groups list
+    And user of browser_admin opens "parent_group1" group in "oneprovider-1" cluster members groups list
     And user of browser_admin sets following privileges for "parent_group1" group in cluster members subpage:
           Cluster management:
             granted: False
@@ -95,13 +95,13 @@ Feature: Clusters effective privileges
             granted: True
           Group management:
             granted: False
-    And user of browser_admin clicks "parent_group2" group in "oneprovider-1" cluster members groups list
+    And user of browser_admin opens "parent_group2" group in "oneprovider-1" cluster members groups list
     And user of browser_admin sets following privileges for "parent_group2" group in cluster members subpage:
           Cluster management:
             granted: False
           Group management:
             granted: True
-    And user of browser_admin clicks "child_group2" group in "oneprovider-1" cluster members groups list
+    And user of browser_admin opens "child_group2" group in "oneprovider-1" cluster members groups list
     Then user of browser_admin sees following effective privileges of "child_group2" group in cluster members subpage:
           Cluster management:
             granted: False
@@ -114,7 +114,7 @@ Feature: Clusters effective privileges
   Scenario: User sees that user effective privileges are the sum of its direct parents direct privileges
     When user of browser_admin adds "parent_group1" group to "oneprovider-1" cluster
     And user of browser_admin adds "parent_group2" group to "oneprovider-1" cluster
-    And user of browser_admin clicks "parent_group1" group in "oneprovider-1" cluster members groups list
+    And user of browser_admin opens "parent_group1" group in "oneprovider-1" cluster members groups list
     And user of browser_admin sets following privileges for "parent_group1" group in cluster members subpage:
           Cluster management:
             granted: False
@@ -122,13 +122,13 @@ Feature: Clusters effective privileges
             granted: True
           Group management:
             granted: False
-    And user of browser_admin clicks "parent_group2" group in "oneprovider-1" cluster members groups list
+    And user of browser_admin opens "parent_group2" group in "oneprovider-1" cluster members groups list
     And user of browser_admin sets following privileges for "parent_group2" group in cluster members subpage:
           Cluster management:
             granted: False
           Group management:
             granted: True
-    And user of browser_admin clicks "user3" user in "oneprovider-1" cluster members users list
+    And user of browser_admin opens "user3" user in "oneprovider-1" cluster members users list
     Then user of browser_admin sees following effective privileges of "user3" user in cluster members subpage:
           Cluster management:
             granted: False

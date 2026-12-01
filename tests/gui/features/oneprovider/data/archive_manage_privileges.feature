@@ -33,7 +33,7 @@ Feature: Archives manage privileges test
         description: first archive
         layout: plain
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: Partially
@@ -58,7 +58,7 @@ Feature: Archives manage privileges test
         description: first archive
         layout: plain
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: Partially
@@ -77,7 +77,7 @@ Feature: Archives manage privileges test
 
   Scenario: Non-space-owner successfully edits its own archive without "manage", "create" and "remove archives" privileges
     When user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: Partially
@@ -94,7 +94,7 @@ Feature: Archives manage privileges test
         description: first archive
         layout: plain
 
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: Partially
@@ -117,7 +117,7 @@ Feature: Archives manage privileges test
         description: first archive
         layout: plain
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: Partially
@@ -150,7 +150,7 @@ Feature: Archives manage privileges test
   Scenario: Non-space-owner cannot create archive, when there is no archives in archive browser, without "create archives" privilege
     When user of space_owner_browser creates dataset for item "dir1" in "space1"
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: Partially
@@ -171,7 +171,7 @@ Feature: Archives manage privileges test
   Scenario: Non-space-owner successfully creates archive without manage datasets privilege
     When user of space_owner_browser creates dataset for item "dir1" in "space1"
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: Partially

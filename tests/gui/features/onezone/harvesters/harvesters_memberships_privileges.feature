@@ -87,7 +87,7 @@ Feature: Basic management of harvester memberships privileges in Onezone GUI
 
     # fail to view privileges
     And user of browser2 clicks Members of "harvester14" harvester in the sidebar
-    And user of browser2 clicks "admin" user in "harvester14" harvester members users list
+    And user of browser2 opens "admin" user in "harvester14" harvester members users list
     And user of browser2 sees "Insufficient privileges" alert in harvester members subpage
 
     And user of browser1 sets following privileges for "user1" user in "harvester14" harvester:
@@ -97,7 +97,7 @@ Feature: Basic management of harvester memberships privileges in Onezone GUI
               View privileges: True
 
     # view privileges
-    And user of browser2 clicks "user1" user in "harvester14" harvester members users list
+    And user of browser2 opens "user1" user in "harvester14" harvester members users list
     Then user of browser2 sees privileges for "user1" user in harvester members subpage
 
   Scenario: User successfully sets privileges with set privileges privilege
@@ -121,7 +121,7 @@ Feature: Basic management of harvester memberships privileges in Onezone GUI
           Harvester management:
             granted: True
     And user of browser1 refreshes site and waits for page to load
-    And user of browser1 clicks "user1" user in "harvester15" harvester members users list
+    And user of browser1 opens "user1" user in "harvester15" harvester members users list
     And user of browser1 sees following privileges of "user1" user in harvester members subpage:
           Harvester management:
             granted: True

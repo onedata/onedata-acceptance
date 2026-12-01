@@ -41,7 +41,7 @@ Feature: Basic management of support privileges for spaces in Onezone GUI
   Scenario: User fails to invite provider without privileges
     When user of space_owner_browser clicks "space2" on the spaces list in the sidebar
     And user of space_owner_browser clicks "Members" of "space2" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space2" space members users list
+    And user of space_owner_browser opens "user1" user in "space2" space members users list
     And user of space_owner_browser sees following privileges of "user1" user in space members subpage:
           Support management:
             granted: False
@@ -53,7 +53,7 @@ Feature: Basic management of support privileges for spaces in Onezone GUI
   Scenario: Non-space-owner generates add support token
     When user of space_owner_browser clicks "space1" on the spaces list in the sidebar
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Support management:
             granted: True

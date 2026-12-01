@@ -37,7 +37,7 @@ Feature: Basic management of spaces memberships in Onezone GUI
     When user of space_owner_browser clicks on "Data" in the main menu
     And user of space_owner_browser clicks "space1" on the spaces list in the sidebar
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "space-owner-user" user in "space1" space members users list
+    And user of space_owner_browser opens "space-owner-user" user in "space1" space members users list
     And user of space_owner_browser sees 2 membership rows in space memberships mode
     And user of space_owner_browser clicks on "group3" member relation menu button to "space1" space
     And user of space_owner_browser clicks on "Remove relation" in space membership relation menu
@@ -50,7 +50,7 @@ Feature: Basic management of spaces memberships in Onezone GUI
     When user of space_owner_browser clicks on "Data" in the main menu
     And user of space_owner_browser clicks "space2" on the spaces list in the sidebar
     And user of space_owner_browser clicks "Members" of "space2" space in the sidebar
-    And user of space_owner_browser clicks "group2" group in "space2" space members groups list
+    And user of space_owner_browser opens "group2" group in "space2" space members groups list
     And user of space_owner_browser sets following privileges for "group2" group in space members subpage:
             Group management:
               granted: Partially
@@ -60,7 +60,7 @@ Feature: Basic management of spaces memberships in Onezone GUI
     And user of browser1 clicks on "Data" in the main menu
     And user of browser1 clicks "space2" on the spaces list in the sidebar
     And user of browser1 clicks "Members" of "space2" space in the sidebar
-    And user of browser1 clicks "user1" user in "space2" space members users list
+    And user of browser1 opens "user1" user in "space2" space members users list
     And user of browser1 clicks on "group2" member relation menu button to "space2" space
     And user of browser1 clicks on "Remove relation" in space membership relation menu
     And user of browser1 clicks on "Remove" button in modal "REMOVE MEMBER"
@@ -71,7 +71,7 @@ Feature: Basic management of spaces memberships in Onezone GUI
     When user of browser1 clicks on "Data" in the main menu
     And user of browser1 clicks "space3" on the spaces list in the sidebar
     And user of browser1 clicks "Members" of "space3" space in the sidebar
-    And user of browser1 clicks "user1" user in "space3" space members users list
+    And user of browser1 opens "user1" user in "space3" space members users list
     And user of browser1 clicks on "user1" member relation menu button to "space3" space
     And user of browser1 clicks on "Remove relation" in space membership relation menu
     And user of browser1 clicks on "Leave" button in modal "LEAVE SPACE"
