@@ -388,30 +388,6 @@ def close_element_in_members_list(
 
 
 @wt(
-    parsers.re(
-        r'user of (?P<browser_id>.*) (?P<action>opens|closes) "(?P<member_name>.*)" '
-        r'(?P<member_type>user|group) in "(?P<name>.*)" '
-        r"(?P<parent_type>space|group|cluster|harvester|automation) members "
-        r"(?P<list_type>user|group)s list"
-    )
-)
-def change_member_row_expansion(
-    selenium: SeleniumDrivers,
-    browser_id: str,
-    action: Literal["opens", "closes"],
-    parent_type: MembersParentType,
-    member_type: MemberType,
-    member_name: str,
-) -> None:
-    if action == "opens":
-        from tests.gui.meta_steps.onezone.members import click_element_in_members_list
-
-        click_element_in_members_list(selenium, browser_id, parent_type, member_type, member_name)
-    else:
-        close_element_in_members_list(selenium, browser_id, parent_type, member_type, member_name)
-
-
-@wt(
     parsers.parse(
         "user of {browser_id} clicks on "
         '"generate an invitation token" text in group '

@@ -7,7 +7,7 @@ __copyright__ = "Copyright (C) 2021 ACK CYFRONET AGH"
 __license__ = "This software is released under the MIT license cited in LICENSE.txt"
 
 import contextlib
-from typing import get_args
+from typing import Literal, get_args
 
 import yaml
 from selenium.common.exceptions import (
@@ -38,6 +38,7 @@ from tests.gui.steps.onezone.members import (
     click_on_bulk_edit,
     click_on_option_in_members_list_menu,
     click_remove_member_option,
+    close_element_in_members_list,
     find_members_page,
     open_members_page_for_parent,
     see_privileges_for_member,
@@ -126,6 +127,27 @@ def click_element_in_members_list(
         f'Could not find {member_type} "{member_name}" in the {parent_type} members list'
     )
 
+
+@wt(
+    parsers.re(
+        r'user of (?P<browser_id>.*) (?P<action>opens|closes) "(?P<member_name>.*)" '
+        r'(?P<member_type>user|group) in "(?P<name>.*)" '
+        r"(?P<parent_type>space|group|cluster|harvester|automation) members "
+        r"(?P<list_type>user|group)s list"
+    )
+)
+def change_member_row_expansion(
+    selenium: SeleniumDrivers,
+    browser_id: str,
+    action: Literal["opens", "closes"],
+    parent_type: MembersParentType,
+    member_type: MemberType,
+    member_name: str,
+) -> None:
+    if action == "opens":
+        click_element_in_members_list(selenium, browser_id, parent_type, member_type, member_name)
+    else:
+        close_element_in_members_list(selenium, browser_id, parent_type, member_type, member_name)
 
 
 @wt(
