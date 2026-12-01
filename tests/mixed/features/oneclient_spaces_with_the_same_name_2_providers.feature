@@ -51,16 +51,16 @@ Feature: Tests for oneclient interaction with spaces with the same name on 2 pro
 
     And using REST, user1 removes space with test alias "B" in "onezone" Onezone service
 
-    And using oneclient1, user1 reads "TEST AAA" from file named "file1" in space with test alias "A" in oneprovider-1
-    And using oneclient2, user1 reads "TEST AAA" from file named "file1" in space with test alias "A" in oneprovider-1
-    And using oneclient3, user1 reads "TEST AAA" from file named "file1" in space with test alias "A" in oneprovider-1
-    And using oneclient1, user1 reads "TEST BBB" from file named "file1" in space with test alias "B" in oneprovider-1
-    And using oneclient2, user1 reads "TEST BBB" from file named "file1" in space with test alias "B" in oneprovider-1
-    And using oneclient3, user1 reads "TEST BBB" from file named "file1" in space with test alias "B" in oneprovider-1
-
     And using oneclient1, user1 sees spaces ["space1", "helloworld"] in mount point
     And using oneclient2, user1 sees spaces ["space1", "helloworld"] in mount point
     And using oneclient3, user1 sees spaces ["space1", "helloworld"] in mount point
+
+    And using oneclient1, user1 reads "TEST AAA" from file named "file1" in space with test alias "A" in oneprovider-1
+    And using oneclient2, user1 reads "TEST AAA" from file named "file1" in space with test alias "A" in oneprovider-1
+    And using oneclient3, user1 reads "TEST AAA" from file named "file1" in space with test alias "A" in oneprovider-1
+    And using oneclient1, user1 cannot read file named "file1" in space with test alias "B" in oneprovider-1
+    And using oneclient2, user1 cannot read file named "file1" in space with test alias "B" in oneprovider-1
+    And using oneclient3, user1 cannot read file named "file1" in space with test alias "B" in oneprovider-1
 
 
   Scenario: Using different oneclients user can see proper space contents after renaming one space
@@ -94,16 +94,16 @@ Feature: Tests for oneclient interaction with spaces with the same name on 2 pro
 
     And using REST, user1 renames space with test alias "B" to "helloworld2" in "onezone" Onezone service
 
+    And using oneclient1, user1 sees spaces ["space1", "helloworld", "helloworld2"] in mount point
+    And using oneclient2, user1 sees spaces ["space1", "helloworld", "helloworld2"] in mount point
+    And using oneclient3, user1 sees spaces ["space1", "helloworld", "helloworld2"] in mount point
+
     And using oneclient1, user1 reads "TEST AAA" from file named "file1" in space with test alias "A" in oneprovider-1
     And using oneclient2, user1 reads "TEST AAA" from file named "file1" in space with test alias "A" in oneprovider-1
     And using oneclient3, user1 reads "TEST AAA" from file named "file1" in space with test alias "A" in oneprovider-1
     And using oneclient1, user1 reads "TEST BBB" from file named "file1" in space with test alias "B" in oneprovider-1
     And using oneclient2, user1 reads "TEST BBB" from file named "file1" in space with test alias "B" in oneprovider-1
     And using oneclient3, user1 reads "TEST BBB" from file named "file1" in space with test alias "B" in oneprovider-1
-
-    And using oneclient1, user1 sees spaces ["space1", "helloworld", "helloworld2"] in mount point
-    And using oneclient2, user1 sees spaces ["space1", "helloworld", "helloworld2"] in mount point
-    And using oneclient3, user1 sees spaces ["space1", "helloworld", "helloworld2"] in mount point
 
 
   Scenario Outline: Using different oneclients user can see proper space contents after modifying contents by oneclients on different providers
