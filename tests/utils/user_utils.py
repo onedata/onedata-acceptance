@@ -173,7 +173,14 @@ class User:
 
     @repeat_failed(timeout=60, interval=1, exceptions=ConnectionRefusedError)
     def _connect_to_rpyc(self, ip: str, port: int) -> RpycConnectionLike:
-        return cast(RpycConnectionLike, rpyc.classic.connect(ip, port=port))
+        return cast(
+            RpycConnectionLike,
+            rpyc.classic.connect(
+                ip,
+                port=port,
+                config={"sync_request_timeout": 300},
+            ),
+        )
 
 
 type Users = dict[str, User]
