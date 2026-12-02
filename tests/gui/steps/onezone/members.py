@@ -8,10 +8,13 @@ __license__ = "This software is released under the MIT license cited in LICENSE.
 
 import contextlib
 import time
-from typing import Any, Protocol, cast
+from typing import Any, Literal, Protocol, cast
 
 import yaml
-from selenium.common.exceptions import NoSuchElementException, TimeoutException
+from selenium.common.exceptions import (
+    NoSuchElementException,
+    TimeoutException,
+)
 from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.support.ui import WebDriverWait
@@ -25,19 +28,6 @@ from tests.gui.steps.common.notifies import (
 from tests.gui.steps.modals.modal import (
     assert_element_text,
     wt_wait_for_modal_to_appear,
-)
-from tests.gui.steps.onepanel.common import wt_click_on_subitem_for_item
-from tests.gui.steps.onezone.automation.automation_basic import (
-    click_on_option_of_inventory_on_left_sidebar_menu,
-)
-from tests.gui.steps.onezone.clusters import click_on_record_in_clusters_menu
-from tests.gui.steps.onezone.groups import open_group_subpage
-from tests.gui.steps.onezone.harvesters.discovery import (
-    click_on_option_of_harvester_on_left_sidebar_menu,
-)
-from tests.gui.steps.onezone.spaces import (
-    click_element_on_lists_on_left_sidebar_menu,
-    click_on_option_of_space_on_left_sidebar_menu,
 )
 from tests.gui.type_definitions import (
     MENU_ELEM_TO_TAB_NAME,
@@ -57,9 +47,13 @@ from tests.gui.utils.core.web_objects import (
 )
 from tests.gui.utils.generic import transform
 from tests.gui.utils.onezone.generic_page import SidebarPanelPage
-from tests.gui.utils.onezone.members_subpage import MembershipRow, MembersPage
+from tests.gui.utils.onezone.members_subpage import (
+    MembershipRow,
+    MembersList,
+    MembersPage,
+)
 from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence
-from tests.type_definitions import Hosts, SeleniumDrivers
+from tests.type_definitions import SeleniumDrivers
 from tests.utils.bdd_utils import parsers, wt
 from tests.utils.utils import element_has_class, repeat_failed
 
@@ -179,7 +173,7 @@ def assert_element_is_member_of_parent_in_memberships(
     browser_id: str,
     member_name: str,
     parent_name: str,
-    member_type: str,
+    member_type: MemberType,
     parent_type: str,
     where: MembersParentType,
 ) -> None:
@@ -188,12 +182,14 @@ def assert_element_is_member_of_parent_in_memberships(
     tab = getattr(OZLoggedIn(driver), page_name)
     records = tab.members_page.memberships
 
-    def fun(_record: MembershipRow, member_index: int) -> bool:
+    def fun(member_type: MemberType, member_index: int) -> bool:
         if member_type != "user":
             return True
         return member_index == 0
 
-    if not search_for_members(driver, records, member_name, parent_name, fun):
+    if not search_for_members(
+        driver, records, member_name, parent_name, member_type, matches_member=fun
+    ):
         raise AssertionError(
             f'not found "{member_name}" {member_type} as a member of "{parent_name}" {parent_type}'
         )
@@ -214,7 +210,7 @@ def assert_element_is_not_member_of_parent_in_memberships(
     member_name: str,
     where: MembersParentType,
     parent_name: str,
-    member_type: str,
+    member_type: MemberType,
     parent_type: str,
 ) -> None:
     driver = selenium[browser_id]
@@ -222,7 +218,7 @@ def assert_element_is_not_member_of_parent_in_memberships(
     tab = getattr(OZLoggedIn(driver), page_name)
     records = tab.members_page.memberships
 
-    def fun(_record: MembershipRow, member_index: int) -> bool:
+    def fun(member_type: MemberType, member_index: int) -> bool:
         if member_type != "user":
             raise AssertionError(
                 f'found "{member_name}" {member_type} as a member of "{parent_name}" {parent_type}'
@@ -233,7 +229,7 @@ def assert_element_is_not_member_of_parent_in_memberships(
             )
         return False
 
-    search_for_members(driver, records, member_name, parent_name, fun)
+    search_for_members(driver, records, member_name, parent_name, member_type, matches_member=fun)
 
 
 @wt(
@@ -341,11 +337,10 @@ def click_relation_menu_button(
     tab = getattr(OZLoggedIn(driver), page_name)
     records = tab.members_page.memberships
 
-    def click_on_menu(record: MembershipRow, member_index: int) -> bool:
+    def click_on_menu(record: MembershipRow, member_index: int) -> None:
         record.relations[member_index].click_relation_menu_button(driver)
-        return True
 
-    search_for_members(driver, records, member_name, name, click_on_menu)
+    search_for_members(driver, records, member_name, name, member_type=None, action=click_on_menu)
 
 
 @wt(
@@ -362,52 +357,21 @@ def click_option_in_relation_menu_button(
     Popups(driver).membership_relation_menu.options[option].click()
 
 
-@wt(
-    parsers.re(
-        r'user of (?P<browser_id>.*) clicks "(?P<type_name>.*)" '
-        r"(?P<type>user|group) to close his dropdown list in "
-        r'"(?P<member_name>.*)" (?P<where>space|group|cluster|harvester) '
-        r"members (?P<list_type>users|groups) list"
-    )
-)
 @repeat_failed(timeout=WAIT_FRONTEND)
-def click_element_to_close_its_dropdown(
+def close_element_in_members_list(
     selenium: SeleniumDrivers,
     browser_id: str,
-    type_name: str,
-    where: MembersParentType,
-    list_type: str,
-) -> None:
-    driver = selenium[browser_id]
-    page = find_members_page(driver, where)
-    getattr(page, list_type).items[type_name].header.click()
-
-
-@wt(
-    parsers.re(
-        r'user of (?P<browser_id>.*) clicks "(?P<member_name>.*)" '
-        r'(?P<member_type>user|group) in "(?P<name>.*)" '
-        r"(?P<where>space|group|cluster|harvester|automation) members "
-        r"(?P<list_type>users|groups) list"
-    )
-)
-@repeat_failed(timeout=WAIT_BACKEND)
-def click_element_in_members_list(
-    selenium: SeleniumDrivers,
-    browser_id: str,
+    parent_type: MembersParentType,
+    member_type: MemberType,
     member_name: str,
-    where: MembersParentType,
-    list_type: str,
 ) -> None:
     driver = selenium[browser_id]
-    page = find_members_page(driver, where)
-
-    members_list = getattr(page, list_type).items
-    for member in members_list:
-        if member.is_opened():
+    page = find_members_page(driver, parent_type)
+    members_list: MembersList = getattr(page, f"{member_type}s")
+    for member in members_list.get_visible_members():
+        if member.is_opened() and member.name == member_name:
             member.header.click()
-
-    members_list[member_name].click()
+            return
 
 
 @wt(
@@ -519,7 +483,7 @@ def assert_member_is_in_parent_members_list(
     browser_id: str,
     option: str,
     member_name: str,
-    member_type: str,
+    member_type: MemberType,
     parent_name: str,
     parent_type: MembersParentType,
 ) -> None:
@@ -725,7 +689,7 @@ def try_setting_privileges_in_members_subpage(
     selenium: SeleniumDrivers,
     browser_id: str,
     member_name: str,
-    member_type: str,
+    member_type: MemberType,
     where: MembersParentType,
     config: str,
     option: str,
@@ -781,7 +745,7 @@ def set_all_privileges_true_in_members_subpage(
     browser_id: str,
     member_name: str,
     value: str,
-    member_type: str,
+    member_type: MemberType,
     where: MembersParentType,
 ) -> None:
     option = "Save"
@@ -814,7 +778,7 @@ def set_some_privileges_in_members_subpage_other_granted(
     selenium: SeleniumDrivers,
     browser_id: str,
     member_name: str,
-    member_type: str,
+    member_type: MemberType,
     where: MembersParentType,
     are_granted: str,
     config: str,
@@ -873,20 +837,20 @@ def assert_privileges_in_members_subpage(
     selenium: SeleniumDrivers,
     browser_id: str,
     member_name: str,
-    member_type: str,
+    member_type: MemberType,
     where: MembersParentType,
     config: str,
     option: str | bool,
 ) -> None:
     driver = selenium[browser_id]
-    member_type = member_type + "s"
+    list_type = member_type + "s"
     privileges = yaml.load(config, yaml.Loader)
     is_direct_privileges = option != "effective "
 
     # wait for set privileges to be visible in gui
     def are_privileges_correct(_: WebDriver) -> bool:
         try:
-            tree = get_privilege_tree(selenium, browser_id, where, member_type, member_name)
+            tree = get_privilege_tree(selenium, browser_id, where, list_type, member_name)
             tree.assert_privileges(selenium, browser_id, privileges, is_direct_privileges)
             return True
         except AssertionError:
@@ -969,14 +933,14 @@ def check_status_labels_for_member_of_space(
     browser_id: str,
     labels: list[str],
     member_name: str,
-    member_type: str,
+    member_type: MemberType,
     where: MembersParentType,
 ) -> None:
     driver = selenium[browser_id]
 
-    member_type = member_type + "s"
+    list_type = member_type + "s"
     page = find_members_page(driver, where)
-    member = getattr(page, member_type).items[member_name]
+    member = getattr(page, list_type).items[member_name]
     status_labels = [x.text for x in member.status_labels]
 
     assert len(status_labels) == len(labels), f"Invalid status labels for {member_name}"
@@ -998,14 +962,14 @@ def see_insufficient_permissions_alert_for_member(
     browser_id: str,
     where: MembersParentType,
     member_name: str,
-    member_type: str,
+    member_type: MemberType,
     alert_text: str,
 ) -> None:
     driver = selenium[browser_id]
-    member_type = member_type + "s"
+    list_type = member_type + "s"
     page = find_members_page(driver, where)
 
-    members_list = getattr(page, member_type)
+    members_list = getattr(page, list_type)
     forbidden_alert = members_list.items[member_name].forbidden_alert.text
     assert alert_text in forbidden_alert, f'alert with text "{alert_text}" not found'
 
@@ -1041,13 +1005,13 @@ def see_privileges_for_member(
     selenium: SeleniumDrivers,
     browser_id: str,
     where: MembersParentType,
-    member_type: str,
+    member_type: MemberType,
     member_name: str,
 ) -> None:
     driver = selenium[browser_id]
-    member_type = member_type + "s"
+    list_type = member_type + "s"
     page = find_members_page(driver, where)
-    members_list = getattr(page, member_type)
+    members_list = getattr(page, list_type)
     member_item_row = members_list.items[member_name]
 
     assert member_item_row.are_privileges_visible(), "not found privileges"
@@ -1067,7 +1031,7 @@ def check_element_in_members_subpage(
     browser_id: str,
     option: str,
     member_name: str,
-    member_type: str,
+    member_type: MemberType,
     item_type: str,
 ) -> None:
     if item_type == "harvester":
@@ -1098,64 +1062,22 @@ def check_element_in_members_subpage(
 def check_list_length_on_members_subpage(
     selenium: SeleniumDrivers,
     browser_id: str,
-    member_type: str,
+    member_type: MemberType,
     where: MembersParentType,
     number: str,
 ) -> None:
     driver = selenium[browser_id]
-    member_type = member_type + "s"
+    list_type = member_type + "s"
     page = find_members_page(driver, where)
-    members_list = getattr(page, member_type)
-    error_msg = f"Wrong number of {member_type} in {where} members subpage"
+    members_list = getattr(page, list_type)
+    error_msg = f"Wrong number of {list_type} in {where} members subpage"
     assert len(members_list.items) == int(number), error_msg
 
 
-@wt(
-    parsers.parse(
-        'user of {browser_id} sees that {item_type} "{item_name}" has '
-        'following privilege configuration for {target} "{name}":\n{config}'
-    )
-)
-def assert_privilege_config_for_user(
-    selenium: SeleniumDrivers,
-    browser_id: str,
-    item_name: str,
-    item_type: MembersParentType,
-    name: str,
-    config: str,
-    target: str,
-    hosts: Hosts,
-) -> None:
-    list_type = target + "s"
-
-    option = item_type + "s" if item_type != "inventory" else "automation"
-    option2 = "Members"
-
-    data = yaml.load(config, yaml.Loader)
-    privileges = data["privileges"]
-
-    if item_type != "cluster":
-        click_element_on_lists_on_left_sidebar_menu(selenium, browser_id, option, item_name)
-
-    if item_type == "space":
-        click_on_option_of_space_on_left_sidebar_menu(selenium, browser_id, item_name, option2)
-    elif item_type == "harvester":
-        click_on_option_of_harvester_on_left_sidebar_menu(selenium, browser_id, item_name, option2)
-    elif item_type == "inventory":
-        click_on_option_of_inventory_on_left_sidebar_menu(selenium, browser_id, item_name, option2)
-    elif item_type == "group":
-        open_group_subpage(selenium, browser_id, item_name, option2.lower())
-    elif item_type == "cluster":
-        click_on_record_in_clusters_menu(selenium, browser_id, item_name, hosts)
-        wt_click_on_subitem_for_item(selenium, [browser_id], option, option2, item_name, hosts)
-
-    click_element_in_members_list(selenium, browser_id, name, item_type, list_type)
-    privilege_tree = get_privilege_tree(selenium, browser_id, item_type, list_type, name)
-    privilege_tree.assert_privileges(selenium, browser_id, privileges)
-
-
 @wt(parsers.re(r"user of (?P<browser_id>.*) clicks on (?P<member_type>users|groups) checkbox"))
-def click_on_bulk_checkbox(browser_id: str, member_type: str, selenium: SeleniumDrivers) -> None:
+def click_on_bulk_checkbox(
+    browser_id: str, member_type: Literal["users", "groups"], selenium: SeleniumDrivers
+) -> None:
     driver = selenium[browser_id]
     page = OZLoggedIn(driver).groups.members_page
     members_list = getattr(page, member_type)

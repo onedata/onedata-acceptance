@@ -31,10 +31,10 @@ Feature: Limited visibility of users and groups in ACL panel when user lacks pri
   Scenario: User with limited privileges opens ACL permissions in details modal and sees correct warning
     When user of browser1 clicks "Members" of "space1" space in the sidebar
     
-    And user of browser1 clicks "group1" group in "space1" space members groups list
+    And user of browser1 opens "group1" group in "space1" space members groups list
     And user of browser1 sets all privileges false for "group1" group in space members subpage
 
-    And user of browser1 clicks "user2" user in "space1" space members users list
+    And user of browser1 opens "user2" user in "space1" space members users list
     And user of browser1 sets following privileges for "user2" user in space members subpage when all other are not granted:
         Data management:
             granted: Partially

@@ -46,8 +46,7 @@ from tests.gui.steps.onezone.spaces import (
     click_element_on_lists_on_left_sidebar_menu,
     click_on_option_of_space_on_left_sidebar_menu,
 )
-from tests.gui.type_definitions import TmpMemory
-from tests.gui.utils.core import scroll_to_css_selector
+from tests.gui.type_definitions import MemberType, TmpMemory
 from tests.gui.utils.core.web_objects import PageObjectsSequence
 from tests.gui.utils.onezone.members_subpage import MembershipRow
 from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence
@@ -260,26 +259,52 @@ def wt_visit_file_browser(
     )
 
 
+def get_membership_paths(
+    driver: WebDriver, records: PageObjectsSequence[MembershipRow]
+) -> list[list[str]]:
+    all_relations = []
+    for record in records:
+        row = record.web_elem
+        driver.execute_script("arguments[0].scrollIntoView(true);", row)
+        elements = row.find_elements(
+            By.CSS_SELECTOR,
+            ".membership-row-element.membership-block",
+        )
+        relations = [elem.text.split()[0] for elem in elements if elem.text]
+        if relations:
+            all_relations.append(relations)
+    return all_relations
+
+
 def search_for_members(
     driver: WebDriver,
     records: PageObjectsSequence[MembershipRow],
     member_name: str,
     parent_name: str,
-    fun: Callable[[MembershipRow, int], bool],
+    member_type: MemberType | None,
+    matches_member: Callable[[MemberType, int], bool] | None = None,
+    action: Callable[[MembershipRow, int], None] | None = None,
 ) -> bool:
-    for record in records:
-        record_id = record.clickable_name.get_attribute("id")
-        scroll_to_css_selector(driver, f"#{record_id}")
-        elements = driver.find_elements(
-            By.CSS_SELECTOR,
-            f"#{record_id} .membership-row-element.membership-block",
-        )
-        relations = [elem.text.split()[0] for elem in elements if elem.text]
-        if member_name in relations and parent_name in relations:
-            member_index = relations.index(member_name)
-            parent_index = relations.index(parent_name)
-            if member_index + 1 == parent_index and fun(record, member_index):
-                return True
+    if matches_member is not None and member_type is None:
+        raise ValueError("member_type is required when matches_member is supplied")
+
+    membership_paths = get_membership_paths(driver, records)
+    for membership_row, record in zip(membership_paths, records, strict=True):
+        if member_name not in membership_row or parent_name not in membership_row:
+            continue
+        member_index = membership_row.index(member_name)
+        parent_index = membership_row.index(parent_name)
+        if member_index + 1 != parent_index:
+            continue
+        if (
+            matches_member is not None
+            and member_type is not None
+            and not matches_member(member_type, member_index)
+        ):
+            continue
+        if action is not None:
+            action(record, member_index)
+        return True
     return False
 
 

@@ -16,6 +16,7 @@ from tests.gui.meta_steps.oneprovider.metadata import *
 from tests.gui.meta_steps.oneprovider.permissions import *
 from tests.gui.meta_steps.onezone.clusters import *
 from tests.gui.meta_steps.onezone.common import *
+from tests.gui.meta_steps.onezone.members import *
 from tests.gui.steps.common.browser_creation import *
 from tests.gui.steps.common.copy_paste import *
 from tests.gui.steps.common.local_file_system import *

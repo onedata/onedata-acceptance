@@ -183,7 +183,12 @@ def select_member_from_dropdown(
     driver = selenium[browser_id]
 
     OZLoggedIn(driver).tokens.expand_dropdown()
-    Popups(driver).dropdown.options[member_name].click()
+    dropdown = Popups(driver).dropdown
+
+    with contextlib.suppress(NoSuchElementException):
+        dropdown.search_input = member_name
+
+    dropdown.options[member_name].click()
 
 
 @repeat_failed(timeout=WAIT_FRONTEND)

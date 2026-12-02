@@ -42,7 +42,7 @@ Feature: Workflows execution privileges
 
    # Space-owner-user sets privileges for group1
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "group1" group in "space1" space members groups list
+    And user of space_owner_browser opens "group1" group in "space1" space members groups list
     And user of space_owner_browser sets following privileges for "group1" group in space members subpage:
           Space management:
             granted: False
@@ -54,7 +54,7 @@ Feature: Workflows execution privileges
               Manage workflow executions: False
 
     # Space-owner-user sets privileges for user1
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Space management:
             granted: False

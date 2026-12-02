@@ -8,7 +8,10 @@ __license__ = "This software is released under the MIT license cited in LICENSE.
 from pytest_bdd import scenarios
 
 from tests.gui.conftest import *
+from tests.gui.meta_steps.onezone.automation.inventory_members import *
 from tests.gui.meta_steps.onezone.common import *
+from tests.gui.meta_steps.onezone.members import *
+from tests.gui.meta_steps.onezone.tokens import *
 from tests.gui.steps.common.browser_creation import *
 from tests.gui.steps.common.copy_paste import *
 from tests.gui.steps.common.local_file_system import *
@@ -29,13 +32,17 @@ from tests.gui.steps.oneprovider.metadata import *
 from tests.gui.steps.oneprovider.shares import *
 from tests.gui.steps.oneprovider.spaces import *
 from tests.gui.steps.oneprovider_common import *
+from tests.gui.steps.onezone.automation.automation_basic import *
 from tests.gui.steps.onezone.logged_in_common import *
 from tests.gui.steps.onezone.manage_account import *
+from tests.gui.steps.onezone.members import *
 from tests.gui.steps.onezone.providers import *
 from tests.gui.steps.onezone.tokens import *
 from tests.gui.steps.onezone.user_full_name import *
 from tests.mixed.steps.group_basic import *
+from tests.mixed.steps.rest.onezone.group_management import *
 from tests.utils.entities_setup.groups import *
+from tests.utils.entities_setup.inventory import *
 from tests.utils.entities_setup.spaces import *
 from tests.utils.entities_setup.users import *
 
@@ -47,3 +54,4 @@ def screens() -> list[int]:
 
 scenarios("../features/groups_basic.feature")
 scenarios("../features/groups_multiuser.feature")
+scenarios("../features/onezone/atm_inventories_many_groups.feature")

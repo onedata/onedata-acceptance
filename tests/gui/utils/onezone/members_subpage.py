@@ -61,7 +61,7 @@ class MembersItemHeader(PageObject):
 
 class MembersItemRow(PageObject):
     header = WebItem(".list-header-row", cls=MembersItemHeader)
-    name = id = Label(".record-name-general")
+    name = id = Label(".record-name-general", scroll=False)
     privilege_tree = WebItem(".table-privileges", cls=PrivilegeTree)
     forbidden_alert = WebElement(".alert.forbidden")
     status_labels = WebElementsSequence(".label")
@@ -87,18 +87,36 @@ class MembersItemRow(PageObject):
         return element_has_class(self.web_elem, "active")
 
 
-class MembersUsersItemRow(MembersItemRow):
-    name = id = Label(".record-name-general")
+class PagesControl(PageObject):
+    first_page = Button(".pages-control-first-page-btn")
+    last_page = Button(".pages-control-last-page-btn")
+    next_page = Button(".pages-control-next-page-btn")
+    prev_page = Button(".pages-control-prev-page-btn")
+
+    _current_page = Label(".pages-control-current-page", scroll=False)
+    _pages_count = Label(".pages-control-pages-count-number", scroll=False)
+
+    @property
+    def current_page(self) -> int:
+        return int(self._current_page)
+
+    @property
+    def pages_count(self) -> int:
+        return int(self._pages_count)
 
 
 class MembersList(PageObject):
     header = WebItem("li.list-header-row", cls=MembersHeaderRow)
     items = WebItemsSequence(".one-collapsible-list-item", cls=MembersItemRow)
     generate_token = NamedButton("a", text="generate an invitation token")
+    pages_control = WebItem(".pages-control", cls=PagesControl, scroll=False)
 
+    @repeat_failed(timeout=WAIT_FRONTEND)
+    def get_visible_members(self) -> list[MembersItemRow]:
+        return [member for member in self.items if member.name]
 
-class MembersUserList(MembersList):
-    items = WebItemsSequence(".one-collapsible-list-item", cls=MembersUsersItemRow)
+    def get_visible_member_names(self) -> list[str]:
+        return [member.name for member in self.get_visible_members()]
 
 
 class MembershipElement(PageObject):
@@ -139,12 +157,13 @@ class MembersSubpageHeader(PageObject):
 class MembersPage(PageObject):
     subpage_header = WebItem(".header-row .with-menu", cls=MembersSubpageHeader)
     groups = WebItem(".group-list", cls=MembersList)
-    users = WebItem(".user-list", cls=MembersUserList)
+    users = WebItem(".user-list", cls=MembersList)
 
     lack_groups_view_privileges = WebElement(".row:not(.user-list-row) > .alert")
     lack_users_view_privileges = WebElement(".row.user-list-row .alert")
 
     token = WebItem(".invitation-token-presenter", cls=InvitationTokenArea)
+    memberships_limit_info = Label(".membership-row.limit-info")
     memberships = WebItemsSequence(".membership-visualiser .membership-row", cls=MembershipRow)
 
     forbidden_alert = WebElement(".alert.forbidden")

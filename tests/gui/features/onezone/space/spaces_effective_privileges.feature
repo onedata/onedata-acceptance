@@ -60,7 +60,7 @@ Feature: Spaces effective privileges
     When user of browser clicks on "Data" in the main menu
     And user of browser clicks "space1" on the spaces list in the sidebar
     And user of browser clicks "Members" of "space1" space in the sidebar
-    And user of browser clicks "child_group1" group in "space1" space members groups list
+    And user of browser opens "child_group1" group in "space1" space members groups list
     And user of browser sees following privileges of "child_group1" group in space members subpage:
           QoS management:
             granted: False
@@ -71,7 +71,7 @@ Feature: Spaces effective privileges
               Remove group: True
           Harvester management:
             granted: True
-    And user of browser clicks "parent_group1" group in "space1" space members groups list
+    And user of browser opens "parent_group1" group in "space1" space members groups list
     And user of browser sees following privileges of "parent_group1" group in space members subpage:
           QoS management:
             granted: True
@@ -82,7 +82,7 @@ Feature: Spaces effective privileges
               Remove group: False
           Harvester management:
             granted: False
-    And user of browser clicks "child_group1" group in "space1" space members groups list
+    And user of browser opens "child_group1" group in "space1" space members groups list
     Then user of browser sees following effective privileges of "child_group1" group in space members subpage:
           QoS management:
             granted: True
@@ -96,7 +96,7 @@ Feature: Spaces effective privileges
     When user of browser clicks on "Data" in the main menu
     And user of browser clicks "space1" on the spaces list in the sidebar
     And user of browser clicks "Members" of "space1" space in the sidebar
-    And user of browser clicks "parent_group1" group in "space1" space members groups list
+    And user of browser opens "parent_group1" group in "space1" space members groups list
     And user of browser sees following privileges of "parent_group1" group in space members subpage:
           QoS management:
             granted: True
@@ -107,7 +107,7 @@ Feature: Spaces effective privileges
               Remove group: False
           Harvester management:
             granted: False
-    And user of browser clicks "user2" user in "space1" space members users list
+    And user of browser opens "user2" user in "space1" space members users list
     And user of browser sees following privileges of "user2" user in space members subpage:
           QoS management:
             granted: False
@@ -115,7 +115,7 @@ Feature: Spaces effective privileges
             granted: False
           Harvester management:
             granted: True
-    And user of browser clicks "user2" user in "space1" space members users list
+    And user of browser opens "user2" user in "space1" space members users list
     Then user of browser sees following effective privileges of "user2" user in space members subpage:
           QoS management:
             granted: True
@@ -132,7 +132,7 @@ Feature: Spaces effective privileges
     When user of browser clicks on "Data" in the main menu
     And user of browser clicks "space1" on the spaces list in the sidebar
     And user of browser clicks "Members" of "space1" space in the sidebar
-    And user of browser clicks "parent_group1" group in "space1" space members groups list
+    And user of browser opens "parent_group1" group in "space1" space members groups list
     And user of browser sees following privileges of "parent_group1" group in space members subpage:
           QoS management:
             granted: True
@@ -143,7 +143,7 @@ Feature: Spaces effective privileges
               Remove group: False
           Harvester management:
             granted: False
-    And user of browser clicks "parent_group2" group in "space1" space members groups list
+    And user of browser opens "parent_group2" group in "space1" space members groups list
     And user of browser sees following privileges of "parent_group2" group in space members subpage:
           QoS management:
             granted: False
@@ -151,7 +151,7 @@ Feature: Spaces effective privileges
             granted: False
           Support management:
             granted: True
-    And user of browser clicks "child_group2" group in "space1" space members groups list
+    And user of browser opens "child_group2" group in "space1" space members groups list
     Then user of browser sees following effective privileges of "child_group2" group in space members subpage:
           QoS management:
             granted: True
@@ -168,7 +168,7 @@ Feature: Spaces effective privileges
     When user of browser clicks on "Data" in the main menu
     And user of browser clicks "space1" on the spaces list in the sidebar
     And user of browser clicks "Members" of "space1" space in the sidebar
-    And user of browser clicks "parent_group1" group in "space1" space members groups list
+    And user of browser opens "parent_group1" group in "space1" space members groups list
     And user of browser sees following privileges of "parent_group1" group in space members subpage:
           QoS management:
             granted: True
@@ -179,7 +179,7 @@ Feature: Spaces effective privileges
               Remove group: False
           Harvester management:
             granted: False
-    And user of browser clicks "parent_group2" group in "space1" space members groups list
+    And user of browser opens "parent_group2" group in "space1" space members groups list
     And user of browser sees following privileges of "parent_group2" group in space members subpage:
           QoS management:
             granted: False
@@ -187,7 +187,7 @@ Feature: Spaces effective privileges
             granted: False
           Support management:
             granted: True
-    And user of browser clicks "user3" user in "space1" space members users list
+    And user of browser opens "user3" user in "space1" space members users list
     Then user of browser sees following effective privileges of "user3" user in space members subpage:
           QoS management:
             granted: True

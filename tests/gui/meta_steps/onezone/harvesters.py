@@ -13,6 +13,7 @@ from selenium.common.exceptions import (
 )
 
 from tests.gui.constants import WAIT_FRONTEND
+from tests.gui.meta_steps.onezone.members import click_element_in_members_list
 from tests.gui.steps.common.copy_paste import send_copied_item_to_other_users
 from tests.gui.steps.common.notifies import is_notify_popup_visible_and_close_all_alert_popups
 from tests.gui.steps.modals.modal import click_modal_button, close_modal
@@ -30,6 +31,7 @@ from tests.gui.steps.onezone.harvesters.discovery import (
     click_button_on_discovery_on_left_sidebar_menu,
     click_create_button_in_discovery_page,
     click_on_option_in_harvester_menu,
+    click_on_option_of_harvester_on_left_sidebar_menu,
     click_option_in_discovery_page_menu,
     click_remove_space_option_in_menu_in_discover_spaces_page,
     confirm_harvester_rename_using_button,
@@ -48,9 +50,7 @@ from tests.gui.steps.onezone.harvesters.indices import (
     uncheck_toggles_on_create_index_page,
 )
 from tests.gui.steps.onezone.members import (
-    click_element_in_members_list,
     click_on_option_in_members_list_menu,
-    click_on_option_of_harvester_on_left_sidebar_menu,
     copy_token_from_modal,
     try_setting_privileges_in_members_subpage,
     wt_wait_for_modal_to_appear,
@@ -364,24 +364,18 @@ def change_privilege_config_in_harvester(
     option: str,
 ) -> None:
     where: MembersParentType = "harvester"
-    list_type = "user"
+    member_type = "user"
     menu_option = "Members"
 
     click_on_option_of_harvester_on_left_sidebar_menu(
         selenium, browser_id, harvester_name, menu_option
     )
-    click_element_in_members_list(
-        selenium,
-        browser_id,
-        user_name,
-        where,
-        list_type + "s",
-    )
+    click_element_in_members_list(selenium, browser_id, where, member_type, user_name)
     try_setting_privileges_in_members_subpage(
         selenium,
         browser_id,
         user_name,
-        list_type,
+        member_type,
         where,
         config,
         option,

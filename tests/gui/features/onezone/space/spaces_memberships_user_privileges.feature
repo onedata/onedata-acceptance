@@ -41,17 +41,17 @@ Feature: Basic management of user privileges for spaces in Onezone GUI
   Scenario: User sees and modifies privileges to his space
     When user of browser_user1 clicks "space1" on the spaces list in the sidebar
     And user of browser_user1 clicks "Members" of "space1" space in the sidebar
-    And user of browser_user1 clicks "user1" user in "space1" space members users list
+    And user of browser_user1 opens "user1" user in "space1" space members users list
     And user of browser_user1 sees following privileges of "user1" user in space members subpage:
           User management:
             granted: False
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           User management:
             granted: True
     And user of browser_user1 refreshes site
-    And user of browser_user1 clicks "user1" user in "space1" space members users list
+    And user of browser_user1 opens "user1" user in "space1" space members users list
     Then user of browser_user1 sees following privileges of "user1" user in space members subpage:
           User management:
             granted: True
@@ -61,7 +61,7 @@ Feature: Basic management of user privileges for spaces in Onezone GUI
     When user of space_owner_browser clicks on "Data" in the main menu
     And user of space_owner_browser clicks "space2" on the spaces list in the sidebar
     And user of space_owner_browser clicks "Members" of "space2" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space2" space members users list
+    And user of space_owner_browser opens "user1" user in "space2" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           User management:
             granted: False
@@ -77,7 +77,7 @@ Feature: Basic management of user privileges for spaces in Onezone GUI
     When user of space_owner_browser clicks on "Data" in the main menu
     And user of space_owner_browser clicks "space2" on the spaces list in the sidebar
     And user of space_owner_browser clicks "Members" of "space2" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space2" space members users list
+    And user of space_owner_browser opens "user1" user in "space2" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           User management:
             granted: False
@@ -92,7 +92,7 @@ Feature: Basic management of user privileges for spaces in Onezone GUI
     When user of space_owner_browser clicks on "Data" in the main menu
     And user of space_owner_browser clicks "space2" on the spaces list in the sidebar
     And user of space_owner_browser clicks "Members" of "space2" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space2" space members users list
+    And user of space_owner_browser opens "user1" user in "space2" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
             User management:
               granted: True

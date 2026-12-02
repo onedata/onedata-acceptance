@@ -37,7 +37,7 @@ Feature: Archives cancel test
 
   Scenario: Non-owner-user successfully cancels creation its own archive without "manage", "create" and "remove archives" privileges
     When user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: Partially
@@ -57,7 +57,7 @@ Feature: Archives cancel test
     And user of browser_user1 starts creating archive for item "dir1" in "space1" with following configuration:
         description: first archive
         layout: plain
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: Partially
@@ -76,7 +76,7 @@ Feature: Archives cancel test
 
   Scenario: Non-owner-user cannot cancel creation another user archive without "manage archives" privilege
     When user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Dataset & archive management:
             granted: Partially

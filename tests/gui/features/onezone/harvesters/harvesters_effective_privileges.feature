@@ -37,7 +37,7 @@ Feature: Harvesters effective privileges
     And user of browser_admin clicks "harvester1" on the harvesters list in the sidebar
     And user of browser_admin adds "child_group_1" group to "harvester1" harvester using available groups dropdown
     And user of browser_admin adds "parent_group_1" group to "harvester1" harvester using available groups dropdown
-    And user of browser_admin clicks "child_group_1" group in "harvester1" harvester members groups list
+    And user of browser_admin opens "child_group_1" group in "harvester1" harvester members groups list
     And user of browser_admin sets following privileges for "child_group_1" group in harvester members subpage:
           Harvester management:
             granted: False
@@ -47,7 +47,7 @@ Feature: Harvesters effective privileges
             granted: True
           Space management:
             granted: False
-    And user of browser_admin clicks "parent_group_1" group in "harvester1" harvester members groups list
+    And user of browser_admin opens "parent_group_1" group in "harvester1" harvester members groups list
     And user of browser_admin sets following privileges for "parent_group_1" group in harvester members subpage:
           Harvester management:
             granted: True
@@ -57,7 +57,7 @@ Feature: Harvesters effective privileges
             granted: False
           Space management:
             granted: False
-    And user of browser_admin clicks "child_group_1" group in "harvester1" harvester members groups list
+    And user of browser_admin opens "child_group_1" group in "harvester1" harvester members groups list
     Then user of browser_admin sees following effective privileges of "child_group_1" group in harvester members subpage:
           Harvester management:
             granted: True
@@ -76,7 +76,7 @@ Feature: Harvesters effective privileges
     And user of browser_admin clicks on "Discovery" in the main menu
     And user of browser_admin clicks "harvester1" on the harvesters list in the sidebar
     And user of browser_admin adds "parent_group_1" group to "harvester1" harvester using available groups dropdown
-    And user of browser_admin clicks "parent_group_1" group in "harvester1" harvester members groups list
+    And user of browser_admin opens "parent_group_1" group in "harvester1" harvester members groups list
     And user of browser_admin sets following privileges for "parent_group_1" group in harvester members subpage:
           Harvester management:
             granted: True
@@ -86,7 +86,7 @@ Feature: Harvesters effective privileges
             granted: True
           Space management:
             granted: False
-    And user of browser_admin clicks "user2" user in "harvester1" harvester members users list
+    And user of browser_admin opens "user2" user in "harvester1" harvester members users list
     And user of browser_admin sets following privileges for "user2" user in harvester members subpage:
           Harvester management:
             granted: False
@@ -96,7 +96,7 @@ Feature: Harvesters effective privileges
             granted: False
           Space management:
             granted: True
-    And user of browser_admin clicks "user2" user in "harvester1" harvester members users list
+    And user of browser_admin opens "user2" user in "harvester1" harvester members users list
     Then user of browser_admin sees following effective privileges of "user2" user in harvester members subpage:
           Harvester management:
             granted: True
@@ -113,7 +113,7 @@ Feature: Harvesters effective privileges
     And user of browser_admin clicks "harvester1" on the harvesters list in the sidebar
     And user of browser_admin adds "parent_group_1" group to "harvester1" harvester using available groups dropdown
     And user of browser_admin adds "parent_group_2" group to "harvester1" harvester using available groups dropdown
-    And user of browser_admin clicks "parent_group_1" group in "harvester1" harvester members groups list
+    And user of browser_admin opens "parent_group_1" group in "harvester1" harvester members groups list
     And user of browser_admin sets following privileges for "parent_group_1" group in harvester members subpage:
           Harvester management:
             granted: False
@@ -123,7 +123,7 @@ Feature: Harvesters effective privileges
             granted: True
           Space management:
             granted: True
-    And user of browser_admin clicks "parent_group_2" group in "harvester1" harvester members groups list
+    And user of browser_admin opens "parent_group_2" group in "harvester1" harvester members groups list
     And user of browser_admin sets following privileges for "parent_group_2" group in harvester members subpage:
           Harvester management:
             granted: True
@@ -133,7 +133,7 @@ Feature: Harvesters effective privileges
             granted: False
           Space management:
             granted: False
-    And user of browser_admin clicks "child_group_2" group in "harvester1" harvester members groups list
+    And user of browser_admin opens "child_group_2" group in "harvester1" harvester members groups list
     Then user of browser_admin sees following effective privileges of "child_group_2" group in harvester members subpage:
           Harvester management:
             granted: True
@@ -150,7 +150,7 @@ Feature: Harvesters effective privileges
     And user of browser_admin clicks "harvester1" on the harvesters list in the sidebar
     And user of browser_admin adds "parent_group_1" group to "harvester1" harvester using available groups dropdown
     And user of browser_admin adds "parent_group_2" group to "harvester1" harvester using available groups dropdown
-    And user of browser_admin clicks "parent_group_1" group in "harvester1" harvester members groups list
+    And user of browser_admin opens "parent_group_1" group in "harvester1" harvester members groups list
     And user of browser_admin sets following privileges for "parent_group_1" group in harvester members subpage:
           Harvester management:
             granted: True
@@ -160,7 +160,7 @@ Feature: Harvesters effective privileges
             granted: False
           Space management:
             granted: True
-    And user of browser_admin clicks "parent_group_2" group in "harvester1" harvester members groups list
+    And user of browser_admin opens "parent_group_2" group in "harvester1" harvester members groups list
     And user of browser_admin sets following privileges for "parent_group_2" group in harvester members subpage:
           Harvester management:
             granted: True
@@ -170,7 +170,7 @@ Feature: Harvesters effective privileges
             granted: False
           Space management:
             granted: False
-    And user of browser_admin clicks "user3" user in "harvester1" harvester members users list
+    And user of browser_admin opens "user3" user in "harvester1" harvester members users list
     Then user of browser_admin sees following effective privileges of "user3" user in harvester members subpage:
           Harvester management:
             granted: True

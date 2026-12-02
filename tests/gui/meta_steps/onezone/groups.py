@@ -9,7 +9,10 @@ __license__ = "This software is released under the MIT license cited in LICENSE.
 import pytest
 
 from tests.gui.constants import WAIT_FRONTEND
-from tests.gui.meta_steps.onezone.members import remove_member_from_parent
+from tests.gui.meta_steps.onezone.members import (
+    click_element_in_members_list,
+    remove_member_from_parent,
+)
 from tests.gui.meta_steps.onezone.tokens import (
     add_element_with_copied_token,
     fail_to_add_element_with_copied_token,
@@ -37,7 +40,6 @@ from tests.gui.steps.onezone.groups import (
 from tests.gui.steps.onezone.members import (
     assert_element_is_member_of_parent_in_memberships,
     assert_element_is_not_member_of_parent_in_memberships,
-    click_element_in_members_list,
     click_on_option_in_members_list_menu,
     copy_token_from_modal,
 )
@@ -229,11 +231,10 @@ def leave_groups_using_op_gui(selenium: SeleniumDrivers, user: str, group_list: 
 
 def _open_member_from_list(selenium: SeleniumDrivers, user: str, parent: str) -> None:
     where: MembersParentType = "group"
-    list_type = "users"
     subpage = "members"
 
     open_group_subpage(selenium, user, parent, subpage)
-    click_element_in_members_list(selenium, user, user, where, list_type)
+    click_element_in_members_list(selenium, user, where, "user", user)
 
 
 def assert_subgroups_using_op_gui(
