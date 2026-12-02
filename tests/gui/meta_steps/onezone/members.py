@@ -15,6 +15,7 @@ from selenium.common.exceptions import (
     StaleElementReferenceException,
     TimeoutException,
 )
+from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.support.ui import WebDriverWait
 
 from tests.gui.constants import WAIT_FRONTEND
@@ -27,7 +28,14 @@ from tests.gui.steps.modals.modal import (
     wt_wait_for_modal_to_appear,
 )
 from tests.gui.steps.onepanel.common import wt_click_on_subitem_for_item
+from tests.gui.steps.onezone.automation.automation_basic import (
+    click_on_option_of_inventory_on_left_sidebar_menu,
+)
+from tests.gui.steps.onezone.clusters import click_on_record_in_clusters_menu
 from tests.gui.steps.onezone.groups import open_group_subpage
+from tests.gui.steps.onezone.harvesters.discovery import (
+    click_on_option_of_harvester_on_left_sidebar_menu,
+)
 from tests.gui.steps.onezone.members import (
     assert_member_is_in_parent_members_list,
     assert_membership_access_denied_message_and_bulk_edit_button,
@@ -40,17 +48,68 @@ from tests.gui.steps.onezone.members import (
     click_remove_member_option,
     close_element_in_members_list,
     find_members_page,
+    get_privilege_tree,
     open_members_page_for_parent,
     see_privileges_for_member,
     set_privileges_in_members_subpage_on_modal,
     try_setting_privileges_in_members_subpage,
 )
-from tests.gui.steps.onezone.spaces import click_on_option_of_space_on_left_sidebar_menu
+from tests.gui.steps.onezone.spaces import (
+    click_element_on_lists_on_left_sidebar_menu,
+    click_on_option_of_space_on_left_sidebar_menu,
+)
 from tests.gui.type_definitions import MembersParentType, MemberType, TmpMemory
 from tests.gui.utils.onezone.members_subpage import MembersList, MembersPage, PagesControl
 from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence
 from tests.type_definitions import Hosts, SeleniumDrivers
 from tests.utils.bdd_utils import parsers, wt
+
+
+def _close_visible_member_rows(
+    members_list: MembersList,
+) -> None:
+    """Close opened rows in order."""
+    for member in members_list.get_visible_members():
+        if member.is_opened():
+            member.header.click()
+
+
+def _advance_to_next_members_page(members_list: MembersList, wait: WebDriverWait) -> bool:
+    """Return True if the list advanced to the next page."""
+    pages_control = members_list.pages_control
+    current_page = pages_control.current_page
+    if current_page == pages_control.pages_count:
+        return False
+
+    expected_page = current_page + 1
+    pages_control.next_page.click()
+    wait.until(lambda _: members_list.pages_control.current_page == expected_page)
+    return True
+
+
+def _find_and_click_member_on_page(
+    members_list: MembersList, member_name: str, driver: WebDriver, wait: WebDriverWait
+) -> bool:
+    """Return whether the requested member was found and clicked on this page."""
+    seen_member_names: set[str] = set()
+    while True:
+        members = members_list.get_visible_members()
+        if not members:
+            return False
+
+        member_names = {member.name for member in members}
+        if member_name in member_names:
+            members_list.items[member_name].click()
+            return True
+
+        seen_member_names.update(member_names)
+        driver.execute_script("arguments[0].scrollIntoView(true);", members[-1].web_elem)
+
+        try:
+            # Wait for a member name we haven’t seen on this page.
+            wait.until(lambda _: set(members_list.get_visible_member_names()) - seen_member_names)
+        except TimeoutException:
+            return False
 
 
 def click_element_in_members_list(
@@ -75,57 +134,65 @@ def click_element_in_members_list(
         pages_control.first_page.click()
         wait.until(lambda _: members_list.pages_control.current_page == 1)
 
-    seen_member_names: set[str] = set()
     while True:
-        for member in members_list.get_visible_members():
-            # Expanded rows affect which members are visible.
-            if member.is_opened():
-                if member_name == member.name:
-                    return
-                member.header.click()
+        # Expanded rows affect which members are visible.
+        _close_visible_member_rows(members_list)
 
-        members = members_list.get_visible_members()
-        member_names = {member.name for member in members}
-
-        if member_name in member_names:
-            members_list.items[member_name].click()
+        if _find_and_click_member_on_page(members_list, member_name, driver, wait):
             return
-
-        if members:
-            seen_member_names.update(member_names)
-            driver.execute_script("arguments[0].scrollIntoView(true);", members[-1].web_elem)
-
-            try:
-                # Wait for a member name we haven’t seen on this page.
-                wait.until(
-                    lambda _: set(members_list.get_visible_member_names()) - seen_member_names
-                )
-                continue
-            except TimeoutException:
-                pass
 
         # Check for another page when scrolling finds no new members
         # or the current page is empty.
-        if pages_control is None:
+        if pages_control is None or not _advance_to_next_members_page(members_list, wait):
             break
-
-        pages_control = members_list.pages_control
-        current_page = pages_control.current_page
-        if current_page == pages_control.pages_count:
-            break
-
-        # The pagination controls show that another page exists.
-        pages_control.next_page.click()
-        wait.until(
-            lambda _, expected_page=current_page + 1: (
-                members_list.pages_control.current_page == expected_page
-            )
-        )
-        seen_member_names.clear()
 
     raise NoSuchElementException(
         f'Could not find {member_type} "{member_name}" in the {parent_type} members list'
     )
+
+
+@wt(
+    parsers.parse(
+        'user of {browser_id} sees that {item_type} "{item_name}" has '
+        'following privilege configuration for {target} "{name}":\n{config}'
+    )
+)
+def assert_privilege_config_for_user(
+    selenium: SeleniumDrivers,
+    browser_id: str,
+    item_name: str,
+    item_type: MembersParentType,
+    name: str,
+    config: str,
+    target: MemberType,
+    hosts: Hosts,
+) -> None:
+    list_type = target + "s"
+
+    option = item_type + "s" if item_type != "inventory" else "automation"
+    option2 = "Members"
+
+    data = yaml.load(config, yaml.Loader)
+    privileges = data["privileges"]
+
+    if item_type != "cluster":
+        click_element_on_lists_on_left_sidebar_menu(selenium, browser_id, option, item_name)
+
+    if item_type == "space":
+        click_on_option_of_space_on_left_sidebar_menu(selenium, browser_id, item_name, option2)
+    elif item_type == "harvester":
+        click_on_option_of_harvester_on_left_sidebar_menu(selenium, browser_id, item_name, option2)
+    elif item_type == "inventory":
+        click_on_option_of_inventory_on_left_sidebar_menu(selenium, browser_id, item_name, option2)
+    elif item_type == "group":
+        open_group_subpage(selenium, browser_id, item_name, option2.lower())
+    elif item_type == "cluster":
+        click_on_record_in_clusters_menu(selenium, browser_id, item_name, hosts)
+        wt_click_on_subitem_for_item(selenium, [browser_id], option, option2, item_name, hosts)
+
+    click_element_in_members_list(selenium, browser_id, item_type, target, name)
+    privilege_tree = get_privilege_tree(selenium, browser_id, item_type, list_type, name)
+    privilege_tree.assert_privileges(selenium, browser_id, privileges)
 
 
 @wt(

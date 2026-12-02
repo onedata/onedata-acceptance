@@ -31,6 +31,7 @@ from tests.gui.steps.onezone.harvesters.discovery import (
     click_button_on_discovery_on_left_sidebar_menu,
     click_create_button_in_discovery_page,
     click_on_option_in_harvester_menu,
+    click_on_option_of_harvester_on_left_sidebar_menu,
     click_option_in_discovery_page_menu,
     click_remove_space_option_in_menu_in_discover_spaces_page,
     confirm_harvester_rename_using_button,
@@ -50,7 +51,6 @@ from tests.gui.steps.onezone.harvesters.indices import (
 )
 from tests.gui.steps.onezone.members import (
     click_on_option_in_members_list_menu,
-    click_on_option_of_harvester_on_left_sidebar_menu,
     copy_token_from_modal,
     try_setting_privileges_in_members_subpage,
     wt_wait_for_modal_to_appear,

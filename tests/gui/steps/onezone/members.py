@@ -29,19 +29,6 @@ from tests.gui.steps.modals.modal import (
     assert_element_text,
     wt_wait_for_modal_to_appear,
 )
-from tests.gui.steps.onepanel.common import wt_click_on_subitem_for_item
-from tests.gui.steps.onezone.automation.automation_basic import (
-    click_on_option_of_inventory_on_left_sidebar_menu,
-)
-from tests.gui.steps.onezone.clusters import click_on_record_in_clusters_menu
-from tests.gui.steps.onezone.groups import open_group_subpage
-from tests.gui.steps.onezone.harvesters.discovery import (
-    click_on_option_of_harvester_on_left_sidebar_menu,
-)
-from tests.gui.steps.onezone.spaces import (
-    click_element_on_lists_on_left_sidebar_menu,
-    click_on_option_of_space_on_left_sidebar_menu,
-)
 from tests.gui.type_definitions import (
     MENU_ELEM_TO_TAB_NAME,
     PARENT_LIST_NAMES,
@@ -66,7 +53,7 @@ from tests.gui.utils.onezone.members_subpage import (
     MembersPage,
 )
 from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence
-from tests.type_definitions import Hosts, SeleniumDrivers
+from tests.type_definitions import SeleniumDrivers
 from tests.utils.bdd_utils import parsers, wt
 from tests.utils.utils import element_has_class, repeat_failed
 
@@ -1085,52 +1072,6 @@ def check_list_length_on_members_subpage(
     members_list = getattr(page, list_type)
     error_msg = f"Wrong number of {list_type} in {where} members subpage"
     assert len(members_list.items) == int(number), error_msg
-
-
-@wt(
-    parsers.parse(
-        'user of {browser_id} sees that {item_type} "{item_name}" has '
-        'following privilege configuration for {target} "{name}":\n{config}'
-    )
-)
-def assert_privilege_config_for_user(
-    selenium: SeleniumDrivers,
-    browser_id: str,
-    item_name: str,
-    item_type: MembersParentType,
-    name: str,
-    config: str,
-    target: MemberType,
-    hosts: Hosts,
-) -> None:
-    from tests.gui.meta_steps.onezone.members import click_element_in_members_list
-
-    list_type = target + "s"
-
-    option = item_type + "s" if item_type != "inventory" else "automation"
-    option2 = "Members"
-
-    data = yaml.load(config, yaml.Loader)
-    privileges = data["privileges"]
-
-    if item_type != "cluster":
-        click_element_on_lists_on_left_sidebar_menu(selenium, browser_id, option, item_name)
-
-    if item_type == "space":
-        click_on_option_of_space_on_left_sidebar_menu(selenium, browser_id, item_name, option2)
-    elif item_type == "harvester":
-        click_on_option_of_harvester_on_left_sidebar_menu(selenium, browser_id, item_name, option2)
-    elif item_type == "inventory":
-        click_on_option_of_inventory_on_left_sidebar_menu(selenium, browser_id, item_name, option2)
-    elif item_type == "group":
-        open_group_subpage(selenium, browser_id, item_name, option2.lower())
-    elif item_type == "cluster":
-        click_on_record_in_clusters_menu(selenium, browser_id, item_name, hosts)
-        wt_click_on_subitem_for_item(selenium, [browser_id], option, option2, item_name, hosts)
-
-    click_element_in_members_list(selenium, browser_id, item_type, target, name)
-    privilege_tree = get_privilege_tree(selenium, browser_id, item_type, list_type, name)
-    privilege_tree.assert_privileges(selenium, browser_id, privileges)
 
 
 @wt(parsers.re(r"user of (?P<browser_id>.*) clicks on (?P<member_type>users|groups) checkbox"))
