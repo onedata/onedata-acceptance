@@ -32,7 +32,7 @@ Feature: Basic management of privileges for spaces in Onezone GUI
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
     And user of space_owner_browser clicks "Make an owner" for "user1" user in users list
 
-    And user of browser_user1 refreshes site
+    And user of browser_user1 refreshes site and waits for page to load
     And user of browser_user1 opens "user1" user in "space1" space members users list
     And user of browser_user1 sees "As a space owner, you are authorized to perform all operations, regardless of the assigned privileges." warning for "user1" user in space members subpage
 

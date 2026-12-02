@@ -99,7 +99,9 @@ def _find_and_click_member_on_page(
 
         member_names = {member.name for member in members}
         if member_name in member_names:
-            members_list.items[member_name].click()
+            member_item = members_list.items[member_name]
+            if not member_item.is_opened():
+                member_item.click()
             return True
 
         seen_member_names.update(member_names)
@@ -120,10 +122,12 @@ def click_element_in_members_list(
     member_name: str,
 ) -> None:
     driver = selenium[browser_id]
-    page = find_members_page(driver, parent_type)
-    members_list: MembersList = getattr(page, f"{member_type}s")
     wait = WebDriverWait(
         driver, WAIT_FRONTEND, ignored_exceptions=(StaleElementReferenceException,)
+    )
+    members_list: MembersList = wait.until(
+        lambda _: getattr(find_members_page(driver, parent_type), f"{member_type}s"),
+        message=f"Could not load the {parent_type} members {member_type}s list",
     )
 
     pages_control: PagesControl | None = None
