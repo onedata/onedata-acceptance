@@ -10,6 +10,7 @@ import contextlib
 import time
 
 from selenium.common.exceptions import (
+    ElementClickInterceptedException,
     ElementNotInteractableException,
     NoSuchElementException,
 )
@@ -32,7 +33,7 @@ from tests.gui.steps.onepanel.spaces import (
 from tests.gui.steps.onezone.documentation import (
     choose_rest_api_command_from_dropdown,
 )
-from tests.gui.steps.onezone.groups import go_to_group_subpage
+from tests.gui.steps.onezone.groups import open_group_subpage
 from tests.gui.steps.onezone.harvesters.discovery import (
     choose_element_from_dropdown_in_add_element_modal,
 )
@@ -69,16 +70,13 @@ from tests.gui.steps.onezone.spaces import (
     wt_wait_for_modal_to_appear,
 )
 from tests.gui.steps.rest.spaces import get_user_spaces, leave_user_space
-from tests.gui.type_definitions import Clipboard, TmpMemory
+from tests.gui.type_definitions import Clipboard, MembersParentType, TmpMemory
 from tests.gui.utils import Modals, OZLoggedIn
 from tests.gui.utils.common.popups.generic import AlertPopup
 from tests.gui.utils.core.base import NamedElement
 from tests.gui.utils.core.web_objects import PageObjectNotFoundError
-from tests.gui.utils.generic import (
-    ELEMENTS_SEQUENCE_PATTERN,
-    ListElement,
-    parse_elements_sequence,
-)
+from tests.gui.utils.enums import ListElement
+from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence
 from tests.type_definitions import Hosts, SeleniumDrivers
 from tests.utils.bdd_utils import given, parsers, wt
 from tests.utils.user_utils import Users
@@ -250,7 +248,7 @@ def invite_other_users_to_space_using_gui(
     option = "spaces"
     option_in_space = "Members"
     button = "Invite user using token"
-    where = "space"
+    where: MembersParentType = "space"
     item_type = "token"
     member = "users"
     modal = "Invite using token"
@@ -346,7 +344,7 @@ def assert_user_is_member_of_space_gui(
     where = "Members"
     option = "sees"
     member_type = "user"
-    parent_type = "space"
+    parent_type: MembersParentType = "space"
 
     click_on_option_of_space_on_left_sidebar_menu(selenium, user, space_name, where)
 
@@ -461,7 +459,7 @@ def add_group_to_space_or_group(
     group_name: str,
     where_name: str,
     selenium: SeleniumDrivers,
-    where: str,
+    where: MembersParentType,
 ) -> None:
     option = where + "s"
     option_in_function = "Members"
@@ -475,7 +473,7 @@ def add_group_to_space_or_group(
             selenium, browser_id, where_name, option_in_function
         )
     elif where == "group":
-        go_to_group_subpage(
+        open_group_subpage(
             selenium,
             browser_id,
             where_name,
@@ -501,7 +499,7 @@ def copy_user_space_invite_token(
 ) -> None:
     option = "spaces"
     option_in_space = "Members"
-    where = "space"
+    where: MembersParentType = "space"
     member = "users"
     button = "Invite user using token"
     modal = "Invite using token"
@@ -534,32 +532,34 @@ def copy_command_from_rest_api_modal(
 
 @wt(
     parsers.parse(
-        'user of {browser_id} opens "{space_name}" space on the spaces list in the sidebar'
+        'user of {browser_id} opens "{space_name}" space on the lexicographically sorted list of {number} spaces in the sidebar'
     )
 )
-def open_space_in_spaces_list(selenium: SeleniumDrivers, browser_id: str, space_name: str) -> None:
+def open_space_in_spaces_list(
+    selenium: SeleniumDrivers, browser_id: str, number: int, space_name: str
+) -> None:
     driver = selenium[browser_id]
     page = OZLoggedIn(driver).data
-    seen_spaces = set()
-    stop_scrolling_flag = False
-    while not stop_scrolling_flag:
-        new_spaces = get_visible_items_list(
-            page, items_type=ListElement.SPACES_HEADERS, main_field="name"
-        )
-        currently_seen_names = [new_space.name for new_space in new_spaces]
+    bottom_idx, top_idx = 0, number - 1
 
-        if space_name in currently_seen_names:
-            space = [space for space in new_spaces if space.name == space_name][0]
-            driver.execute_script(
-                "arguments[0].scrollIntoView();",
-                space.web_elem,
-            )
-            space.click()
+    while bottom_idx <= top_idx:
+        mid_idx = (bottom_idx + top_idx) // 2
+        mid_space_header = page.get_item_by_index(mid_idx)
+        mid_space_header_name = mid_space_header.name
+
+        if mid_space_header_name == space_name:
+            try:
+                mid_space_header.click()
+            except ElementClickInterceptedException:
+                driver.execute_script("arguments[0].scrollIntoView();", mid_space_header.web_elem)
+                page.scroll_by_arrow(direction="up")
+                mid_space_header.click()
             return
 
-        stop_scrolling_flag = not any(el not in seen_spaces for el in currently_seen_names)
-        seen_spaces.update(currently_seen_names)
-        driver.execute_script("arguments[0].scrollIntoView();", new_spaces[-1].web_elem)
+        if space_name.casefold() < mid_space_header_name.casefold():
+            top_idx = mid_idx - 1
+        else:
+            bottom_idx = mid_idx + 1
 
     raise AssertionError(f"did not manage to open space {space_name}")
 

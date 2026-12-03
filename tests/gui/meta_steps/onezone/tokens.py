@@ -15,6 +15,7 @@ from tests.gui.meta_steps.oneprovider.data import (
     _click_menu_for_elem_somewhere_in_file_browser,
 )
 from tests.gui.steps.common.common import (
+    get_onezone_subpage,
     wait_for_error_modal_to_disappear,
     wait_for_sliding_panel_to_stop_moving,
     wait_till_error_modal_disappear,
@@ -69,8 +70,8 @@ from tests.gui.steps.onezone.tokens import (
 from tests.gui.type_definitions import Clipboard, TmpMemory
 from tests.gui.utils import Modals, OZLoggedIn
 from tests.gui.utils.common.popups.generic import AlertPopup
+from tests.gui.utils.generic import perform_action
 from tests.gui.utils.onezone.token_caveats import TokenCaveats
-from tests.gui.utils.onezone.tokens_page import TokensPage
 from tests.type_definitions import Hosts, SeleniumDrivers
 from tests.utils.bdd_utils import given, parsers, wt
 from tests.utils.user_utils import Users
@@ -133,7 +134,7 @@ def succeed_to_consume_token_using_confirm_button(
 ) -> None:
     driver = selenium[browser_id]
     click_on_confirm_button_on_tokens_page(selenium, browser_id)
-    dismiss_notifies_if_present(driver, timeout=WAIT_FRONTEND)
+    dismiss_notifies_if_present(driver)
 
 
 def fail_to_consume_token_using_confirm_button(
@@ -601,7 +602,7 @@ def _set_tokens_caveats(
 
     if expiration_caveat:
         caveat = get_caveat_by_name(selenium, browser_id, "expiration")
-        caveat.set_expiration_caveat(expiration_caveat, tmp_memory)
+        caveat.set_expiration_caveat(selenium[browser_id], expiration_caveat, tmp_memory)
     if region_caveats:
         caveat = get_caveat_by_name(selenium, browser_id, "region")
         caveat.set_region_caveats(selenium, browser_id, region_caveats)
@@ -628,7 +629,13 @@ def _set_tokens_caveats(
         )
     if service_caveats:
         caveat = get_caveat_by_name(selenium, browser_id, "service")
-        caveat.set_service_caveats(selenium, browser_id, service_caveats)
+        driver = selenium[browser_id]
+        caveat.set_service_caveats(
+            selenium,
+            browser_id,
+            service_caveats,
+            lambda: OZLoggedIn(driver).tokens.create_token_page.service_caveat,
+        )
     if interface_caveat:
         caveat = get_caveat_by_name(selenium, browser_id, "interface")
         caveat.set_interface_caveat(interface_caveat)
@@ -873,21 +880,15 @@ def remove_token(selenium: SeleniumDrivers, browser_id: str, token_name: str) ->
 
 @wt(parsers.parse("user of {browser_id} removes all tokens"))
 def remove_all_tokens(selenium: SeleniumDrivers, browser_id: str) -> None:
-    btn = "remove"
-    button = "Remove"
-    modal = "Remove token"
-
     driver = selenium[browser_id]
-    oz_page = OZLoggedIn(driver)
-    oz_page.open_panel(TokensPage)
-    tokens = oz_page.tokens.sidebar.tokens
+    tokens = perform_action(lambda: get_onezone_subpage(driver, "tokens").sidebar.tokens)
     if len(tokens):
         tokens[0].click()
 
         for token in OZLoggedIn(driver).tokens.sidebar.tokens:
             token.menu_button.click()
-            click_option_for_token_row_menu(driver, btn)
-            click_modal_button(selenium, browser_id, button, modal)
+            click_option_for_token_row_menu(driver, "remove")
+            click_modal_button(selenium, browser_id, "Remove", "Remove token")
 
 
 @wt(

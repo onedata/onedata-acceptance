@@ -26,10 +26,16 @@ other:
   concurrent-build-plugin: '3'
   force-stop-build: true
   all-other-apps:
-    custom.com.atlassian.bamboo.plugin.hungbuildkiller:
-      stopped.enabled: 'true'
-      add_comment_when_hung.enabled: 'true'
-
+    custom:
+      com.atlassian.bamboo.plugin.hungbuildkiller:
+        stopped.enabled: "true"
+        add_comment_when_hung.enabled: "true"
+      buildExpiryConfig:
+        period: weeks
+        expiryTypeBuildLog: "true"
+        enabled: "true"
+        expiryTypeArtifact: "true"
+        duration: "1"
 stages:
 - Upgrade Test:
     manual: false
@@ -39,7 +45,6 @@ stages:
     - _Autoformatter check
     - _Static analysis
     - _Type_check
-    - 20.02.19 - current
     - 21.02.1 - current
     - 21.02.8 - current
     - 25.0 - current
@@ -117,7 +122,7 @@ _Type_check:
           - make type-check
         description: Type checker
 
-20.02.19 - current:
+21.02.1 - current:
   key: RFCD
   other: &common-opts
     clean-working-dir: true
@@ -167,8 +172,8 @@ _Type_check:
       interpreter: BINSH_OR_CMDEXE
       scripts:
       - |-
-        cp onedata-acceptance/test-reports/*.xml onedata-acceptance/tests/oneclient/logs
-        cp onedata-acceptance/one-env/sources_info.yaml onedata-acceptance/tests/oneclient/logs
+        cp onedata-acceptance/test-reports/*.xml onedata-acceptance/tests/upgrade/logs
+        cp onedata-acceptance/sources_info.yaml onedata-acceptance/tests/upgrade/logs
         mv onedata-acceptance/tests/upgrade/logs/*/*/images.yaml onedata-acceptance/tests/upgrade/logs
         tar czf test_logs.tar.gz onedata-acceptance/tests/upgrade/logs
       description: Pack logs
@@ -187,7 +192,7 @@ _Type_check:
   - minikube
   artifact-subscriptions: []
 
-21.02.1 - current:
+21.02.8 - current:
   key: U2C
   other: *common-opts
   tasks: *tasks
@@ -195,16 +200,6 @@ _Type_check:
   artifacts: *artifacts
   requirements: *requirements
   artifact-subscriptions: []
-
-21.02.8 - current:
-  key: U28C
-  other: *common-opts
-  tasks: *tasks
-  final-tasks: *final-tasks
-  artifacts: *artifacts
-  requirements: *requirements
-  artifact-subscriptions: []
-
 25.0 - current:
   key: U25C
   other: *common-opts

@@ -4,14 +4,15 @@ __author__ = "Bartosz Walkowicz Michal Stanisz Jakub Karczewski Mateusz Zajac"
 __copyright__ = "Copyright (C) 2017-2026 Onedata (onedata.org)"
 __license__ = "This software is released under the MIT license cited in LICENSE.txt"
 
-from typing import ClassVar, TypeVar
+from typing import ClassVar, Literal, TypeVar
 
 from selenium.webdriver import ActionChains
 from selenium.webdriver.remote.webdriver import WebDriver
+from selenium.webdriver.remote.webelement import WebElement as SeleniumWebElement
 from selenium.webdriver.support.ui import WebDriverWait
 
+from tests.gui.type_definitions import PageName
 from tests.gui.utils.core.web_elements import Label, WebElement, WebElementsSequence
-from tests.gui.utils.generic import PageName
 from tests.gui.utils.onezone.generic_page import GenericPage, SidebarPanelPage
 from tests.utils.entities_setup.spaces import WAIT_FRONTEND
 from tests.utils.utils import element_has_class, repeat_failed
@@ -73,7 +74,15 @@ class OZLoggedIn:  # noqa: PLR0904 - page façade exposes navigation entry point
 
     def _panel_has_class(self, panel_name: PageName, class_name: str) -> bool:
         panel_id = self._get_panel_id(panel_name)
-        return element_has_class(self._panels[panel_id], class_name)
+
+        def find_panel(_: WebDriver) -> SeleniumWebElement | Literal[False]:
+            panels = self._panels
+            return panels[panel_id] if panel_id < len(panels) else False
+
+        panel = WebDriverWait(self.web_elem, WAIT_FRONTEND).until(
+            find_panel, message=f"Onezone sidebar panel {panel_name!r} did not load"
+        )
+        return element_has_class(panel, class_name)
 
     def is_panel_menu_expanded(self) -> bool:
         return element_has_class(self._sidebar_menu, "expanded")

@@ -62,7 +62,7 @@ Feature: Multi Browser basic management of groups memberships in Onezone GUI
               Leave parent group: True
 
     And user of browser1 opens group "group4" members subpage
-    And user of browser1 clicks "user1" user in "group4" group members users list
+    And user of browser1 opens "user1" user in "group4" group members users list
     And user of browser1 sees 2 membership rows in group memberships mode
 
     And user of browser1 clicks on "group2" member relation menu button to "group3" group
@@ -228,7 +228,7 @@ Feature: Multi Browser basic management of groups memberships in Onezone GUI
     And user of browser2 clicks on "Data" in the main menu
     And user of browser2 clicks "new_space" on the spaces list in the sidebar
     And user of browser2 clicks "Members" of "new_space" space in the sidebar
-    And user of browser2 clicks "group6" group in "new_space" space members groups list
+    And user of browser2 opens "group6" group in "new_space" space members groups list
     And user of browser2 sees following privileges of "group6" group in space members subpage:
           Group management:
             granted: False

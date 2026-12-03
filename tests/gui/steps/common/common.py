@@ -8,12 +8,14 @@ import re
 import time
 from collections.abc import Callable, Sequence
 from contextlib import suppress
-from typing import Any
+from typing import Any, Literal, overload
 
 from selenium.common.exceptions import (
+    NoSuchElementException,
     StaleElementReferenceException,
     TimeoutException,
 )
+from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.remote.webelement import WebElement as SeleniumWebElement
@@ -23,6 +25,8 @@ from selenium.webdriver.support.ui import WebDriverWait
 from tests.gui.constants import WAIT_BACKEND, WAIT_FRONTEND
 from tests.gui.type_definitions import (
     Clickable,
+    ListItemMainField,
+    PageName,
     VisibilityCondition,
     WebElementOrCssLocator,
     WebElementOrSelector,
@@ -36,15 +40,24 @@ from tests.gui.utils.common.modals.archives_modals.archive_recall_information im
     ArchiveRecallInformation,
 )
 from tests.gui.utils.core.base import NamedElement
-from tests.gui.utils.generic import (
-    ListElement,
-    ListItemMainField,
-    get_visibility_condition,
-    get_web_elem_or_locator,
-    transform,
-)
+from tests.gui.utils.enums import ListElement
+from tests.gui.utils.generic import perform_action, transform
 from tests.gui.utils.oneprovider.browser import Browser
-from tests.gui.utils.onezone.generic_page import ListPage, get_visible_elements_list
+from tests.gui.utils.onezone.automation_page import AutomationPage
+from tests.gui.utils.onezone.clusters_page import ClustersPage
+from tests.gui.utils.onezone.data_page import DataPage
+from tests.gui.utils.onezone.discovery_page import DiscoveryPage
+from tests.gui.utils.onezone.generic_page import (
+    ListPage,
+    SidebarPanelPage,
+    get_visible_elements_list,
+)
+from tests.gui.utils.onezone.groups.groups_page import GroupsPage
+from tests.gui.utils.onezone.providers_page import ProvidersPage
+from tests.gui.utils.onezone.shares_page import SharesPage
+from tests.gui.utils.onezone.tokens_page import TokensPage
+from tests.gui.utils.onezone.virtualized_list_page import VirtualizedListPage
+from tests.gui.utils.web_elem_utils import get_visibility_condition, get_web_elem_or_locator
 from tests.utils.bdd_utils import parsers, wt
 from tests.utils.utils import repeat_failed
 
@@ -53,31 +66,103 @@ def assert_n_items_in_items_list(
     page: ListPage | Browser,
     selenium: dict[str, WebDriver],
     browser_id: str,
-    number: int,
+    number: int | None,
     items_type: ListElement,
     main_field: ListItemMainField,
-) -> None:
+    unique: bool = True,
+) -> set[str]:
     driver = selenium[browser_id]
-    seen_items = set()
-    stop_scrolling_flag = False
 
-    WebDriverWait(driver, WAIT_FRONTEND).until(
-        lambda _: len(get_visible_items_list(page, items_type, main_field)) > 0,
-        message=f"Waiting for initial {items_type.value} to appear failed",
-    )
+    if not wait_for_initial_items_and_validate_empty_state(
+        page, driver, number, items_type, main_field
+    ):
+        return set()
 
-    while not stop_scrolling_flag:
-        new_items = get_visible_items_list(page, items_type, main_field)
-        new_items_fields = [getattr(el, main_field) for el in new_items]
+    items = get_visible_items_list(page, items_type, main_field)
+    item_fields = [getattr(item, main_field) for item in items]
 
-        stop_scrolling_flag = not any(el not in seen_items for el in new_items_fields)
-        seen_items.update(new_items_fields)
-        driver.execute_script("arguments[0].scrollIntoView();", new_items[-1].web_elem)
+    if unique:
+        seen_items = set()
+        while any(item not in seen_items for item in item_fields):
+            seen_items.update(item_fields)
+            driver.execute_script("arguments[0].scrollIntoView();", items[-1].web_elem)
 
-    assert len(seen_items) == number, (
-        f"There are {len(seen_items)} items, but should be: {number}. All found"
-        f" items:\n {seen_items}"
-    )
+            items = get_visible_items_list(page, items_type, main_field)
+            item_fields = [getattr(item, main_field) for item in items]
+
+        actual_number = len(seen_items)
+        found_items: list[str] | set[str] = seen_items
+    else:
+        # currently only DataPage space headers and SharesPage/SharesContentPage shares use a dedicated virtualized-list counter.
+        # When uniqueness is not required, counting all headers is sufficient;
+        # collecting their field values would be unnecessary.
+        if (
+            items_type
+            in [
+                ListElement.SPACES_HEADERS,
+                ListElement.SHARES,
+                ListElement.GROUPS_HEADERS,
+                ListElement.GROUPS,
+            ]
+            and number is not None
+            and isinstance(page, VirtualizedListPage)
+        ):
+            counted_items = page.count_items()
+            assert counted_items == number, f"Counted {counted_items} but expected {number}"
+            page.scroll_to_top(timeout=2 * WAIT_BACKEND)
+            return set()
+
+        actual_number = len(item_fields)
+        found_items = item_fields
+        seen_items = set(item_fields)
+
+    if number is not None:
+        assert actual_number == number, (
+            f"There are {actual_number} items, but should be: {number}. All found"
+            f" items:\n {found_items}"
+        )
+    return seen_items
+
+
+def wait_for_initial_items_and_validate_empty_state(
+    page: ListPage | Browser,
+    driver: WebDriver,
+    number: int | None,
+    items_type: ListElement,
+    main_field: ListItemMainField,
+) -> bool:
+    if isinstance(page, Browser):
+        page.scroll_to_top()
+
+    def browser_has_no_items() -> bool:
+        if not isinstance(page, Browser):
+            return False
+
+        if page.is_empty():
+            return True
+
+        try:
+            return bool(page.error_msg)
+        except NoSuchElementException:
+            return False
+
+    try:
+        WebDriverWait(driver, WAIT_FRONTEND).until(
+            lambda _: (
+                bool(get_visible_items_list(page, items_type, main_field)) or browser_has_no_items()
+            ),
+            message=f"Waiting for initial {items_type.value} to appear failed",
+        )
+    except TimeoutException as e:
+        if number == 0:
+            return False
+        raise e
+
+    if browser_has_no_items():
+        assert number in (None, 0), f"There are 0 items, but should be: {number}"
+        return False
+
+    return True
 
 
 # there is a small chance that not all item will be loaded at time,
@@ -96,8 +181,10 @@ def get_visible_items_list(
 
 
 @repeat_failed(timeout=WAIT_BACKEND)
-def wait_for_checking_toggle(toggle: Any, toggle_name: str = "") -> None:
-    assert toggle.is_checked(), f"did not manage to check a toggle {toggle_name}"
+def wait_for_checking_toggle_with_getter(
+    toggle_getter: Callable[[WebDriver], Any], driver: WebDriver, toggle_name: str = ""
+) -> None:
+    assert toggle_getter(driver).is_checked(), f"did not manage to check a toggle {toggle_name}"
 
 
 def get_page_for_list(
@@ -106,28 +193,34 @@ def get_page_for_list(
 ) -> ListPage:
     oz = OZLoggedIn(driver)
 
+    page: ListPage
+
     match list_element:
         case ListElement.SPACES | ListElement.SPACES_HEADERS:
-            return oz.data
+            page = oz.data
         case ListElement.GROUPS_HEADERS:
-            return oz.groups
+            page = oz.groups
         case ListElement.SHARES_SIDEBAR:
-            return oz.shares
+            page = oz.shares
         case ListElement.WORKFLOWS:
-            return oz.automation.workflows_page
+            page = oz.automation.workflows_page
         case ListElement.LAMBDAS:
-            return oz.automation.lambdas_page
+            page = oz.automation.lambdas_page
+        case ListElement.MARKETPLACE_SPACES:
+            page = oz.data.space_marketplace_page
         case _:
-            return getattr(oz, list_element.value)
+            page = getattr(oz, list_element.value)
+
+    return page
 
 
 @wt(
     parsers.re(
         r"user of (?P<browser_id>.*) can see there are (?P<number>\d+)"
-        r" (?P<items_type>.*) on the (?P<list_type>.*) list in the sidebar",
+        r" (?:(?P<unique>unique) )?(?P<items_type>.*)"
+        r" on the (?P<list_type>.*) list in the sidebar",
     ),
     converters={
-        "number": int,
         "items_type": ListElement,
         "list_type": ListElement,
     },
@@ -136,12 +229,15 @@ def wt_assert_n_items_in_items_list(
     selenium: dict[str, WebDriver],
     browser_id: str,
     number: int,
+    unique: bool,
     items_type: ListElement,
     list_type: ListElement,
 ) -> None:
     driver = selenium[browser_id]
     page = get_page_for_list(list_type, driver)
-    assert_n_items_in_items_list(page, selenium, browser_id, number, items_type, "name")
+    assert_n_items_in_items_list(
+        page, selenium, browser_id, number, items_type, "name", unique=unique
+    )
 
 
 def get_last_item_number_in_table(driver: WebDriver) -> int:
@@ -328,7 +424,18 @@ def click_close_button_and_wait_to_disappear(
     web_elem_or_locator: WebElementOrCssLocator,
     get_close_button: Callable[[WebDriver], Clickable],
 ) -> bool:
-    try_click_without_throwing_error(lambda: get_close_button(driver).click())
+    def use_close_button() -> None:
+        if invisibility_of_element(web_elem_or_locator)(driver):
+            return
+        button = get_close_button(driver)
+        if not isinstance(button, SeleniumWebElement):
+            button = get_close_button(driver).web_elem
+        ActionChains(driver).move_to_element(button).perform()
+        button.click()
+
+    with suppress(StaleElementReferenceException, NoSuchElementException):
+        perform_action(use_close_button)
+
     WebDriverWait(driver, WAIT_FRONTEND).until(
         invisibility_of_element(web_elem_or_locator),
         message="Popup or modal is still visible",
@@ -368,3 +475,47 @@ def parse_size(size: str) -> float:
     value = float(match.group("value"))
     unit = match.group("unit")
     return value * 1024 ** (units.index(unit))
+
+
+@overload
+def get_onezone_subpage(driver: WebDriver, page_name: Literal["data"]) -> DataPage: ...
+
+
+@overload
+def get_onezone_subpage(driver: WebDriver, page_name: Literal["shares"]) -> SharesPage: ...
+
+
+@overload
+def get_onezone_subpage(driver: WebDriver, page_name: Literal["providers"]) -> ProvidersPage: ...
+
+
+@overload
+def get_onezone_subpage(driver: WebDriver, page_name: Literal["groups"]) -> GroupsPage: ...
+
+
+@overload
+def get_onezone_subpage(driver: WebDriver, page_name: Literal["tokens"]) -> TokensPage: ...
+
+
+@overload
+def get_onezone_subpage(driver: WebDriver, page_name: Literal["discovery"]) -> DiscoveryPage: ...
+
+
+@overload
+def get_onezone_subpage(driver: WebDriver, page_name: Literal["automation"]) -> AutomationPage: ...
+
+
+@overload
+def get_onezone_subpage(
+    driver: WebDriver, page_name: Literal["clusters", "cluster"]
+) -> ClustersPage: ...
+
+
+@overload
+def get_onezone_subpage(driver: WebDriver, page_name: PageName) -> SidebarPanelPage: ...
+
+
+def get_onezone_subpage(driver: WebDriver, page_name: PageName) -> SidebarPanelPage:
+    oz_page = OZLoggedIn(driver)
+    oz_page.open_panel(OZLoggedIn.get_page_class(page_name))
+    return getattr(oz_page, page_name)

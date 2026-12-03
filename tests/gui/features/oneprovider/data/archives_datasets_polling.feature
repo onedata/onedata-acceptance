@@ -28,7 +28,7 @@ Feature: Nested archives operations
   Scenario: User can see a newly created archive by another user without refreshing, with its status preserved
     When user of browser1 creates dataset for item "dir1" in "space1"
     And user of browser1 clicks "Members" of "space1" space in the sidebar
-    And user of browser1 clicks "user2" user in "space1" space members users list
+    And user of browser1 opens "user2" user in "space1" space members users list
     And user of browser1 sets following privileges for "user2" user in space members subpage:
           Dataset & archive management:
             granted: Partially

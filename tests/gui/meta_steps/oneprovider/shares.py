@@ -60,7 +60,7 @@ from tests.gui.steps.onezone.documentation import (
     choose_rest_api_command_from_dropdown,
 )
 from tests.gui.steps.onezone.spaces import click_on_option_of_space_on_left_sidebar_menu
-from tests.gui.type_definitions import Clipboard, TmpMemory
+from tests.gui.type_definitions import Clipboard, TmpMemory, WhichBrowser
 from tests.gui.utils import Modals
 from tests.gui.utils import PublicShareView as public_share
 from tests.gui.utils.common.xml_addons import (
@@ -69,15 +69,11 @@ from tests.gui.utils.common.xml_addons import (
     is_metadata_field_option_selectable_edm,
     is_name_in_initial_form_fields,
     register_namespace_by_metadata_type,
-    replace_xml_editor_data,
     resolve_xml_tag_for_et_search,
 )
-from tests.gui.utils.generic import (
-    ELEMENTS_SEQUENCE_PATTERN,
-    WhichBrowser,
-    parse_elements_sequence,
-    transform,
-)
+from tests.gui.utils.generic import transform
+from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence
+from tests.gui.utils.web_elem_utils import replace_ace_editor_data
 from tests.type_definitions import SeleniumDrivers
 from tests.utils.acceptance_utils import num_to_ordinal
 from tests.utils.bdd_utils import parsers, wt
@@ -96,7 +92,7 @@ def create_share(
     modal_name = "Share / Publish directory"
     button = "Create"
 
-    click_menu_for_elem_in_browser(browser_id, item_name, tmp_memory)
+    click_menu_for_elem_in_browser(selenium, browser_id, item_name, tmp_memory)
     click_option_in_data_row_menu_in_browser(selenium, browser_id, option)
     wt_wait_for_modal_to_appear(selenium, browser_id, modal_name, tmp_memory)
     write_name_into_text_field_in_modal(selenium, browser_id, share_name, modal_name)
@@ -605,7 +601,7 @@ def modify_xml_data_in_edm_form_in_shares_interface(
     assert elem is not None, f"Node with tag: {tag} was not found in XML data"
 
     elem.text = new_text
-    replace_xml_editor_data(
+    replace_ace_editor_data(
         driver,
         ET.tostring(root, encoding="utf-8", xml_declaration=True).decode("utf-8"),
     )

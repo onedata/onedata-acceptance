@@ -27,13 +27,16 @@ from tests.gui.steps.modals.modal import (
 )
 from tests.gui.steps.oneprovider.archives import (
     assert_archive_info_in_properties_modal,
+    assert_archive_row_menu_open,
     assert_not_archive_with_description,
     assert_number_of_archives_for_item_in_dataset_browser,
     assert_tag_for_archive_in_archive_browser,
     check_toggle_in_create_archive_modal,
     click_and_press_enter_on_archive,
-    click_menu_for_archive,
+    click_menu_button_for_archive,
     get_archive_with_description,
+    wait_for_archive_to_enter_or_exit_states,
+    wait_for_expected_archive_state,
     write_description_in_create_archive_modal,
     write_in_confirmation_input,
 )
@@ -54,6 +57,7 @@ from tests.gui.steps.oneprovider.browser import (
 )
 from tests.gui.steps.oneprovider.data_tab import (
     assert_browser_in_tab_in_op,
+    check_browser_to_load,
     check_content_for_provider,
     check_size_statistic_in_dir_details,
     check_size_stats_for_provider,
@@ -63,10 +67,11 @@ from tests.gui.steps.oneprovider.file_browser import (
     click_on_status_tag_for_file_in_file_browser,
 )
 from tests.gui.steps.onezone.spaces import click_on_option_of_space_on_left_sidebar_menu
-from tests.gui.type_definitions import Clipboard, TmpMemory
+from tests.gui.type_definitions import Clipboard, TmpMemory, WhichBrowser
 from tests.gui.utils import Modals, OPLoggedIn
 from tests.gui.utils.common.popups.generic import AlertPopup
-from tests.gui.utils.generic import ListElement, WhichBrowser, transform
+from tests.gui.utils.enums import ListElement
+from tests.gui.utils.generic import transform
 from tests.gui.utils.shortened_path import (
     IndexedPathSequence,
     parse_indexed_path_sequence,
@@ -78,6 +83,65 @@ OPTION_IN_SPACE: Final[str] = "Datasets, Archives"
 DATASET_BROWSER: Final[str] = "dataset browser"
 ARCHIVE_BROWSER: Final[str] = "archive browser"
 ARCHIVE_FILE_BROWSER: Final[str] = "archive file browser"
+
+
+@wt(
+    parsers.parse(
+        "user of {browser_id} clicks on menu for archive "
+        'with description: "{description}" in {which_browser:WhichBrowser}',
+        extra_types={"WhichBrowser": WhichBrowser},
+    )
+)
+def click_menu_for_archive(
+    browser_id: str,
+    tmp_memory: TmpMemory,
+    description: str,
+    selenium: SeleniumDrivers,
+    which_browser: WhichBrowser,
+) -> None:
+    click_menu_button_for_archive(browser_id, tmp_memory, description, which_browser)
+    assert_archive_row_menu_open(browser_id, description, selenium)
+
+
+@wt(
+    parsers.parse(
+        "user of {browser_id} starts creating archive for item "
+        '"{item_name}" in "{space_name}" with following '
+        "configuration:\n{config}"
+    )
+)
+def start_creating_archive(
+    browser_id: str,
+    selenium: SeleniumDrivers,
+    config: str,
+    item_name: str,
+    space_name: str,
+    tmp_memory: TmpMemory,
+) -> str:
+    """Start archive creation without waiting for archivisation to finish."""
+    _open_dataset_item_menu_for_archive_creation(
+        browser_id,
+        selenium,
+        item_name,
+        space_name,
+        tmp_memory,
+    )
+    click_option_in_data_row_menu_in_browser(
+        selenium,
+        browser_id,
+        "Create archive",
+        DATASET_BROWSER,
+    )
+    description = _configure_create_archive_modal(selenium, browser_id, config)
+
+    click_modal_button(selenium, browser_id, "Create", modal_name="Create archive")
+    check_browser_to_load(
+        selenium,
+        browser_id,
+        tmp_memory,
+        browser=WhichBrowser.ARCHIVE_BROWSER,
+    )
+    return description
 
 
 @wt(
@@ -129,42 +193,6 @@ def create_archive(
     )
 
 
-@wt(
-    parsers.parse(
-        "user of {browser_id} {option} to create archive for item "
-        '"{item_name}" in "{space_name}" with following '
-        "configuration and follow symbolic links set as"
-        " {follow_symbolic_links}:\n{config}"
-    )
-)
-def create_archive_with_follow_symbolic_link(
-    browser_id: str,
-    selenium: SeleniumDrivers,
-    config: str,
-    item_name: str,
-    space_name: str,
-    tmp_memory: TmpMemory,
-    clipboard: Clipboard,
-    displays: dict[str, str],
-    option: str,
-    follow_symbolic_links: str,
-) -> None:
-    should_follow_symbolic_links = follow_symbolic_links == "true"
-
-    _create_archive(
-        browser_id,
-        selenium,
-        config,
-        item_name,
-        space_name,
-        tmp_memory,
-        clipboard,
-        displays,
-        option,
-        should_follow_symbolic_links,
-    )
-
-
 def _create_archive(
     browser_id: str,
     selenium: SeleniumDrivers,
@@ -175,11 +203,66 @@ def _create_archive(
     clipboard: Clipboard,
     displays: dict[str, str],
     option: str,
-    follow_symbolic_links: bool = True,
 ) -> None:
-    option_in_data_row_menu = "Create archive"
-    button_name = "Create"
-    option_state = "disabled"
+    if option in ("succeeds", "tries"):
+        description = start_creating_archive(
+            browser_id,
+            selenium,
+            config,
+            item_name,
+            space_name,
+            tmp_memory,
+        )
+
+        if option == "succeeds":
+            wait_for_expected_archive_state(
+                selenium, browser_id, "Preserved", description, tmp_memory
+            )
+        else:
+            excluded_archive_states = ["Pending", "Building", "Verifying"]
+            wait_for_archive_to_enter_or_exit_states(
+                selenium,
+                browser_id,
+                description,
+                tmp_memory,
+                expected_states=None,
+                excluded_states=excluded_archive_states,
+            )
+
+        if description:
+            copy_archive_id_to_tmp_memory(
+                selenium,
+                browser_id,
+                "web GUI",
+                tmp_memory,
+                clipboard,
+                displays,
+                description,
+            )
+    elif option == "fails":
+        _open_dataset_item_menu_for_archive_creation(
+            browser_id,
+            selenium,
+            item_name,
+            space_name,
+            tmp_memory,
+        )
+        assert_option_state_in_data_row_menu(
+            selenium,
+            browser_id,
+            "Create archive",
+            "disabled",
+            DATASET_BROWSER,
+        )
+
+
+def _open_dataset_item_menu_for_archive_creation(
+    browser_id: str,
+    selenium: SeleniumDrivers,
+    item_name: str,
+    space_name: str,
+    tmp_memory: TmpMemory,
+) -> None:
     try:
         _ = OPLoggedIn(selenium[browser_id]).dataset_browser.breadcrumbs
     except NoSuchElementException:
@@ -197,60 +280,40 @@ def _create_archive(
             DATASET_BROWSER,
         )
         item_name = item_name.rsplit("/", maxsplit=1)[-1]
-    click_menu_for_elem_in_browser(browser_id, item_name, tmp_memory, DATASET_BROWSER)
-    if option in ("succeeds", "tries"):
-        click_option_in_data_row_menu_in_browser(
-            selenium,
-            browser_id,
-            option_in_data_row_menu,
-            DATASET_BROWSER,
-        )
-        data = yaml.load(config, yaml.Loader)
+    click_menu_for_elem_in_browser(selenium, browser_id, item_name, tmp_memory, DATASET_BROWSER)
 
-        description = data.get("description", False)
-        layout = data["layout"]
-        create_nested_archives = data.get("create nested archives", False)
-        incremental = data.get("incremental", False)
-        include_dip = data.get("include DIP", False)
-        if follow_symbolic_links:
-            follow_symbolic_links = data.get("follow symbolic links", True)
 
-        if description:
-            write_description_in_create_archive_modal(selenium, browser_id, description)
-        if layout == "BagIt":
-            click_modal_button(selenium, browser_id, layout, option_in_data_row_menu)
-        if create_nested_archives:
-            option = "create_nested_archives"
-            check_toggle_in_create_archive_modal(browser_id, selenium, option)
-        if incremental and incremental["enabled"]:
-            option = "incremental"
-            check_toggle_in_create_archive_modal(browser_id, selenium, option)
-        if include_dip:
-            option = "include_dip"
-            check_toggle_in_create_archive_modal(browser_id, selenium, option)
-        if not follow_symbolic_links:
-            option = "follow_symbolic_links"
-            check_toggle_in_create_archive_modal(browser_id, selenium, option)
-        click_modal_button(selenium, browser_id, button_name, option_in_data_row_menu)
-        client = "web GUI"
-        if description:
-            copy_archive_id_to_tmp_memory(
-                selenium,
-                browser_id,
-                client,
-                tmp_memory,
-                clipboard,
-                displays,
-                description,
-            )
-    elif option == "fails":
-        assert_option_state_in_data_row_menu(
-            selenium,
-            browser_id,
-            option_in_data_row_menu,
-            option_state,
-            DATASET_BROWSER,
+def _configure_create_archive_modal(
+    selenium: SeleniumDrivers,
+    browser_id: str,
+    config: str,
+) -> str:
+    data = yaml.load(config, yaml.Loader)
+    description = data.get("description", "")
+
+    if description:
+        write_description_in_create_archive_modal(selenium, browser_id, description)
+    else:
+        description = "No description"
+
+    if data["layout"] == "BagIt":
+        click_modal_button(selenium, browser_id, "BagIt", modal_name="Create archive")
+    if data.get("create nested archives", False):
+        check_toggle_in_create_archive_modal(
+            browser_id, selenium, toggle_type="create_nested_archives"
         )
+
+    incremental = data.get("incremental", False)
+    if incremental and incremental["enabled"]:
+        check_toggle_in_create_archive_modal(browser_id, selenium, toggle_type="incremental")
+    if data.get("include DIP", False):
+        check_toggle_in_create_archive_modal(browser_id, selenium, toggle_type="include_dip")
+    if not data.get("follow symbolic links", True):
+        check_toggle_in_create_archive_modal(
+            browser_id, selenium, toggle_type="follow_symbolic_links"
+        )
+
+    return description
 
 
 def copy_archive_id_to_tmp_memory(
@@ -265,7 +328,13 @@ def copy_archive_id_to_tmp_memory(
     if client.lower() == "web gui":
         option_in_menu = "Copy archive ID"
         assert_browser_in_tab_in_op(selenium, browser_id, tmp_memory, ARCHIVE_BROWSER)
-        click_menu_for_archive(browser_id, tmp_memory, description, selenium)
+        click_menu_for_archive(
+            browser_id,
+            tmp_memory,
+            description,
+            selenium,
+            which_browser=WhichBrowser.ARCHIVE_BROWSER,
+        )
         click_option_in_data_row_menu_in_browser(
             selenium, browser_id, option_in_menu, ARCHIVE_BROWSER
         )
@@ -374,7 +443,13 @@ def remove_archive_in_op_gui(
         tmp_memory,
         item_browser=ARCHIVE_BROWSER,
     )
-    click_menu_for_archive(browser_id, tmp_memory, description, selenium)
+    click_menu_for_archive(
+        browser_id,
+        tmp_memory,
+        description,
+        selenium,
+        which_browser=WhichBrowser.ARCHIVE_BROWSER,
+    )
 
     if option == "succeeds":
         click_option_in_data_row_menu_in_browser(
@@ -518,7 +593,13 @@ def assert_archive_callback_in_op_gui(
     option_in_menu = "Properties"
     info = f"{option} callback URL"
     button_name = "X"
-    click_menu_for_archive(browser_id, tmp_memory, description, selenium)
+    click_menu_for_archive(
+        browser_id,
+        tmp_memory,
+        description,
+        selenium,
+        which_browser=WhichBrowser.ARCHIVE_BROWSER,
+    )
     click_option_in_data_row_menu_in_browser(selenium, browser_id, option_in_menu, ARCHIVE_BROWSER)
     assert_archive_info_in_properties_modal(selenium, browser_id, expected, info)
     click_modal_button(selenium, browser_id, button_name, modal)
@@ -535,7 +616,13 @@ def recall_archive_for_archive_in_op_gui(
     modal_name = "Recall archive"
     name_textfield = "target name input"
     button_name = "Recall"
-    click_menu_for_archive(browser_id, tmp_memory, description, selenium)
+    click_menu_for_archive(
+        browser_id,
+        tmp_memory,
+        description,
+        selenium,
+        which_browser=WhichBrowser.ARCHIVE_BROWSER,
+    )
     click_option_in_data_row_menu_in_browser(selenium, browser_id, option_in_menu, ARCHIVE_BROWSER)
     write_name_into_text_field_in_modal(selenium, browser_id, name, modal_name, name_textfield)
     click_modal_button(selenium, browser_id, button_name, modal_name)

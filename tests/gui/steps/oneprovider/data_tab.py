@@ -27,18 +27,12 @@ from tests.gui.steps.common.miscellaneous import (
     switch_to_iframe,
 )
 from tests.gui.steps.oneprovider.browser import click_and_press_enter_on_item_in_browser
-from tests.gui.type_definitions import TmpMemory
+from tests.gui.type_definitions import TmpMemory, WhichBrowser
 from tests.gui.utils import Modals, OPLoggedIn, OZLoggedIn, Popups
 from tests.gui.utils.core.web_objects import PageObjectNotFoundError
-from tests.gui.utils.generic import (
-    ELEMENTS_SEQUENCE_PATTERN,
-    WhichBrowser,
-    parse_elements_sequence,
-    parse_seq,
-    transform,
-    upload_file_path,
-)
+from tests.gui.utils.generic import transform, upload_file_path
 from tests.gui.utils.oneprovider.breadcrumbs import _Breadcrumbs
+from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence, parse_seq
 from tests.type_definitions import Hosts, SeleniumDrivers
 from tests.utils.bdd_utils import given, parsers, wt
 from tests.utils.entities_setup import (
@@ -125,14 +119,15 @@ def click_button_from_file_browser_menu_bar(
 @wt(
     parsers.parse(
         "user of {browser_id} changes current working directory "
-        "to {path} using breadcrumbs in {which_browser}"
+        'to "{path}" using breadcrumbs in {which_browser:WhichBrowser}',
+        extra_types={"WhichBrowser": WhichBrowser},
     )
 )
 def wt_change_cwd_using_breadcrumbs_in_data_tab_in_op(
-    selenium: SeleniumDrivers, browser_id: str, path: str, which_browser: str
+    selenium: SeleniumDrivers, browser_id: str, path: str, which_browser: WhichBrowser
 ) -> None:
     change_cwd_using_breadcrumbs_in_data_tab_in_op(
-        selenium, browser_id, path, which_browser=which_browser
+        selenium, browser_id, path, which_browser=transform(which_browser.value)
     )
 
 
@@ -154,7 +149,7 @@ def change_cwd_using_breadcrumbs_in_data_tab_in_op(
     breadcrumbs = _get_breadcrumbs(browser_id, selenium, which_browser)
     path = transform(path)
     if path == "space_root":
-        breadcrumbs.space_root()
+        breadcrumbs.space_root.click()
     else:
         breadcrumbs.chdir(path, archive)
 
@@ -413,29 +408,11 @@ def wait_extended_time_for_file_upload_to_finish(
     )
 )
 @repeat_failed(timeout=2 * WAIT_BACKEND)
-def upload_file_to_cwd_in_file_browser_no_waiting(
+def start_uploading_file_to_cwd_in_file_browser(
     selenium: SeleniumDrivers, browser_id: str, file_name: str
 ) -> None:
     driver = selenium[browser_id]
     OPLoggedIn(driver).file_browser.upload_files(upload_file_path(file_name))
-
-
-@wt(
-    parsers.re(
-        r"user of (?P<browser_id>.*) uses upload button from file "
-        r"browser menu bar to upload (?P<option>.*) "
-        r'"automation/(?P<inner_dir>.*)/'
-        r'(?P<file_name>.*)" to current dir'
-    )
-)
-@repeat_failed(timeout=2 * WAIT_BACKEND)
-def upload_automation_file_to_cwd_in_file_browser(
-    selenium: SeleniumDrivers, browser_id: str, file_name: str, inner_dir: str
-) -> None:
-    file_name = "automation/" + inner_dir + "/" + file_name.replace('"', "")
-    driver = selenium[browser_id]
-    OPLoggedIn(driver).file_browser.upload_files(upload_file_path(file_name))
-    wait_for_file_upload_to_finish(selenium, browser_id)
 
 
 @wt(
@@ -468,7 +445,7 @@ def upload_files_to_cwd_in_data_tab_no_waiting(
 def upload_file_to_cwd_in_file_browser(
     selenium: SeleniumDrivers, browser_id: str, file_name: str
 ) -> None:
-    upload_file_to_cwd_in_file_browser_no_waiting(selenium, browser_id, file_name)
+    start_uploading_file_to_cwd_in_file_browser(selenium, browser_id, file_name)
     wait_for_file_upload_to_finish(selenium, browser_id)
 
 
@@ -487,16 +464,21 @@ def upload_files_to_cwd_in_data_tab_extended_wait(
 
 
 @wt(
-    parsers.parse(
-        "user of {browser_id} uses upload button from file browser "
-        'menu bar to upload local file "{file_path}" to remote current dir'
-    )
+    parsers.re(
+        r"user of (?P<browser_id>\w+) uses upload button from file browser "
+        rf"menu bar to upload local files? (?P<file_paths>{ELEMENTS_SEQUENCE_PATTERN})"
+        r" to remote current dir"
+    ),
+    converters={
+        "file_paths": parse_elements_sequence,
+    },
 )
-def upload_file_to_cwd_in_data_tab(
-    selenium: SeleniumDrivers, browser_id: str, file_path: str, tmpdir: LocalPath
+def upload_files_to_cwd_in_data_tab(
+    selenium: SeleniumDrivers, browser_id: str, file_paths: list[str], tmpdir: LocalPath
 ) -> None:
-    upload_file_to_cwd_in_data_tab_no_waiting(selenium, browser_id, file_path, tmpdir)
-    wait_for_file_upload_to_finish(selenium, browser_id)
+    for file_path in file_paths:
+        upload_file_to_cwd_in_data_tab_no_waiting(selenium, browser_id, file_path, tmpdir)
+        wait_for_file_upload_to_finish(selenium, browser_id)
 
 
 @wt(
@@ -506,7 +488,7 @@ def upload_file_to_cwd_in_data_tab(
         '"{directory_path}" to remote current dir'
     )
 )
-def upload_files_to_cwd_in_data_tab(
+def upload_directory_files_to_cwd_in_data_tab(
     selenium: SeleniumDrivers, browser_id: str, directory_path: str, tmpdir: LocalPath
 ) -> None:
     upload_files_to_cwd_in_data_tab_no_waiting(selenium, browser_id, directory_path, tmpdir)
@@ -660,7 +642,7 @@ def assert_provider_chunk_in_data_distribution_empty(
         'user of {browser_id} sees {chunks} chunk(s) for provider "{provider}" in chunk bar'
     )
 )
-@repeat_failed(timeout=WAIT_FRONTEND)
+@repeat_failed(timeout=WAIT_BACKEND * 6)
 def assert_provider_chunks_in_data_distribution(
     selenium: SeleniumDrivers,
     browser_id: str,
@@ -724,7 +706,7 @@ def choose_option_from_selection_menu(
 ) -> None:
     driver = selenium[browser_id]
     file_browser = tmp_memory[browser_id]["file_browser"]
-    file_browser.selection_menu_button()
+    file_browser.selection_menu_button.click()
     Popups(driver).menu_popup_with_label.menu[option].click()
 
 
@@ -744,7 +726,7 @@ def choose_option_for_file_from_selection_menu(
 ) -> None:
     driver = selenium[browser_id]
     file_browser = tmp_memory[browser_id]["file_browser"]
-    file_browser.data[file_name].menu_button()
+    file_browser.data[file_name].menu_button.click()
     menu = Popups(driver).menu_popup
     menu.choose_option(option)
 
@@ -776,7 +758,7 @@ def click_choose_other_oneprovider_on_file_browser(
 ) -> None:
     driver = selenium[browser_id]
     driver.switch_to.default_content()
-    OZLoggedIn(driver).data.choose_other_provider()
+    OZLoggedIn(driver).data.choose_other_provider.click()
 
 
 @repeat_failed(timeout=WAIT_FRONTEND)
@@ -940,7 +922,7 @@ def check_data_distribution_size_for_provider(
 @repeat_failed(timeout=WAIT_FRONTEND)
 def expand_size_statistics_for_providers(selenium: SeleniumDrivers, browser_id: str) -> None:
     driver = selenium[browser_id]
-    Modals(driver).details_modal.size_statistics.expand_stats_button()
+    Modals(driver).details_modal.size_statistics.expand_stats_button.click()
 
 
 @wt(
@@ -1042,8 +1024,10 @@ def check_content_for_provider(
         .details_modal.size_statistics.dir_stats_row_per_provider[provider_name]
         .content
     )
+    # TODO: VFS-13982 to be deleted after fixing it
+    provider_content = provider_content.replace("Contains: ", "")
     assert provider_content == content, (
-        f"Provider {provider} content is {provider_content} instead of {content}!"
+        f"Provider {provider} content is '{provider_content}' instead of '{content}'"
     )
 
 

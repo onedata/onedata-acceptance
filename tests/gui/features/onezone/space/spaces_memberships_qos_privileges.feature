@@ -27,7 +27,7 @@ Feature: Basic management of qos privileges for spaces in Onezone GUI
   Scenario: Non-space-owner successfully manages QoS if he got Qos management privileges
     When user of space_owner_browser clicks "space1" on the spaces list in the sidebar
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           QoS management:
             granted: Partially
@@ -44,7 +44,7 @@ Feature: Basic management of qos privileges for spaces in Onezone GUI
     And user of browser_user1 sees that "Add requirement" button is disabled in QoS panel
     And user of browser_user1 clicks on "X" button in modal "Directory details"
 
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           QoS management:
             granted: True
@@ -56,7 +56,7 @@ Feature: Basic management of qos privileges for spaces in Onezone GUI
   Scenario: Non-space-owner successfully views QoS in menu if he got View QoS privilege
     When user of space_owner_browser clicks "space1" on the spaces list in the sidebar
     And user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           QoS management:
             granted: False
@@ -68,7 +68,7 @@ Feature: Basic management of qos privileges for spaces in Onezone GUI
     And user of browser_user1 clicks on menu for "dir1" file in file browser
     And user of browser_user1 sees that "Quality of Service" option is disabled in opened item menu in file browser
 
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           QoS management:
             granted: Partially

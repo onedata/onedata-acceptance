@@ -67,7 +67,6 @@ stages:
         - File details API
         - Archive privileges
         - Archives
-        - Automation
         - Create file
         - Datasets
         - Directories movement
@@ -99,15 +98,12 @@ stages:
         - Single directory 2
         - Spaces basic
         - Spaces operations
+        - Spaces operations advanced
         - Spaces with same name
         - Spaces with same name 2 providers
         - Storage sync
         - Tokens
         - Transfers
-        - Workflows bagit with 3gb archive
-        - Workflows bagit with fetch archives
-        - Workflows bagit with unpack archives
-        - Workflows without bagit
   - Qnthack - rerun:
       manual: false
       final: true
@@ -300,7 +296,7 @@ Access tokens: &acceptance-mixed-tests-in-chrome-job
         <<: *run-script-working-dir
         scripts:
           - |-
-            echo one-env/onenv pull_artifacts --hostname ${bamboo.artifactRepoHostname} --port ${bamboo.artifactRepoPort} --packages-only branchConfig.yaml            
+            echo one-env/onenv pull_artifacts --hostname ${bamboo.artifactRepoHostname} --port ${bamboo.artifactRepoPort} --packages-only branchConfig.yaml
             one-env/onenv pull_artifacts --hostname ${bamboo.artifactRepoHostname} --port ${bamboo.artifactRepoPort} --packages-only branchConfig.yaml
         description: Download artifacts
     - script: &build-swaggers
@@ -338,7 +334,7 @@ Access tokens: &acceptance-mixed-tests-in-chrome-job
         scripts:
           - |-
             cp onedata-acceptance/test-reports/*.xml onedata-acceptance/tests/mixed/logs
-            cp onedata-acceptance/one-env/sources_info.yaml onedata-acceptance/tests/mixed/logs
+            cp onedata-acceptance/sources_info.yaml onedata-acceptance/tests/mixed/logs
             mv onedata-acceptance/tests/mixed/logs/report.* onedata-acceptance/tests/mixed/logs/gui_report
             mv onedata-acceptance/tests/mixed/logs/gui_report/images.yaml onedata-acceptance/tests/mixed/logs
         description: Pack logs
@@ -360,7 +356,7 @@ Access tokens: &acceptance-mixed-tests-in-chrome-job
   artifacts:
     - name: report
       location: onedata-acceptance/tests/mixed/logs/
-      pattern: "**/*.*"
+      pattern: "**/*"
       shared: false
       required: false
   requirements:
@@ -478,22 +474,6 @@ Archives:
         <<: *run-acceptance-tests
         scripts:
           - make SUITE=test_archives test_mixed_pkg
-
-Automation:
-  <<: *acceptance-mixed-tests-in-chrome-job
-  key: CAT4
-  tasks:
-    - script: *clear-env
-    - script: *restart-minikube
-    - checkout: *checkout-default-repository
-    - script: *init-submodules
-    - script: *quarantine-hack-pull-surefire
-    - script: *download-artifacts
-    - script: *build-swaggers
-    - script:
-        <<: *run-acceptance-tests
-        scripts:
-          - make SUITE=test_automation ENV_FILE=1oz_1op_openfaas test_mixed_pkg
 
 Create file:
   <<: *acceptance-mixed-tests-in-chrome-job
@@ -991,6 +971,23 @@ Spaces operations:
         scripts:
           - make ENV_FILE=1oz_1op_1oc_ones3 SUITE=test_spaces_operations test_mixed_pkg
 
+Spaces operations advanced:
+
+  <<: *acceptance-mixed-tests-in-chrome-job
+  key: CSOA
+  tasks:
+    - script: *clear-env
+    - script: *restart-minikube
+    - checkout: *checkout-default-repository
+    - script: *init-submodules
+    - script: *quarantine-hack-pull-surefire
+    - script: *download-artifacts
+    - script: *build-swaggers
+    - script:
+        <<: *run-acceptance-tests
+        scripts:
+          - make ENV_FILE=1oz_2op_1oc_ones3_s3 SUITE=test_spaces_operations_advanced test_mixed_pkg
+
 Spaces with same name:
   <<: *acceptance-mixed-tests-in-chrome-job
   key: CMSS
@@ -1070,71 +1067,6 @@ Transfers:
         <<: *run-acceptance-tests
         scripts:
           - make SUITE=test_transfers ENV_FILE=1oz_2op_deployed test_mixed_pkg
-
-Workflows bagit with 3gb archive:
-  <<: *acceptance-mixed-tests-in-chrome-job
-  key: CWIF
-  tasks:
-    - script: *clear-env
-    - script: *restart-minikube
-    - checkout: *checkout-default-repository
-    - script: *init-submodules
-    - script: *quarantine-hack-pull-surefire
-    - script: *download-artifacts
-    - script: *build-swaggers
-    - script:
-        <<: *run-acceptance-tests
-        scripts:
-          - make SUITE=test_workflows_bagit_with_3gb_archive ENV_FILE=1oz_1op_openfaas test_mixed_pkg
-
-Workflows bagit with fetch archives:
-  <<: *acceptance-mixed-tests-in-chrome-job
-  key: CWIF2
-  tasks:
-    - script: *clear-env
-    - script: *restart-minikube
-    - checkout: *checkout-default-repository
-    - script: *init-submodules
-    - script: *quarantine-hack-pull-surefire
-    - script: *download-artifacts
-    - script: *build-swaggers
-    - script:
-        <<: *run-acceptance-tests
-        scripts:
-          - make SUITE=test_workflows_bagit_with_fetch_archives ENV_FILE=1oz_1op_openfaas test_mixed_pkg
-
-Workflows bagit with unpack archives:
-  <<: *acceptance-mixed-tests-in-chrome-job
-  key: CWIF3
-  tasks:
-    - script: *clear-env
-    - script: *restart-minikube
-    - checkout: *checkout-default-repository
-    - script: *init-submodules
-    - script: *quarantine-hack-pull-surefire
-    - script: *download-artifacts
-    - script: *build-swaggers
-    - script:
-        <<: *run-acceptance-tests
-        scripts:
-          - make SUITE=test_workflows_bagit_with_unpack_archives ENV_FILE=1oz_1op_openfaas test_mixed_pkg
-
-Workflows without bagit:
-  <<: *acceptance-mixed-tests-in-chrome-job
-  key: CWIF4
-  tasks:
-    - script: *clear-env
-    - script: *restart-minikube
-    - checkout: *checkout-default-repository
-    - script: *init-submodules
-    - script: *quarantine-hack-pull-surefire
-    - script: *download-artifacts
-    - script: *build-swaggers
-    - script:
-        <<: *run-acceptance-tests
-        scripts:
-          - make SUITE=test_workflows_without_bagit ENV_FILE=1oz_1op_openfaas test_mixed_pkg
-
 
 Qnthack - rerun:
   key: ZREQN

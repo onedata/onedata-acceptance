@@ -28,9 +28,16 @@ dependencies:
 other:
   concurrent-build-plugin: "3"
   all-other-apps:
-    custom.com.atlassian.bamboo.plugin.hungbuildkiller:
-      stopped.enabled: "true"
-      add_comment_when_hung.enabled: "true"
+    custom:
+      com.atlassian.bamboo.plugin.hungbuildkiller:
+        stopped.enabled: "true"
+        add_comment_when_hung.enabled: "true"
+      buildExpiryConfig:
+        period: weeks
+        expiryTypeBuildLog: "true"
+        enabled: "true"
+        expiryTypeArtifact: "true"
+        duration: "1"
 
 stages:
   - Qnthack - copy quarantine:
@@ -391,7 +398,7 @@ authorization: &acceptance-oneclient-tests-job
         scripts:
           - |-
             cp onedata-acceptance/test-reports/*.xml onedata-acceptance/tests/oneclient/logs
-            cp onedata-acceptance/one-env/sources_info.yaml onedata-acceptance/tests/oneclient/logs
+            cp onedata-acceptance/sources_info.yaml onedata-acceptance/tests/oneclient/logs
             mv onedata-acceptance/tests/oneclient/logs/*/*/images.yaml onedata-acceptance/tests/oneclient/logs
             tar czf test_logs.tar.gz onedata-acceptance/tests/oneclient/logs
         description: Pack logs

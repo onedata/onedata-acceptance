@@ -10,7 +10,7 @@ ONEDATA_GIT_URL := $(shell if [ "${ONEDATA_GIT_URL}" = "" ]; then echo ${GIT_URL
 export ONEDATA_GIT_URL
 
 # TODO: VFS-12424 Try latest Chrome (newer than 128.0.6613.86) with fix from this issue
-ACCEPTANCE_TEST_IMAGE := onedata/acceptance_tests:v3.131
+ACCEPTANCE_TEST_IMAGE := onedata/acceptance_tests:v3.132
 
 unpack = tar xzf $(1).tar.gz
 
@@ -75,7 +75,8 @@ RERUNS                      ?= 1
 LOCAL_CHARTS_PATH           ?= ""
 PULL_ONLY_MISSING_IMAGES    ?= ""
 FILE_MODE                   ?= regular
-MIXED_TESTS_ROOT := $(shell pwd)/tests/mixed
+TESTS_ROOT := $(shell pwd)
+GENERATED_CLIENTS_ROOT := ${TESTS_ROOT}/generated
 
 ifdef bamboo_GUI_PKG_VERIFICATION
     GUI_PKG_VERIFICATION = --gui-pkg-verification
@@ -88,6 +89,8 @@ endif
 .PHONY: test_performance test_performance_pkg test_performance_src
 .PHONY: test_upgrade_pkg test_upgrade_src
 .PHONY: format format-check static-analysis type-check
+.PHONY: submodules
+.PHONY: test_demo_mode
 
 test_gui:
 	${TEST_RUN} -t tests/gui/scenarios/${SUITE}.py --test-type gui -vvv --driver=${BROWSER} -i ${ACCEPTANCE_TEST_IMAGE} --xvfb --xvfb-recording=${RECORDING_OPTION} \
@@ -98,7 +101,7 @@ test_gui_src: SOURCES = --sources
 test_gui_src: test_gui
 
 test_mixed:
-	PYTHONPATH=${MIXED_TESTS_ROOT} ${TEST_RUN} -t tests/mixed/scenarios/${SUITE}.py --test-type mixed -vvv --driver=${BROWSER} -i ${ACCEPTANCE_TEST_IMAGE} --xvfb --xvfb-recording=${RECORDING_OPTION} \
+	PYTHONPATH=${GENERATED_CLIENTS_ROOT} ${TEST_RUN} -t tests/mixed/scenarios/${SUITE}.py --test-type mixed -vvv --driver=${BROWSER} -i ${ACCEPTANCE_TEST_IMAGE} --xvfb --xvfb-recording=${RECORDING_OPTION} \
 	 -k=${KEYWORDS} --count ${COUNT} --timeout ${TIMEOUT} --reruns ${RERUNS} --reruns-delay 10 ${GUI_PKG_VERIFICATION} ${SOURCES} ${OPTS}
 
 test_mixed_pkg: test_mixed
@@ -125,16 +128,73 @@ test_upgrade_pkg:
 test_upgrade_src:
 	${TEST_RUN} --ignore-xfail --test-type upgrade -vvv --test-dir tests/upgrade --image ${ACCEPTANCE_TEST_IMAGE} --timeout ${TIMEOUT} --local-charts-path="" --pull-only-missing-images --env-file=tests/upgrade/configs/src/"${CONFIG_FILE}".yaml
 
+DEMO_MODE_SCENARIOS_ROOT := tests/demo_mode/scenarios
+DEMO_MODE_TESTS := \
+	$(DEMO_MODE_SCENARIOS_ROOT)/test_run_in_foreground.py \
+	$(DEMO_MODE_SCENARIOS_ROOT)/test_distributed_environment.py \
+	$(DEMO_MODE_SCENARIOS_ROOT)/test_run_in_background.py \
+	$(DEMO_MODE_SCENARIOS_ROOT)/test_comprehensive_example.py \
+	$(DEMO_MODE_SCENARIOS_ROOT)/test_python_access.py \
+	$(DEMO_MODE_SCENARIOS_ROOT)/test_persistence.py
+DEMO_MODE_TEST_REPORTS_DIR := $(CURDIR)/test-reports
+DEMO_MODE_LOGS_DIR := $(CURDIR)/tests/demo_mode/logs
+DEMO_MODE_DOCKER_CONFIG_DIR := $(if $(DOCKER_CONFIG),$(DOCKER_CONFIG),$(HOME)/.docker)
+ifdef SCENARIO
+DEMO_MODE_TEST_PATH := ${DEMO_MODE_SCENARIOS_ROOT}/${SCENARIO}.py
+else
+DEMO_MODE_TEST_PATH := $(DEMO_MODE_TESTS)
+endif
+ifdef RUNNER_NAME
+DEMO_MODE_RUNNER_NAME_OPTION := --name="${RUNNER_NAME}"
+endif
+ifdef DOCKER_API_VERSION
+DEMO_MODE_DOCKER_API_VERSION_OPTION := -e DOCKER_API_VERSION="${DOCKER_API_VERSION}"
+endif
+
+# ONEZONE_IMAGE and ONEPROVIDER_IMAGE can be used to override the defaults, 
+# which are resolved based on branchConfig
+ifdef ONEZONE_IMAGE
+DEMO_MODE_ONEZONE_IMAGE_OPTION := --onezone-image="${ONEZONE_IMAGE}"
+endif
+ifdef ONEPROVIDER_IMAGE
+DEMO_MODE_ONEPROVIDER_IMAGE_OPTION := --oneprovider-image="${ONEPROVIDER_IMAGE}"
+endif
+
+test_demo_mode:
+	@test -z "${SCENARIO}" || test -f "${DEMO_MODE_TEST_PATH}" || (echo "Unknown demo-mode scenario: ${SCENARIO}"; exit 2)
+	@mkdir -p "${DEMO_MODE_TEST_REPORTS_DIR}" "${DEMO_MODE_LOGS_DIR}"
+	@rm -f "${DEMO_MODE_TEST_REPORTS_DIR}/results-demo-mode.xml"
+	docker run ${DEMO_MODE_RUNNER_NAME_OPTION} ${DEMO_MODE_DOCKER_API_VERSION_OPTION} --rm -i --network=host \
+	 -e PYTHONDONTWRITEBYTECODE=1 \
+	 -e DEMO_MODE_HOST_TMP=/demo-mode-host-tmp \
+	 -e DEMO_MODE_HOST_UID="$$(id -u)" \
+	 -e DEMO_MODE_HOST_GID="$$(id -g)" \
+	 -e DOCKER_CONFIG=/demo-mode-docker-config \
+	 -e bamboo_planRepository_branchName \
+	 -v $(CURDIR):$(CURDIR):ro \
+	 -v ${DEMO_MODE_TEST_REPORTS_DIR}:${DEMO_MODE_TEST_REPORTS_DIR} \
+	 -v ${DEMO_MODE_LOGS_DIR}:${DEMO_MODE_LOGS_DIR} \
+	 -v ${DEMO_MODE_DOCKER_CONFIG_DIR}:/demo-mode-docker-config:ro \
+	 -v /tmp:/demo-mode-host-tmp \
+	 -v /var/run/docker.sock:/var/run/docker.sock \
+	 -w $(CURDIR) ${ACCEPTANCE_TEST_IMAGE} \
+	 python3 -m tests.demo_mode.utils.test_runner \
+	 --color=yes -p no:cacheprovider -rs -s -v \
+	 --confcutdir=tests/demo_mode \
+	 --junitxml=${DEMO_MODE_TEST_REPORTS_DIR}/results-demo-mode.xml \
+	 ${DEMO_MODE_TEST_PATH} ${DEMO_MODE_ONEZONE_IMAGE_OPTION} ${DEMO_MODE_ONEPROVIDER_IMAGE_OPTION}
+
 
 ##
 ## Build python REST clients generated from swaggers. (used in mixed tests)
 ##
 
 build_swaggers:
-	cd onezone_swagger && make python-client && cd generated/python && mv onezone_client ${MIXED_TESTS_ROOT}
-	cd onepanel_swagger && make python-client && cd generated/python && mv onepanel_client ${MIXED_TESTS_ROOT}
-	cd oneprovider_swagger && make python-client && cd generated/python && mv oneprovider_client ${MIXED_TESTS_ROOT}
-	cd cdmi_swagger && make python-client  && cd generated/python && mv cdmi_client ${MIXED_TESTS_ROOT}
+	mkdir -p ${GENERATED_CLIENTS_ROOT}
+	cd submodules/onezone_swagger && make python-client && cd generated/python && mv onezone_client ${GENERATED_CLIENTS_ROOT}
+	cd submodules/onepanel_swagger && make python-client && cd generated/python && mv onepanel_client ${GENERATED_CLIENTS_ROOT}
+	cd submodules/oneprovider_swagger && make python-client && cd generated/python && mv oneprovider_client ${GENERATED_CLIENTS_ROOT}
+	cd submodules/cdmi_swagger && make python-client  && cd generated/python && mv cdmi_client ${GENERATED_CLIENTS_ROOT}
 
 ##
 ## Clean
@@ -143,24 +203,24 @@ build_swaggers:
 clean: clean_swaggers
 
 clean_swaggers:
-	cd onezone_swagger && make clean
-	cd onepanel_swagger && make clean
-	cd oneprovider_swagger && make clean
-	cd cdmi_swagger && make clean
-	rm -rf ${MIXED_TESTS_ROOT}/onezone_client
-	rm -rf ${MIXED_TESTS_ROOT}/onepanel_client
-	rm -rf ${MIXED_TESTS_ROOT}/oneprovider_client
-	rm -rf ${MIXED_TESTS_ROOT}/cdmi_client
+	cd submodules/onezone_swagger && make clean
+	cd submodules/onepanel_swagger && make clean
+	cd submodules/oneprovider_swagger && make clean
+	cd submodules/cdmi_swagger && make clean
+	rm -rf ${GENERATED_CLIENTS_ROOT}/onezone_client
+	rm -rf ${GENERATED_CLIENTS_ROOT}/onepanel_client
+	rm -rf ${GENERATED_CLIENTS_ROOT}/oneprovider_client
+	rm -rf ${GENERATED_CLIENTS_ROOT}/cdmi_client
 
 codetag-tracker:
-	./bamboos/scripts/codetag-tracker.sh --branch=${BRANCH} --excluded-files=.pylintrc
+	./bamboos/scripts/codetag-tracker.sh --branch=${BRANCH} --excluded-dirs=generated --excluded-files=.pylintrc
 
 
 ##
 ## Formatting
 ##
 
-STATIC_ANALYSER_IMAGE := docker.onedata.org/python_static_analyser:v13
+STATIC_ANALYSER_IMAGE := docker.onedata.org/python_static_analyser:v14
 PYTHON_CONFIG := pyproject.toml
 UID := $(shell id -u)
 GID := $(shell id -g)
@@ -173,9 +233,13 @@ endef
 ALL_FILES := tests/gui/steps tests/gui/meta_steps tests/gui/utils tests/gui/constants.py tests/gui/__init__.py tests/__init__.py \
  tests/mixed/steps tests/mixed/utils tests/mixed/__init__.py \
  tests/performance/__init__.py tests/performance/type_definitions.py tests/performance/test_*.py \
- tests/oneclient/steps tests/oneclient/__init__.py tests/utils tests/upgrade
+ tests/oneclient/steps tests/oneclient/meta_steps tests/oneclient/__init__.py tests/utils tests/upgrade \
+ tests/demo_mode/utils tests/demo_mode/scenarios tests/demo_mode/environment.py \
+ tests/demo_mode/persistence.py tests/demo_mode/comprehensive_example.py \
+ tests/demo_mode/python_access.py tests/demo_mode/data.py tests/demo_mode/constants.py \
+ tests/demo_mode/__init__.py
 ALL_CONFTEST_FILES := tests/conftest.py tests/gui/conftest.py tests/mixed/conftest.py \
- tests/oneclient/conftest.py tests/performance/conftest.py
+ tests/oneclient/conftest.py tests/performance/conftest.py tests/demo_mode/conftest.py
 ALL_SCENARIO_FILES := tests/gui/scenarios tests/mixed/scenarios tests/oneclient/scenarios
 
 

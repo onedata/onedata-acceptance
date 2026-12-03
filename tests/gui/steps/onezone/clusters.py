@@ -13,13 +13,13 @@ from tests.gui.constants import (
     WAIT_BACKEND,
     WAIT_FRONTEND,
 )
+from tests.gui.steps.common.common import get_onezone_subpage
 from tests.gui.steps.common.miscellaneous import _enter_text
 from tests.gui.type_definitions import TmpMemory
 from tests.gui.utils import OZLoggedIn, Popups, PrivacyPolicy, TermsOfUse
 from tests.gui.utils.core.web_objects import PageObjectsSequence
 from tests.gui.utils.generic import transform
-from tests.gui.utils.onezone.clusters_page import ClustersPage, MenuItem
-from tests.gui.utils.onezone.data_page import DataPage
+from tests.gui.utils.onezone.clusters_page import MenuItem
 from tests.type_definitions import Hosts, SeleniumDrivers
 from tests.utils.bdd_utils import parsers, wt
 from tests.utils.utils import repeat_failed
@@ -29,16 +29,15 @@ from tests.utils.utils import repeat_failed
 @repeat_failed(timeout=WAIT_BACKEND)
 def click_button_in_cluster_page(selenium: SeleniumDrivers, browser_id: str, button: str) -> None:
     driver = selenium[browser_id]
-    oz_page = OZLoggedIn(driver)
-    oz_page.open_panel(ClustersPage)
-    getattr(oz_page.clusters, transform(button)).click()
+    clusters_page = get_onezone_subpage(driver, "clusters")
+    getattr(clusters_page, transform(button)).click()
 
 
 @wt(parsers.parse("user of {browser_id} copies registration token from clusters page"))
 @repeat_failed(timeout=WAIT_FRONTEND)
 def copy_registration_cluster_token(selenium: SeleniumDrivers, browser_id: str) -> None:
     driver = selenium[browser_id]
-    OZLoggedIn(driver).clusters.token_page.copy()
+    OZLoggedIn(driver).clusters.token_page.copy.click()
 
 
 @wt(parsers.parse('user of {browser_id} clicks on "Onedatify documentation" link in clusters page'))
@@ -60,9 +59,8 @@ def assert_record_in_clusters_menu(
 
 def _get_clusters(selenium: SeleniumDrivers, browser_id: str) -> PageObjectsSequence[MenuItem]:
     driver = selenium[browser_id]
-    oz_page = OZLoggedIn(driver)
-    oz_page.open_panel(ClustersPage)
-    return oz_page.clusters.menu
+    clusters_page = get_onezone_subpage(driver, "clusters")
+    return clusters_page.menu
 
 
 def _get_cluster_record(
@@ -118,7 +116,7 @@ def click_button_in_gui_settings_page(
     selenium: SeleniumDrivers, browser_id: str, button: str
 ) -> None:
     driver = selenium[browser_id]
-    getattr(OZLoggedIn(driver).clusters.gui_settings_page, transform(button))()
+    getattr(OZLoggedIn(driver).clusters.gui_settings_page, transform(button)).click()
 
 
 @wt(parsers.parse('user of {browser_id} writes "{text}" in the "{box}" in GUI settings page'))
@@ -145,7 +143,7 @@ def remove_notification_in_gui_settings_page(
 @repeat_failed(timeout=WAIT_FRONTEND)
 def check_the_understand_notice(selenium: SeleniumDrivers, browser_id: str) -> None:
     driver = selenium[browser_id]
-    OZLoggedIn(driver).clusters.deregistration_checkbox()
+    OZLoggedIn(driver).clusters.deregistration_checkbox.click()
 
 
 @wt(
@@ -178,7 +176,7 @@ def click_cluster_menu_button(
     selenium: SeleniumDrivers, browser_id: str, provider: str, hosts: Hosts
 ) -> None:
     provider_record = _get_cluster_record(selenium, browser_id, provider, hosts)
-    provider_record.menu_button()
+    provider_record.menu_button.click()
 
 
 @wt(parsers.parse('user of {browser_id} sees only one "{provider}" record in clusters menu'))
@@ -289,7 +287,7 @@ def click_on_link_in_cookies_popup(
 @repeat_failed(timeout=WAIT_FRONTEND)
 def click_button_in_cookies_popup(selenium: SeleniumDrivers, browser_id: str, button: str) -> None:
     driver = selenium[browser_id]
-    getattr(Popups(driver).cookies, transform(button))()
+    getattr(Popups(driver).cookies, transform(button)).click()
 
 
 @wt(parsers.parse('user of {browser_id} sees "{text}" on {kind_of_agreement} page'))
@@ -319,9 +317,9 @@ def click_button_on_agreement_page(
 ) -> None:
     driver = selenium[browser_id]
     if kind_of_agreement == "privacy policy":
-        getattr(PrivacyPolicy(driver), transform(button))()
+        getattr(PrivacyPolicy(driver), transform(button)).click()
     else:
-        getattr(TermsOfUse(driver), transform(button))()
+        getattr(TermsOfUse(driver), transform(button)).click()
 
 
 @wt(parsers.parse('user of {browser_id} goes to "{kind_of_agreement}" page'))
@@ -333,8 +331,8 @@ def go_to_agreement_page(
     oz_page = OZLoggedIn(driver)
 
     # TODO: VFS-13725 user cannot go to terms of use while on Clusters Sidebar Panel page
-    if oz_page.is_panel_active(ClustersPage.panel_name):
-        oz_page.open_panel(DataPage)
+    if oz_page.is_panel_active("clusters"):
+        get_onezone_subpage(driver, "data")
 
     oz_page.expand_panel_if_needed()
     oz_page.profile.profile.click()

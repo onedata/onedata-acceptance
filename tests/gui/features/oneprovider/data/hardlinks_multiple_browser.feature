@@ -100,7 +100,7 @@ Feature: Hardlinks functionalities using multiple providers and multiple browser
 
   Scenario: User creates QoS for non-owned hardlink and owner user sees them on original file
     When user of space_owner_browser clicks "Members" of "space1" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space1" space members users list
+    And user of space_owner_browser opens "user1" user in "space1" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           QoS management:
             granted: True

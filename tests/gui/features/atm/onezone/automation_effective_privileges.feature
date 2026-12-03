@@ -62,7 +62,7 @@ Feature: Inventories effective privileges
   Scenario: User sees that group effective privileges are the sum of its direct parent direct privileges and its direct privileges
     When user of browser clicks on "Automation" in the main menu
     And user of browser opens inventory "inventory1" members subpage
-    And user of browser clicks "child_group1" group in "inventory1" automation members groups list
+    And user of browser opens "child_group1" group in "inventory1" automation members groups list
     And user of browser sees following privileges of "child_group1" group in automation members subpage:
           Inventory management:
             granted: False
@@ -70,7 +70,7 @@ Feature: Inventories effective privileges
             granted: True
           User management:
             granted: True
-    And user of browser clicks "parent_group1" group in "inventory1" automation members groups list
+    And user of browser opens "parent_group1" group in "inventory1" automation members groups list
     And user of browser sees following privileges of "parent_group1" group in automation members subpage:
           Inventory management:
             granted: True
@@ -78,7 +78,7 @@ Feature: Inventories effective privileges
             granted: False
           User management:
             granted: False
-    And user of browser clicks "child_group1" group in "inventory1" automation members groups list
+    And user of browser opens "child_group1" group in "inventory1" automation members groups list
     Then user of browser sees following effective privileges of "child_group1" group in automation members subpage:
           Inventory management:
             granted: True
@@ -91,19 +91,19 @@ Feature: Inventories effective privileges
   Scenario: User sees that user effective privileges are the sum of its direct parent direct privileges and its direct privileges
     When user of browser clicks on "Automation" in the main menu
     And user of browser opens inventory "inventory1" members subpage
-    And user of browser clicks "parent_group1" group in "inventory1" automation members groups list
+    And user of browser opens "parent_group1" group in "inventory1" automation members groups list
     And user of browser sees following privileges of "parent_group1" group in automation members subpage:
           Inventory management:
             granted: True
           Schema management:
             granted: False
-    And user of browser clicks "user2" user in "inventory1" automation members users list
+    And user of browser opens "user2" user in "inventory1" automation members users list
     And user of browser sees following privileges of "user2" user in automation members subpage:
           Inventory management:
             granted: False
           Schema management:
             granted: True
-    And user of browser clicks "user2" user in "inventory1" automation members users list
+    And user of browser opens "user2" user in "inventory1" automation members users list
     Then user of browser sees following effective privileges of "user2" user in automation members subpage:
           Inventory management:
             granted: True
@@ -114,19 +114,19 @@ Feature: Inventories effective privileges
   Scenario: User sees that group effective privileges are the sum of its direct parents direct privileges
     When user of browser clicks on "Automation" in the main menu
     And user of browser opens inventory "inventory1" members subpage
-    And user of browser clicks "parent_group1" group in "inventory1" automation members groups list
+    And user of browser opens "parent_group1" group in "inventory1" automation members groups list
     And user of browser sees following privileges of "parent_group1" group in automation members subpage:
           Inventory management:
             granted: True
           Group management:
             granted: False
-    And user of browser clicks "parent_group2" group in "inventory1" automation members groups list
+    And user of browser opens "parent_group2" group in "inventory1" automation members groups list
     And user of browser sees following privileges of "parent_group2" group in automation members subpage:
           Inventory management:
             granted: False
           Group management:
             granted: True
-    And user of browser clicks "child_group2" group in "inventory1" automation members groups list
+    And user of browser opens "child_group2" group in "inventory1" automation members groups list
     Then user of browser sees following effective privileges of "child_group2" group in automation members subpage:
           Inventory management:
             granted: True
@@ -137,19 +137,19 @@ Feature: Inventories effective privileges
   Scenario: User sees that user effective privileges are the sum of its direct parents direct privileges
     When user of browser clicks on "Automation" in the main menu
     And user of browser opens inventory "inventory1" members subpage
-    And user of browser clicks "parent_group1" group in "inventory1" automation members groups list
+    And user of browser opens "parent_group1" group in "inventory1" automation members groups list
     And user of browser sees following privileges of "parent_group1" group in automation members subpage:
           Inventory management:
             granted: True
           Group management:
             granted: False
-    And user of browser clicks "parent_group2" group in "inventory1" automation members groups list
+    And user of browser opens "parent_group2" group in "inventory1" automation members groups list
     And user of browser sees following privileges of "parent_group2" group in automation members subpage:
           Inventory management:
             granted: False
           Group management:
             granted: True
-    And user of browser clicks "user3" user in "inventory1" automation members users list
+    And user of browser opens "user3" user in "inventory1" automation members users list
     Then user of browser sees following effective privileges of "user3" user in automation members subpage:
           Inventory management:
             granted: True

@@ -17,6 +17,7 @@ from tests.gui.meta_steps.onezone.members import (
     fail_to_set_privileges_using_op_gui,
 )
 from tests.gui.meta_steps.onezone.spaces import add_group_to_space_or_group
+from tests.gui.type_definitions import MemberType
 from tests.mixed.steps.rest.onezone.members import (
     add_group_to_space_using_rest,
     assert_group_in_space_using_rest,
@@ -45,7 +46,7 @@ def fail_to_set_privileges_in_space_in_oz(
     client: str,
     user: str,
     member_name: str,
-    member_type: str,
+    member_type: MemberType,
     config: str,
     hosts: Hosts,
     selenium: SeleniumDrivers,
@@ -90,7 +91,7 @@ def assert_privileges_in_space_in_oz(
     hosts: Hosts,
     member_name: str,
     users: Users,
-    member_type: str,
+    member_type: MemberType,
     config: str,
     spaces: Mapping[str, str],
     host: str,
@@ -195,13 +196,12 @@ def add_group_to_space_in_oz(
 ) -> None:
     client_lower = client.lower()
     if client_lower == "web gui":
-        where = "space"
         add_group_to_space_or_group(
             user,
             group_name,
             space_name,
             selenium,
-            where,
+            "space",
         )
     elif client_lower == "rest":
         add_group_to_space_using_rest(user, users, hosts, host, group_name, spaces, space_name)

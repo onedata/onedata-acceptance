@@ -60,7 +60,7 @@ class ShutilProxy(Protocol):
         ignore_errors: bool = ...,
         onerror: Callable[..., object] | None = ...,
     ) -> None: ...
-    def copytree(self, src: str, dest: str) -> str: ...
+    def copytree(self, src: str, dest: str, *, dirs_exist_ok: bool = ...) -> str: ...
     def copy(self, src: str, dest: str) -> str: ...
 
 
@@ -160,12 +160,29 @@ class Client:  # noqa: PLR0904 - façade intentionally exposes client operations
             )
         else:
             cmd = " ".join(
-                ["oneclient", "--log-dir", logdir, mode_flag, "-v2", "--insecure"]
+                [
+                    "oneclient",
+                    "--log-dir",
+                    logdir,
+                    mode_flag,
+                    "-v2",
+                    "--insecure",
+                ]
                 + additional_opts
                 + [self._mount_path]
             )
 
-        return self.run_cmd(cmd, verbose=True)
+        print(f"Mount command: {cmd}")
+
+        ret = self.run_cmd(cmd, verbose=True)
+
+        if ret == 0:
+            self._wait_until(
+                self.timeout,
+                lambda: self.run_cmd(["mountpoint", "-q", self._mount_path]) == 0,
+            )
+
+        return ret
 
     def unmount(self) -> None:
         print(f"\nUnmounting client from {self._mount_path}\n")
@@ -182,6 +199,14 @@ class Client:  # noqa: PLR0904 - façade intentionally exposes client operations
         if timeout is None:
             timeout = self.timeout
         return self._repeat_until(condition, timeout)
+
+    @staticmethod
+    def _wait_until(duration: float, condition: Condition, delay: float = 1) -> None:
+        wait_end = time.time() + duration
+        while not condition():
+            if time.time() > wait_end:
+                raise TimeoutError
+            time.sleep(delay)
 
     @staticmethod
     def _repeat_until(condition: Condition, timeout: int) -> bool:
@@ -223,6 +248,9 @@ class Client:  # noqa: PLR0904 - façade intentionally exposes client operations
 
     def samefile(self, file_path1: str, file_path2: str) -> bool:
         return self.rpyc_connection.modules.os.path.samefile(file_path1, file_path2)
+
+    def is_dir(self, path: str) -> bool:
+        return self.rpyc_connection.modules.os.path.isdir(path)
 
     def realpath(self, path: str) -> str:
         return self.rpyc_connection.modules.os.path.realpath(path)
@@ -274,12 +302,7 @@ class Client:  # noqa: PLR0904 - façade intentionally exposes client operations
 
     def cp(self, src: str, dest: str, recursive: bool = False) -> None:
         if recursive:
-            if self.rpyc_connection.modules.os.path.isdir(dest):
-                # shutil.copytree fails if dest is an existing directory
-                dest = os.path.join(dest, os.path.basename(os.path.normpath(src)))
-                self.rpyc_connection.modules.shutil.copytree(src, dest)
-            else:
-                self.rpyc_connection.modules.shutil.copytree(src, dest)
+            self.rpyc_connection.modules.shutil.copytree(src, dest, dirs_exist_ok=True)
         else:
             self.rpyc_connection.modules.shutil.copy(src, dest)
 

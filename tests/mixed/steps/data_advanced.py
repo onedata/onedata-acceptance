@@ -151,10 +151,9 @@ def write_to_file_in_op_in_space_with_alias(
 
 
 @wt(
-    parsers.re(
-        r'using (?P<client>.*), (?P<user>\w+) reads "(?P<content>.*)" from '
-        r'file named "(?P<file_name>.*)" in space with test alias '
-        r'"(?P<alias>.*)" in (?P<host>.*)'
+    parsers.parse(
+        'using {client}, {user} reads "{content}" from file named "{file_name}" '
+        'in space with test alias "{alias}" in {host}'
     )
 )
 def read_from_file_in_op_in_space_with_alias(
@@ -171,6 +170,29 @@ def read_from_file_in_op_in_space_with_alias(
         oneclient_host = change_client_name_to_hostname(client_lower)
         full_path = create_path_for_item_in_space_with_alias(space_aliases, alias, file_name)
         multi_reg_file_steps.read_text(user, str(content), full_path, oneclient_host, users)
+    else:
+        raise NoSuchClientException(f"Client: {client} not found")
+
+
+@wt(
+    parsers.parse(
+        'using {client}, {user} cannot read file named "{file_name}" '
+        'in space with test alias "{alias}" in {host}'
+    )
+)
+def cannot_read_file_in_op_in_space_with_alias(
+    client: str,
+    user: str,
+    users: Users,
+    file_name: str,
+    alias: str,
+    space_aliases: SpaceAliases,
+) -> None:
+    client_lower = client.lower()
+    if "oneclient" in client_lower:
+        oneclient_host = change_client_name_to_hostname(client_lower)
+        full_path = create_path_for_item_in_space_with_alias(space_aliases, alias, file_name)
+        multi_reg_file_steps.cannot_read(user, full_path, oneclient_host, users)
     else:
         raise NoSuchClientException(f"Client: {client} not found")
 
@@ -195,6 +217,7 @@ def remove_space_with_alias_in_oz(
         user_client = login_to_oz(user, users[user].password, hosts[host]["hostname"])
         space_api = SpaceApi(user_client)
         space_api.remove_space(space_aliases[alias]["sid"])
+        space_aliases[alias]["removed"] = True
     else:
         raise NoSuchClientException(f"Client: {client} not found")
 
@@ -224,6 +247,8 @@ def rename_space_with_alias_in_oz(
         space = user_api.get_user_space(space_aliases[alias]["sid"])
         space.name = new_space_name
         space_api.modify_space(space.space_id, space)
+        space_aliases[alias]["name"] = new_space_name
+        space_aliases[alias]["removed"] = False
     else:
         raise NoSuchClientException(f"Client: {client} not found")
 
@@ -237,5 +262,14 @@ def create_path_for_item_in_space_with_alias(
 
 
 def check_whether_space_names_repeats_for_alias(alias: str, space_aliases: SpaceAliases) -> bool:
-    space_name = space_aliases[alias]["name"]
-    return any(k != alias and v["name"] == space_name for k, v in space_aliases.items())
+    aliased_space = space_aliases[alias]
+    if aliased_space.get("removed", False):
+        return True
+
+    space_name = aliased_space["name"]
+    return any(
+        other_alias != alias
+        and not other_space.get("removed", False)
+        and other_space["name"] == space_name
+        for other_alias, other_space in space_aliases.items()
+    )

@@ -41,7 +41,7 @@ Feature: Basic management of group privileges for spaces in Onezone GUI
   Scenario: Non-space-owner fails to generate group invite token because of lack in privileges
     When user of space_owner_browser clicks "space2" on the spaces list in the sidebar
     And user of space_owner_browser clicks "Members" of "space2" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space2" space members users list
+    And user of space_owner_browser opens "user1" user in "space2" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Group management:
             granted: False
@@ -56,7 +56,7 @@ Feature: Basic management of group privileges for spaces in Onezone GUI
   Scenario: Non-space-owner generates group invite token to join space
     When user of space_owner_browser clicks "space2" on the spaces list in the sidebar
     And user of space_owner_browser clicks "Members" of "space2" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space2" space members users list
+    And user of space_owner_browser opens "user1" user in "space2" space members users list
     And user of space_owner_browser sets following privileges for "user1" user in space members subpage:
           Group management:
             granted: Partially
@@ -74,13 +74,13 @@ Feature: Basic management of group privileges for spaces in Onezone GUI
   Scenario: User fails to remove group from space without remove group privileges
     When user of space_owner_browser clicks "space2" on the spaces list in the sidebar
     And user of space_owner_browser clicks "Members" of "space2" space in the sidebar
-    And user of space_owner_browser clicks "user1" user in "space2" space members users list
+    And user of space_owner_browser opens "user1" user in "space2" space members users list
     And user of space_owner_browser sees following privileges of "user1" user in space members subpage:
           Group management:
             granted: False
 
     And user of browser_user1 clicks "Members" of "space2" space in the sidebar
-    And user of browser_user1 clicks "group2" group in "space2" space members groups list
+    And user of browser_user1 opens "group2" group in "space2" space members groups list
     And user of browser_user1 clicks on "group2" member relation menu button to "space2" space
     And user of browser_user1 clicks on "Remove relation" in space membership relation menu
     And user of browser_user1 clicks on "Remove" button in modal "REMOVE MEMBER"

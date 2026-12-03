@@ -8,9 +8,11 @@ import pytest
 
 from onezone_client import GroupApi, UserApi
 from onezone_client.rest import ApiException
-from tests.gui.utils.generic import (
+from tests.gui.utils.text import (
     ELEMENTS_SEQUENCE_PATTERN,
+    NUMBERED_ELEMENTS_SEQUENCE_PATTERN,
     parse_elements_sequence,
+    parse_numbered_elements_sequence,
 )
 from tests.mixed.steps.rest.onezone.common import get_group
 from tests.mixed.type_definitions import RestOnezoneTmpMemory as TmpMemory
@@ -20,6 +22,7 @@ from tests.utils.bdd_utils import parsers, wt
 from tests.utils.entities_setup.groups import (
     CredentialsLike,
     GroupFinalizerRegistrar,
+    _add_user_to_group,
     _create_group,
     _register_group_finalizer,
 )
@@ -239,6 +242,16 @@ def leave_groups_using_rest(
 @wt(
     parsers.re(
         rf"(?P<user>\w+) adds groups? "
+        rf"(?P<group_list>{NUMBERED_ELEMENTS_SEQUENCE_PATTERN}) as subgroup"
+        r' to group "(?P<parent>.*)" using REST'
+    ),
+    converters={
+        "group_list": parse_numbered_elements_sequence,
+    },
+)
+@wt(
+    parsers.re(
+        rf"(?P<user>\w+) adds groups? "
         rf"(?P<group_list>{ELEMENTS_SEQUENCE_PATTERN}) as subgroup"
         r' to group "(?P<parent>.*)" using REST'
     ),
@@ -261,6 +274,64 @@ def add_subgroups_using_rest(
         child_id = get_group(group_name, user_client).group_id
         token = group_api.create_child_group_token(parent_id)
         group_api.join_parent_group(child_id, data=token)
+
+
+@wt(
+    parsers.re(
+        rf"(?P<creator>[\w-]+) creates groups? "
+        rf"(?P<group_list>{NUMBERED_ELEMENTS_SEQUENCE_PATTERN}), adds "
+        r"(?P<member>[\w-]+) to them and adds them as subgroups "
+        r'to group "(?P<parent>.*)" using REST'
+    ),
+    converters={
+        "group_list": parse_numbered_elements_sequence,
+    },
+)
+def create_groups_with_member_as_subgroups_using_rest(
+    creator: str,
+    member: str,
+    group_list: list[str],
+    parent: str,
+    users: Users,
+    hosts: Hosts,
+    request: pytest.FixtureRequest,
+    admin_credentials: CredentialsLike,
+    host: str = "onezone",
+) -> None:
+    zone_hostname = hosts[host]["hostname"]
+    creator_credentials = users[creator]
+    group_ids: list[str] = []
+
+    for group_name in group_list:
+        group_id = _create_group(
+            zone_hostname,
+            creator_credentials.username,
+            creator_credentials.password,
+            group_name,
+        )
+        _register_group_finalizer(request, zone_hostname, admin_credentials, group_id)
+        group_ids.append(group_id)
+
+    if member != creator:
+        for group_id in group_ids:
+            _add_user_to_group(
+                zone_hostname,
+                admin_credentials,
+                group_id,
+                users[member].user_id,
+                privileges=None,
+            )
+
+    creator_client = login_to_oz(
+        creator,
+        creator_credentials.password,
+        zone_hostname,
+    )
+    group_api = GroupApi(creator_client)
+    parent_id = get_group(parent, creator_client).group_id
+    for group_id in group_ids:
+        token = group_api.create_child_group_token(parent_id)
+        group_api.join_parent_group(group_id, data=token)
 
 
 def fail_to_add_subgroups_using_rest(

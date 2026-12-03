@@ -52,8 +52,9 @@ from tests.gui.steps.oneprovider.data_tab import (
     expand_size_statistics_for_providers,
     go_one_back_using_breadcrumbs_in_data_tab_in_op,
     has_downloaded_file_content,
+    start_uploading_file_to_cwd_in_file_browser,
     upload_file_to_cwd_in_file_browser,
-    upload_file_to_cwd_in_file_browser_no_waiting,
+    wait_for_file_upload_to_finish,
 )
 from tests.gui.steps.oneprovider.file_browser import (
     assert_item_in_file_browser_is_of_mdate,
@@ -75,15 +76,13 @@ from tests.gui.steps.onezone.spaces import (
 from tests.gui.type_definitions import (
     Clipboard,
     TmpMemory,
+    WhichBrowser,
 )
 from tests.gui.type_definitions import DataDirectoryContent as DirectoryContent
 from tests.gui.utils import Modals
 from tests.gui.utils.core.web_objects import PageObjectNotFoundError
-from tests.gui.utils.generic import (
-    ELEMENTS_SEQUENCE_PATTERN,
-    WhichBrowser,
-    parse_elements_sequence,
-)
+from tests.gui.utils.generic import upload_workflow_path
+from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence
 from tests.type_definitions import Hosts, SeleniumDrivers
 from tests.utils.bdd_utils import given, parsers, wt
 from tests.utils.entities_setup.spaces import init_storage
@@ -97,6 +96,39 @@ def write_text_to_jump_input_and_wait_until_applied(
 ) -> None:
     write_to_jump_input(browser_id, tmp_memory, prefix)
     wait_until_prefix_written_to_jump_input(browser_id, tmp_memory, prefix)
+
+
+@wt(
+    parsers.parse(
+        "user of {browser_id} uses upload button from file browser "
+        'menu bar to upload {option} "automation/{inner_dir}/'
+        '{file_name}" to current dir'
+    )
+)
+def upload_automation_file_to_cwd_in_file_browser(
+    selenium: SeleniumDrivers, browser_id: str, file_name: str, inner_dir: str
+) -> None:
+    file_path = f"automation/{inner_dir}/{file_name}"
+    start_uploading_file_to_cwd_in_file_browser(selenium, browser_id, file_path)
+    wait_for_file_upload_to_finish(selenium, browser_id)
+
+
+@wt(
+    parsers.parse(
+        "user of {browser_id} uses upload button from file browser "
+        'menu bar to upload {option} "automation-examples/workflows/'
+        '{workflow_name}/{file_name}" to current dir'
+    )
+)
+def upload_automation_example_file_to_cwd_in_file_browser(
+    selenium: SeleniumDrivers,
+    browser_id: str,
+    workflow_name: str,
+    file_name: str,
+) -> None:
+    file_path = upload_workflow_path(f"{workflow_name}/{file_name}")
+    start_uploading_file_to_cwd_in_file_browser(selenium, browser_id, file_path)
+    wait_for_file_upload_to_finish(selenium, browser_id)
 
 
 @wt(
@@ -129,7 +161,7 @@ def _click_menu_for_elem_somewhere_in_file_browser(
         go_to_path_without_last_elem(selenium, browser_id, tmp_memory, path)
         browser = tmp_memory[browser_id]["file_browser"]
         browser.click_on_background()
-        click_menu_for_elem_in_browser(browser_id, item_name, tmp_memory)
+        click_menu_for_elem_in_browser(selenium, browser_id, item_name, tmp_memory)
     except (
         KeyError,
         PageObjectNotFoundError,
@@ -140,7 +172,7 @@ def _click_menu_for_elem_somewhere_in_file_browser(
         # TODO VFS-12315 remove sleep in acc tests
         time.sleep(0.5)
         go_to_path_without_last_elem(selenium, browser_id, tmp_memory, path)
-        click_menu_for_elem_in_browser(browser_id, item_name, tmp_memory)
+        click_menu_for_elem_in_browser(selenium, browser_id, item_name, tmp_memory)
 
 
 @wt(
@@ -394,7 +426,7 @@ def check_metadata_for_file_in_directory(
                 f"{expected} metadata key is not in metadata for {item.name} in {directory}"
             )
             assert expected in entries, error_message2
-        modal.x()
+        modal.x.click()
 
 
 def go_to_and_assert_browser(
@@ -657,7 +689,7 @@ def upload_file_to_op_gui(
         upload_file_to_cwd_in_file_browser(selenium, browser_id, filename)
         assert_items_presence_in_browser(selenium, browser_id, [filename], tmp_memory)
     else:
-        upload_file_to_cwd_in_file_browser_no_waiting(selenium, browser_id, filename)
+        start_uploading_file_to_cwd_in_file_browser(selenium, browser_id, filename)
         check_error_in_upload_presenter(selenium, browser_id)
 
 
@@ -810,7 +842,7 @@ def check_file_owner(
     option = "Information"
     modal_name = "File details"
 
-    click_menu_for_elem_in_browser(browser_id, file_name, tmp_memory)
+    click_menu_for_elem_in_browser(selenium, browser_id, file_name, tmp_memory)
     click_option_in_data_row_menu_in_browser(selenium, browser_id, option)
     wt_wait_for_modal_to_appear(selenium, browser_id, modal_name, tmp_memory)
     check_file_owner_in_file_details_modal(selenium, browser_id, owner)
@@ -1178,7 +1210,7 @@ def get_file_id_from_details_modal(
         file_name = file_name.rsplit("/", maxsplit=1)[-1]
 
     modal_name = "Directory details" if "dir" in file_name else "File details"
-    click_menu_for_elem_in_browser(browser_id, file_name, tmp_memory)
+    click_menu_for_elem_in_browser(selenium, browser_id, file_name, tmp_memory)
     click_option_in_data_row_menu_in_browser(selenium, browser_id, option_in_menu)
     wt_wait_for_modal_to_appear(selenium, browser_id, modal_name, tmp_memory)
     click_modal_button(selenium, browser_id, "file_id", modal_name)
@@ -1221,7 +1253,7 @@ def delete_first_n_files(
     if num_files_to_delete > 1:
         choose_option_from_selection_menu(browser_id, selenium, option_to_select, tmp_memory)
     else:
-        click_menu_for_elem_in_browser(browser_id, 0, tmp_memory)
+        click_menu_for_elem_in_browser(selenium, browser_id, 0, tmp_memory)
         click_option_in_data_row_menu_in_browser(selenium, browser_id, option_to_select)
     click_modal_button(selenium, browser_id, modal_option, modal)
 

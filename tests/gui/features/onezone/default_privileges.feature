@@ -22,7 +22,7 @@ Feature: Management of privileges in onezone GUI
 
   Scenario: User sees that group added to space has default privileges
     When user of browser2 adds "group1" group to "space1" space using available groups dropdown
-    And user of browser2 clicks "group1" group in "space1" space members groups list
+    And user of browser2 opens "group1" group in "space1" space members groups list
     Then user of browser2 sees following privileges of "group1" group in space members subpage:
           Space management:
             granted: Partially
@@ -52,7 +52,7 @@ Feature: Management of privileges in onezone GUI
               Cancel replication: False
               Schedule eviction: False
               Cancel eviction: False
-    And user of browser2 clicks "group1" group in "space1" space members groups list
+    And user of browser2 opens "group1" group in "space1" space members groups list
     And user of browser2 sees following privileges of "group1" group in space members subpage:
           QoS management:
             granted: False
@@ -70,7 +70,7 @@ Feature: Management of privileges in onezone GUI
     When user of browser2 copies invite token to "space1" space
     And user of browser2 sends copied token to user of browser1
     And user of browser1 succeeds to join space using received token
-    And user of browser2 clicks "admin" user in "space1" space members users list
+    And user of browser2 opens "admin" user in "space1" space members users list
     Then user of browser2 sees following privileges of "admin" user in space members subpage:
           Space management:
             granted: Partially
@@ -100,7 +100,7 @@ Feature: Management of privileges in onezone GUI
               Cancel replication: False
               Schedule eviction: False
               Cancel eviction: False
-    And user of browser2 clicks "admin" user in "space1" space members users list
+    And user of browser2 opens "admin" user in "space1" space members users list
     And user of browser2 sees following privileges of "admin" user in space members subpage:
           QoS management:
             granted: False
@@ -117,7 +117,7 @@ Feature: Management of privileges in onezone GUI
 
   Scenario: User sees that group added to group has default privileges
     When user of browser2 adds "group1" group to "group2" group using available groups dropdown
-    And user of browser2 clicks "group1" group in "group2" group members groups list
+    And user of browser2 opens "group1" group in "group2" group members groups list
 
     Then user of browser2 sees following privileges of "group1" group in group members subpage:
           Group management:
@@ -141,7 +141,7 @@ Feature: Management of privileges in onezone GUI
   Scenario: User sees that user added to group has default privileges
     When browser2 invites browser1 to group "group2" using Oneprovider web GUI
     And user of browser1 joins group he was invited to in Onezone service
-    And user of browser2 clicks "admin" user in "group2" group members users list
+    And user of browser2 opens "admin" user in "group2" group members users list
 
     Then user of browser2 sees following privileges of "admin" user in group members subpage:
           Group management:
@@ -171,7 +171,7 @@ Feature: Management of privileges in onezone GUI
     When user of browser1 clicks on "Discovery" in the main menu
     And user of browser1 clicks "harvester3" on the harvesters list in the sidebar
     And user of browser1 adds "group3" group to "harvester3" harvester using available groups dropdown
-    And user of browser1 clicks "group3" group in "harvester3" harvester members groups list
+    And user of browser1 opens "group3" group in "harvester3" harvester members groups list
 
     Then user of browser1 sees following privileges of "group3" group in harvester members subpage:
           Harvester management:
@@ -195,7 +195,7 @@ Feature: Management of privileges in onezone GUI
 
     When user of browser1 sends invitation token from "harvester2" harvester to user of browser2
     And user of browser2 joins to harvester in Onezone page
-    And user of browser1 clicks "user1" user in "harvester2" harvester members users list
+    And user of browser1 opens "user1" user in "harvester2" harvester members users list
 
     Then user of browser1 sees following privileges of "user1" user in harvester members subpage:
           Harvester management:
@@ -217,7 +217,7 @@ Feature: Management of privileges in onezone GUI
     Given user of browser1 sees no "group3" group in "oneprovider-1" cluster members
 
     When user of browser1 adds "group3" group to "oneprovider-1" cluster
-    And user of browser1 clicks "group3" group in "oneprovider-1" cluster members groups list
+    And user of browser1 opens "group3" group in "oneprovider-1" cluster members groups list
 
     Then user of browser1 sees following privileges of "group3" group in cluster members subpage:
           Cluster management:
@@ -239,7 +239,7 @@ Feature: Management of privileges in onezone GUI
   Scenario: User sees that user added to cluster has default privileges
     When user of browser1 invites user of browser2 to "oneprovider-1" cluster
     And user of browser2 joins to cluster
-    And user of browser1 clicks "user1" user in "oneprovider-1" cluster members users list
+    And user of browser1 opens "user1" user in "oneprovider-1" cluster members users list
 
     Then user of browser1 sees following privileges of "user1" user in cluster members subpage:
           Cluster management:

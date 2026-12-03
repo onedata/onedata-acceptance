@@ -12,6 +12,7 @@ from typing import cast
 import yaml
 from selenium.webdriver.remote.webdriver import WebDriver
 
+from tests.gui.steps.common.common import get_onezone_subpage
 from tests.gui.steps.modals.modal import click_modal_button
 from tests.gui.steps.oneprovider.archives import from_ordinal_number_to_int
 from tests.gui.steps.onezone.automation.workflow_creation import (
@@ -182,7 +183,7 @@ def remove_task_from_lane(selenium: SeleniumDrivers, browser_id: str, lane: str,
     driver = selenium[browser_id]
     page = OZLoggedIn(driver).automation
     lane_obj = page.workflows_page.workflow_visualiser.workflow_lanes[lane]
-    lane_obj.parallel_box.task_list[task].menu_button()
+    lane_obj.parallel_box.task_list[task].menu_button.click()
     Popups(driver).menu_popup_with_label.menu[option]()
     click_modal_button(selenium, browser_id, option, modal)
 
@@ -223,11 +224,9 @@ def _open_task_form(
     selenium: SeleniumDrivers, browser_id: str, lane: str, task: str
 ) -> tuple[WebDriver, AutomationPage]:
     driver = selenium[browser_id]
-    oz_page = OZLoggedIn(driver)
-    oz_page.open_panel(AutomationPage)
-    page = oz_page.automation
+    page = get_onezone_subpage(driver, "automation")
     lane_obj = page.workflows_page.workflow_visualiser.workflow_lanes[lane]
-    lane_obj.parallel_box.task_list[task].menu_button()
+    lane_obj.parallel_box.task_list[task].menu_button.click()
     Popups(driver).menu_popup_with_label.menu["Modify"]()
     # wait for task form to open
     time.sleep(1)
@@ -258,7 +257,7 @@ def _modify_task_result_mappings(
         except PageObjectNotFoundError:
             result = page.workflows_page.task_form.results[result_name + ":"]
         if option == "adding":
-            result.add_mapping()
+            result.add_mapping.click()
         element = result.target_store_dropdown[-1]
         driver.execute_script("arguments[0].scrollIntoView();", element)
         result.target_store_dropdown[-1].click()

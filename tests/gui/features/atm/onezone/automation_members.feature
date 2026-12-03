@@ -80,7 +80,7 @@ Feature: Management of inventories members
     And user of space_owner_browser opens inventory "inventory2" members subpage
 
     # Space-owner-user changes privileges for user1
-    And user of space_owner_browser clicks "user1" user in "inventory2" automation members users list
+    And user of space_owner_browser opens "user1" user in "inventory2" automation members users list
     And user of space_owner_browser sets following privileges for "user1" user in automation members subpage:
           Inventory management:
             granted: Partially
@@ -104,7 +104,7 @@ Feature: Management of inventories members
     And user of browser1 clicks on "Close" button in modal "Error"
 
     # Space-owner-user changes privileges for user1
-    And user of space_owner_browser clicks "user1" user in "inventory1" automation members users list
+    And user of space_owner_browser opens "user1" user in "inventory1" automation members users list
     And user of space_owner_browser sets following privileges for "user1" user in automation members subpage:
           Inventory management:
             granted: Partially
@@ -122,7 +122,7 @@ Feature: Management of inventories members
     And user of space_owner_browser opens inventory "inventory1" members subpage
 
     # Space-owner-user changes privileges for user1
-    And user of space_owner_browser clicks "user1" user in "inventory1" automation members users list
+    And user of space_owner_browser opens "user1" user in "inventory1" automation members users list
     And user of space_owner_browser sets following privileges for "user1" user in automation members subpage:
           Inventory management:
             granted: Partially
@@ -141,7 +141,7 @@ Feature: Management of inventories members
     And user of space_owner_browser opens inventory "inventory1" members subpage
 
     # Space-owner-user changes privileges for user1
-    And user of space_owner_browser clicks "user1" user in "inventory1" automation members users list
+    And user of space_owner_browser opens "user1" user in "inventory1" automation members users list
     And user of space_owner_browser sets following privileges for "user1" user in automation members subpage:
           Inventory management:
             granted: Partially
@@ -150,7 +150,7 @@ Feature: Management of inventories members
 
     # User1 views privileges
     And user of browser1 opens inventory "inventory1" members subpage
-    And user of browser1 clicks "user1" user in "inventory1" automation members users list
+    And user of browser1 opens "user1" user in "inventory1" automation members users list
     Then user of browser1 sees privileges for "user1" user in automation members subpage
 
 
@@ -159,7 +159,7 @@ Feature: Management of inventories members
     And user of space_owner_browser opens inventory "inventory1" members subpage
 
     # Space-owner-user changes privileges for user1
-    And user of space_owner_browser clicks "user1" user in "inventory1" automation members users list
+    And user of space_owner_browser opens "user1" user in "inventory1" automation members users list
     And user of space_owner_browser sets following privileges for "user1" user in automation members subpage:
           Inventory management:
             granted: Partially
@@ -169,7 +169,7 @@ Feature: Management of inventories members
 
     # User1 sets privileges
     And user of browser1 opens inventory "inventory1" members subpage
-    And user of browser1 clicks "user1" user in "inventory1" automation members users list
+    And user of browser1 opens "user1" user in "inventory1" automation members users list
     And user of browser1 sets following privileges for "user1" user in automation members subpage:
           Inventory management:
             granted: Partially
@@ -177,7 +177,7 @@ Feature: Management of inventories members
               View privileges: True
               Set privileges: False
 
-    And user of browser1 clicks "user1" user in "inventory1" automation members users list
+    And user of browser1 opens "user1" user in "inventory1" automation members users list
     Then user of browser1 sees following privileges of "user1" user in automation members subpage:
           Inventory management:
             granted: Partially
@@ -197,7 +197,7 @@ Feature: Management of inventories members
     And user of browser1 closes "Invite using token" modal
 
     # Space-owner-user changes privileges for user1
-    And user of space_owner_browser clicks "user1" user in "inventory1" automation members users list
+    And user of space_owner_browser opens "user1" user in "inventory1" automation members users list
     And user of space_owner_browser sets following privileges for "user1" user in automation members subpage:
          User management:
             granted: Partially
@@ -235,7 +235,7 @@ Feature: Management of inventories members
     And user of browser1 clicks on "Close" button in modal "Error"
 
     # Space-owner-user changes privileges for user1
-    And user of space_owner_browser clicks "user1" user in "inventory2" automation members users list
+    And user of space_owner_browser opens "user1" user in "inventory2" automation members users list
     And user of space_owner_browser sets following privileges for "user1" user in automation members subpage:
          User management:
             granted: Partially
@@ -260,7 +260,7 @@ Feature: Management of inventories members
     And user of browser1 closes "Invite using token" modal
 
     # Space-owner-user changes privileges for user1
-    And user of space_owner_browser clicks "user1" user in "inventory1" automation members users list
+    And user of space_owner_browser opens "user1" user in "inventory1" automation members users list
     And user of space_owner_browser sets following privileges for "user1" user in automation members subpage:
          Group management:
             granted: Partially
@@ -281,7 +281,7 @@ Feature: Management of inventories members
     And user of browser1 clicks on "Close" button in modal "Error"
 
     # Space-owner-user changes privileges for group2
-    And user of space_owner_browser clicks "group2" group in "inventory1" automation members groups list
+    And user of space_owner_browser opens "group2" group in "inventory1" automation members groups list
     And user of space_owner_browser sets following privileges for "group2" group in automation members subpage:
          Group management:
             granted: Partially
@@ -308,7 +308,7 @@ Feature: Management of inventories members
     And user of browser1 clicks on "Close" button in modal "Error"
 
     # Space-owner-user changes privileges for group2
-    And user of space_owner_browser clicks "group2" group in "inventory1" automation members groups list
+    And user of space_owner_browser opens "group2" group in "inventory1" automation members groups list
     And user of space_owner_browser sets following privileges for "group2" group in automation members subpage:
          Schema management:
             granted: Partially
@@ -333,12 +333,11 @@ Feature: Management of inventories members
     And user of browser1 opens inventory "inventory1" workflows subpage
     And user of browser1 clicks on "Change details" button in workflow "echo" menu in workflows subpage
     And user of browser1 writes "Workflow Renamed" in name textfield of selected workflow
-    And user of browser1 confirms edition of selected workflow details using "Save" button
-    And user of browser1 sees that error popup has appeared
+    And user of browser1 confirms edition of selected workflow details using "Save" button and sees error modal
     And user of browser1 clicks on "Close" button in modal "Error"
 
     # Space-owner-user changes privileges for group2
-    And user of space_owner_browser clicks "group2" group in "inventory1" automation members groups list
+    And user of space_owner_browser opens "group2" group in "inventory1" automation members groups list
     And user of space_owner_browser sets following privileges for "group2" group in automation members subpage:
          Schema management:
             granted: Partially

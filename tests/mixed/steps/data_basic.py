@@ -9,7 +9,7 @@ __license__ = "This software is released under the MIT license cited in LICENSE.
 import os
 import re
 from collections.abc import Mapping
-from typing import cast
+from typing import Literal, cast
 
 import pytest
 from _pytest._py.path import LocalPath
@@ -39,7 +39,7 @@ from tests.gui.meta_steps.oneprovider.metadata import (
     set_metadata_in_op_gui,
 )
 from tests.gui.steps.oneprovider.browser import click_and_press_enter_on_item_in_browser
-from tests.gui.steps.oneprovider.data_tab import upload_file_to_cwd_in_data_tab
+from tests.gui.steps.oneprovider.data_tab import upload_files_to_cwd_in_data_tab
 from tests.gui.type_definitions import TmpMemory
 from tests.mixed.steps.oneclient.data_basic import (
     assert_metadata_in_op_oneclient,
@@ -278,7 +278,7 @@ def create_file_in_op_with_tokens(
 
 @wt(
     parsers.re(
-        r"using (?P<client>.*), (?P<user>\w+) (?P<result>\w+) to create "
+        r"using (?P<client>.*), (?P<user>\w+) (?P<result>succeeds|fails) to create "
         r'directory named "/(?P<abs_path>.*)" in "(?P<space>.*)" in (?P<host>.*)'
     )
 )
@@ -292,7 +292,7 @@ def create_dir_in_op(
     tmp_memory: TmpMemory,
     host: str,
     selenium: SeleniumDrivers,
-    result: str,
+    result: Literal["succeeds", "fails"],
 ) -> None:
     cwd = "space root"
     full_path = f"{space}/{abs_path}"
@@ -1449,7 +1449,7 @@ def upload_local_file_to_op(
     client_lower = client.lower()
     if client_lower == "web gui":
         go_to_filebrowser(selenium, user, tmp_memory, space)
-        upload_file_to_cwd_in_data_tab(selenium, user, path, tmpdir)
+        upload_files_to_cwd_in_data_tab(selenium, user, [path], tmpdir)
     else:
         raise NoSuchClientException(f"Client: {client} not found")
 
