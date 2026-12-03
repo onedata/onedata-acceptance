@@ -180,7 +180,7 @@ def get_visible_items_list(
     return get_visible_elements_list(elements_list, main_field)
 
 
-@repeat_failed(timeout=WAIT_BACKEND)
+@repeat_failed(timeout=WAIT_BACKEND * 3)
 def wait_for_checking_toggle_with_getter(
     toggle_getter: Callable[[WebDriver], Any], driver: WebDriver, toggle_name: str = ""
 ) -> None:

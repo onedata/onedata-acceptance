@@ -93,6 +93,7 @@ def enable_space_option_in_onepanel(
 
     check_toggle()
     wait_for_checking_toggle_with_getter(toggle_getter, driver, toggle_name=toggle_name)
+    raise AssertionError("Error")
 
 
 @wt(
