@@ -159,11 +159,6 @@ class User:
         docker_run_cmd(self.username, cointainer_id, cmd, detach=True)
         rpyc_connection = self._connect_to_rpyc(client_host_ip, port)
 
-        # change timeout for rpyc to avoid AsyncResultTimeout in performance tests on bamboo
-        rpyc_connection._config["sync_request_timeout"] = (  # noqa: SLF001 - RPyC exposes timeouts through this configuration mapping
-            300
-        )
-
         print(
             f"rpyc server for user '{self.username}' on client host '{client_host}'"
             " successfully started"
@@ -175,9 +170,10 @@ class User:
     def _connect_to_rpyc(self, ip: str, port: int) -> RpycConnectionLike:
         return cast(
             RpycConnectionLike,
-            rpyc.classic.connect(
+            rpyc.connect(
                 ip,
                 port=port,
+                service=rpyc.ClassicService,
                 config={"sync_request_timeout": 300},
             ),
         )
