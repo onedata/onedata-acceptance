@@ -102,7 +102,7 @@ def demo_test_context(
 
 
 def _select_image(override: object, service: str) -> str:
-    image = override or resolve_image(service, is_release=True)
+    image = override or resolve_image(service, dev_version=False)
     if not isinstance(image, str) or not image:
         raise RuntimeError(f"No Docker image configured for {service}")
     return image
