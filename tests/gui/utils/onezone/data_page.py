@@ -115,6 +115,10 @@ class SpaceMembersTile(PageObject):
     effective_users = Label(".effective-users-counter")
 
 
+class SpaceMembershipTile(PageObject):
+    groups = WebElementsSequence(".membership-block.record-group .record-name")
+
+
 class SpaceDetailsTile(PageObject):
     organization_name = Label(".organization-name")
     description = Label(".description-row")
@@ -170,6 +174,7 @@ class SpaceOverviewPage(PageObject):
     space_name = Label(".header-row .one-label")
     info_tile = WebItem(".resource-info-tile", cls=SpaceInfoTile)
     members_tile = WebItem(".resource-members-tile .tile-main", cls=SpaceMembersTile)
+    membership_tile = WebItem(".resource-membership-tile .tile-main", cls=SpaceMembershipTile)
     map = WebItem(".map-container", cls=ProvidersMap)
     space_details_tile = WebItem(".space-details-tile", cls=SpaceDetailsTile)
     marketplace_tile = WebItem(".space-marketplace-tile", cls=SpaceMarketplaceTile)
