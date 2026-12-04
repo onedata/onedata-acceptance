@@ -17,7 +17,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 from tests.gui.constants import WAIT_BACKEND
 from tests.gui.meta_steps.rest.spaces import revoke_all_space_supports_using_rest
-from tests.gui.steps.common.common import wait_for_checking_toggle_with_getter
+from tests.gui.steps.common.common import wait_until_toggle_in_state
 from tests.gui.steps.common.notifies import (
     dismiss_notifies_if_present,
     is_notify_popup_visible_and_close_all_alert_popups,
@@ -92,8 +92,8 @@ def enable_space_option_in_onepanel(
         toggle_getter(driver).check()
 
     check_toggle()
-    wait_until_toggle_checked(
-        toggle_getter, driver, toggle_name=toggle_name, timeout=WAIT_BACKEND * 3
+    wait_until_toggle_in_state(
+        toggle_getter, driver, toggle_name=toggle_name, timeout=WAIT_BACKEND * 3, checked=True
     )
 
 

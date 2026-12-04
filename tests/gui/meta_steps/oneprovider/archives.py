@@ -300,17 +300,21 @@ def _configure_create_archive_modal(
         click_modal_button(selenium, browser_id, "BagIt", modal_name="Create archive")
     if data.get("create nested archives", False):
         check_toggle_in_create_archive_modal(
-            browser_id, selenium, toggle_type="create_nested_archives"
+            browser_id, selenium, toggle_type="create_nested_archives", checked=True
         )
 
     incremental = data.get("incremental", False)
     if incremental and incremental["enabled"]:
-        check_toggle_in_create_archive_modal(browser_id, selenium, toggle_type="incremental")
+        check_toggle_in_create_archive_modal(
+            browser_id, selenium, toggle_type="incremental", checked=True
+        )
     if data.get("include DIP", False):
-        check_toggle_in_create_archive_modal(browser_id, selenium, toggle_type="include_dip")
+        check_toggle_in_create_archive_modal(
+            browser_id, selenium, toggle_type="include_dip", checked=True
+        )
     if not data.get("follow symbolic links", True):
         check_toggle_in_create_archive_modal(
-            browser_id, selenium, toggle_type="follow_symbolic_links"
+            browser_id, selenium, toggle_type="follow_symbolic_links", checked=False
         )
 
     return description
