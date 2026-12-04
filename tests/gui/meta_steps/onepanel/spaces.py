@@ -92,8 +92,9 @@ def enable_space_option_in_onepanel(
         toggle_getter(driver).check()
 
     check_toggle()
-    wait_for_checking_toggle_with_getter(toggle_getter, driver, toggle_name=toggle_name)
-    raise AssertionError("Error")
+    wait_until_toggle_checked(
+        toggle_getter, driver, toggle_name=toggle_name, timeout=WAIT_BACKEND * 3
+    )
 
 
 @wt(
