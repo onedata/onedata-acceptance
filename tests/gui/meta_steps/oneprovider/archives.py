@@ -8,7 +8,8 @@ __license__ = "This software is released under the MIT license cited in LICENSE.
 
 import re
 import time
-from typing import Final
+from dataclasses import dataclass
+from typing import Final, TypedDict
 
 import yaml
 from selenium.common.exceptions import NoSuchElementException
@@ -85,6 +86,28 @@ ARCHIVE_BROWSER: Final[str] = "archive browser"
 ARCHIVE_FILE_BROWSER: Final[str] = "archive file browser"
 
 
+class IncrementalConfig(TypedDict):
+    enabled: bool
+
+
+@dataclass
+class CreateArchiveConfig:
+    description: str = ""
+    layout: str = "BagIt"
+    create_nested_archives: bool = False
+    incremental: IncrementalConfig | None = None
+    include_dip: bool = False
+    follow_symbolic_links: bool = True
+
+    @classmethod
+    def from_yaml(cls, config: str) -> "CreateArchiveConfig":
+        values = yaml.safe_load(config)
+        if not isinstance(values, dict) or not values:
+            raise ValueError("Archive configuration must be a non-empty YAML mapping")
+
+        return cls(**{transform(key): value for key, value in values.items()})
+
+
 @wt(
     parsers.parse(
         "user of {browser_id} clicks on menu for archive "
@@ -104,10 +127,10 @@ def click_menu_for_archive(
 
 
 @wt(
-    parsers.parse(
-        "user of {browser_id} starts creating archive for item "
-        '"{item_name}" in "{space_name}" with following '
-        "configuration:\n{config}"
+    parsers.re(
+        r"user of (?P<browser_id>.+?) starts creating archive for item "
+        r'"(?P<item_name>.+?)" in "(?P<space_name>.+?)" with following '
+        r"configuration:\n(?P<config>[\s\S]+)"
     )
 )
 def start_creating_archive(
@@ -288,29 +311,44 @@ def _configure_create_archive_modal(
     browser_id: str,
     config: str,
 ) -> str:
-    data = yaml.load(config, yaml.Loader)
-    description = data.get("description", "")
+    data = CreateArchiveConfig.from_yaml(config)
+    default_config = CreateArchiveConfig()
 
+    description = data.description
     if description:
         write_description_in_create_archive_modal(selenium, browser_id, description)
     else:
         description = "No description"
 
-    if data["layout"] == "BagIt":
+    if data.layout == "BagIt":
         click_modal_button(selenium, browser_id, "BagIt", modal_name="Create archive")
-    if data.get("create nested archives", False):
+
+    if data.create_nested_archives != default_config.create_nested_archives:
         check_toggle_in_create_archive_modal(
-            browser_id, selenium, toggle_type="create_nested_archives"
+            browser_id,
+            selenium,
+            toggle_type="create_nested_archives",
+            checked=data.create_nested_archives,
         )
 
-    incremental = data.get("incremental", False)
+    incremental = data.incremental
     if incremental and incremental["enabled"]:
-        check_toggle_in_create_archive_modal(browser_id, selenium, toggle_type="incremental")
-    if data.get("include DIP", False):
-        check_toggle_in_create_archive_modal(browser_id, selenium, toggle_type="include_dip")
-    if not data.get("follow symbolic links", True):
         check_toggle_in_create_archive_modal(
-            browser_id, selenium, toggle_type="follow_symbolic_links"
+            browser_id, selenium, toggle_type="incremental", checked=True
+        )
+    if data.include_dip != default_config.include_dip:
+        check_toggle_in_create_archive_modal(
+            browser_id,
+            selenium,
+            toggle_type="include_dip",
+            checked=data.include_dip,
+        )
+    if data.follow_symbolic_links != default_config.follow_symbolic_links:
+        check_toggle_in_create_archive_modal(
+            browser_id,
+            selenium,
+            toggle_type="follow_symbolic_links",
+            checked=data.follow_symbolic_links,
         )
 
     return description

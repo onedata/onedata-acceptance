@@ -157,9 +157,15 @@ def from_ordinal_number_to_int(ordinal_number: str) -> int:
     return int(re.findall(r"\d+", ordinal_number)[0])
 
 
-@wt(parsers.parse('user of {browser_id} checks "{toggle_type}" toggle in modal "Create Archive"'))
+@wt(
+    parsers.re(
+        r"user of (?P<browser_id>.+?) (?P<checked>checks|unchecks) "
+        r'"(?P<toggle_type>[^"]+)" toggle in modal "Create Archive"$'
+    ),
+    converters={"checked": lambda verb: verb == "checks"},
+)
 def check_toggle_in_create_archive_modal(
-    browser_id: str, selenium: SeleniumDrivers, toggle_type: str
+    browser_id: str, selenium: SeleniumDrivers, toggle_type: str, checked: bool
 ) -> None:
     driver = selenium[browser_id]
 
@@ -167,10 +173,9 @@ def check_toggle_in_create_archive_modal(
         return getattr(Modals(driver).create_archive, transform(toggle_type))
 
     toggle = perform_action(toggle_getter)
-    previous_state: bool = toggle.is_checked()
     driver.execute_script("arguments[0].scrollIntoView();", toggle.web_elem)
 
-    toggle.change_toggle_state(expected=not previous_state)
+    toggle.change_toggle_state(expected=checked)
 
 
 def compare_base_archive_name_with_archive_with_description(

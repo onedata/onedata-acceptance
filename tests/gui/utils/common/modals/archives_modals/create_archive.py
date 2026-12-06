@@ -35,7 +35,7 @@ class ToggleContainer(PageObject):
         if self.is_checked() != expected:
             with contextlib.suppress(ElementNotInteractableException):
                 self.toggle_track.web_elem.click()
-            assert self.is_checked(), "Toggle failed to change state"
+            assert self.is_checked() == expected, "Toggle failed to change state"
 
 
 class CreateArchive(Modal):

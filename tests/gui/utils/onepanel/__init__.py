@@ -25,7 +25,7 @@ from .web_certificate import WebCertificate
 
 
 class Sidebar(PageObject):
-    title = Label(".col-title")
+    title = Label(".col-title", parent_name="Onepanel sidebar")
     clusters = WebItem(".one-sidebar", cls=ClustersSidebar)
 
     def __str__(self) -> str:

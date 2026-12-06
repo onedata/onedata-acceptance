@@ -8,7 +8,7 @@ import re
 import time
 from collections.abc import Callable, Sequence
 from contextlib import suppress
-from typing import Any, Literal, overload
+from typing import Literal, overload
 
 from selenium.common.exceptions import (
     NoSuchElementException,
@@ -24,6 +24,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 from tests.gui.constants import WAIT_BACKEND, WAIT_FRONTEND
 from tests.gui.type_definitions import (
+    Checkable,
     Clickable,
     ListItemMainField,
     PageName,
@@ -180,11 +181,20 @@ def get_visible_items_list(
     return get_visible_elements_list(elements_list, main_field)
 
 
-@repeat_failed(timeout=WAIT_BACKEND)
-def wait_for_checking_toggle_with_getter(
-    toggle_getter: Callable[[WebDriver], Any], driver: WebDriver, toggle_name: str = ""
+def wait_until_toggle_in_state(
+    toggle_getter: Callable[[WebDriver], Checkable],
+    driver: WebDriver,
+    toggle_name: str = "",
+    timeout: float = WAIT_BACKEND,
+    checked: bool = True,
 ) -> None:
-    assert toggle_getter(driver).is_checked(), f"did not manage to check a toggle {toggle_name}"
+
+    def assert_toggle_in_state() -> None:
+        assert toggle_getter(driver).is_checked() == checked, (
+            f"Toggle {toggle_name!r} did not become {'checked' if checked else 'unchecked'}"
+        )
+
+    perform_action(assert_toggle_in_state, timeout=timeout)
 
 
 def get_page_for_list(
