@@ -15,6 +15,7 @@ import yaml
 from selenium.common.exceptions import (
     ElementNotInteractableException,
     NoSuchElementException,
+    TimeoutException
 )
 
 from tests.gui.meta_steps.oneprovider.automation.run_workflow import (
@@ -245,19 +246,8 @@ def _execute_workflow_with_input_config(
     config: str,
 ) -> None:
     driver = selenium[browser_id]
-
-    try:
-        click_element_on_lists_on_left_sidebar_menu(selenium, browser_id, "spaces", space)
-    except IndexError:
-        pass
-    except (
-        ElementNotInteractableException,
-        NoSuchElementException,
-        PageObjectNotFoundError,
-    ):
-        driver.switch_to.default_content()
-        click_element_on_lists_on_left_sidebar_menu(selenium, browser_id, "spaces", space)
-
+    driver.switch_to.default_content()
+    click_element_on_lists_on_left_sidebar_menu(selenium, browser_id, "spaces", space)
     click_on_option_of_space_on_left_sidebar_menu(
         selenium, browser_id, space, "Automation Workflows"
     )
