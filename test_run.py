@@ -27,6 +27,7 @@ import yaml
 # isort: off
 from tests import ONE_ENV_DIR
 from bamboos.docker.environment import docker
+from bamboos.docker.images_branch_config import resolve_image
 # isort: on
 
 TEST_RUNNER_CONTAINER_NAME: Final[str] = "test-runner"
@@ -449,69 +450,6 @@ def main() -> None:
     sys.exit(ret)
 
 
-# TODO VFS-9025 - below code copied from bamboos/docker. Remove when imports are working correctly.
-SERVICE_TO_IMAGE: dict[str, str] = {
-    "onezone": "docker.onedata.org/onezone-dev",
-    "oneprovider": "docker.onedata.org/oneprovider-dev",
-    "oneclient": "docker.onedata.org/oneclient-dev",
-    "rest-cli": "docker.onedata.org/rest-cli",
-    "openfaas-pod-status-monitor": "docker.onedata.org/openfaas-pod-status-monitor",
-    "openfaas-lambda-result-streamer": ("docker.onedata.org/openfaas-lambda-result-streamer"),
-}
-
-
-def resolve_image(service: str) -> str:
-    """Returns service image based on branch from branchConfig.yaml file"""
-    branch_config_path = os.path.join(os.getcwd(), "branchConfig.yaml")
-    try:
-        with open(branch_config_path, "r") as branch_config_file:
-            branch_config = yaml.load(branch_config_file, yaml.Loader)
-            fallback_branch = branch_config["default"]
-            fallback_tag = get_branch_tag(fallback_branch)
-            service_branch = branch_config["images"][service]
-            if service_branch == "current_branch":
-                branch = get_current_branch()
-                branch_tag = get_branch_tag(branch)
-            elif service_branch == "default":
-                branch_tag = fallback_tag
-            else:
-                branch_tag = get_branch_tag(service_branch)
-
-            image = f"{SERVICE_TO_IMAGE[service]}:{branch_tag}"
-            fallback_image = f"{SERVICE_TO_IMAGE[service]}:{fallback_tag}"
-            if docker.image_exists(image):
-                return image
-            else:
-                print(
-                    f"\n[INFO] Image {image} for service {service} not found. "
-                    f"Falling back to {fallback_image}"
-                )
-                return fallback_image
-    except (IOError, KeyError) as e:
-        print(
-            f"[ERROR] Error when reading image for {service} from branch config "
-            f"file {branch_config_path}: {e}."
-        )
-        raise e
-
-
-def get_current_branch() -> str:
-    if "bamboo_planRepository_branchName" in os.environ:
-        branch_name = os.environ["bamboo_planRepository_branchName"]
-        print(
-            '[INFO] ENV variable "bamboo_planRepository_branchName" is set to '
-            f"{branch_name} - using it as current branch name"
-        )
-    else:
-        branch_name = cmd(["git", "rev-parse", "--abbrev-ref", "HEAD"])
-    if branch_name == "HEAD":
-        raise ValueError(
-            "Could not resolve branch name - repository in detached HEAD state. "
-            "You must run this script on the newest commit of the current branch."
-        )
-    return branch_name
-
-
 def cmd(args: list[str]) -> str:
     """Executes shell command and returns result without trailing newline.
     Standard error is redirected to /dev/null."""
@@ -521,20 +459,6 @@ def cmd(args: list[str]) -> str:
     if isinstance(result, bytes):
         result = result.decode()
     return result.rstrip("\n")
-
-
-def get_branch_tag(branch: str) -> str:
-    ticket = re.search(r"VFS-\d+.*", branch)
-    if branch.startswith("develop"):
-        return "develop"
-
-    for prefix in ["feature/", "bugfix/"]:
-        if branch.startswith(prefix) and ticket:
-            return ticket.group(0)
-    for prefix in ["release/", "hotfix/"]:
-        if branch.startswith(prefix):
-            return branch.lstrip(prefix)
-    return branch.replace("/", "_")
 
 
 if __name__ == "__main__":
