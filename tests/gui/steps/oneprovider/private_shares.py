@@ -15,6 +15,7 @@ from selenium.common.exceptions import (
 from selenium.webdriver.remote.webdriver import WebDriver
 
 from tests.gui.constants import NUMERALS, WAIT_FRONTEND
+from tests.gui.steps.common.miscellaneous import switch_out_of_iframe
 from tests.gui.utils import Popups
 from tests.gui.utils import PrivateShareView as private_share
 from tests.gui.utils.generic import transform
@@ -121,7 +122,7 @@ def assert_private_share_named(selenium: SeleniumDrivers, browser_id: str, share
     driver = selenium[browser_id]
     # because label with share name lies beyond iframe we need to change
     # to default content
-    driver.switch_to.default_content()
+    switch_out_of_iframe(selenium, browser_id)
     displayed_name = private_share(driver).share_name
     assert displayed_name == share_name, (
         f'displayed private share name is "{displayed_name}" instead of expected "{share_name}"'

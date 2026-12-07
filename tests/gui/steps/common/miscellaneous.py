@@ -7,6 +7,7 @@ __license__ = "This software is released under the MIT license cited in LICENSE.
 import json
 import os
 import subprocess
+from collections.abc import Callable
 
 import yaml
 from selenium.common.exceptions import NoSuchElementException
@@ -137,6 +138,15 @@ def switch_to_iframe(
     else:
         iframe = driver.find_element(By.TAG_NAME, "iframe")
     driver.switch_to.frame(iframe)
+
+
+def switch_out_of_iframe(
+    selenium: SeleniumDrivers, browser_id: str, condition: Callable[[WebDriver], bool] | None = None
+) -> None:
+    driver = selenium[browser_id]
+
+    if condition is None or condition(driver):
+        driver.switch_to.default_content()
 
 
 @wt(parsers.parse("user of {browser_id} sets copied {elem} as {var_name} environment variable"))

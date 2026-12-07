@@ -13,6 +13,7 @@ from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.support.ui import WebDriverWait
 
 from tests.gui.constants import WAIT_BACKEND, WAIT_FRONTEND
+from tests.gui.steps.common.miscellaneous import switch_out_of_iframe
 from tests.gui.steps.oneprovider.data_tab import assert_browser_in_tab_in_op
 from tests.gui.type_definitions import TmpMemory, WhichBrowser
 from tests.gui.utils import Modals, OZLoggedIn, Popups
@@ -326,7 +327,9 @@ def go_back_to_dataset_page_from_archive_browser(
     selenium: SeleniumDrivers, browser_id: str
 ) -> None:
     driver = selenium[browser_id]
-    driver.switch_to.default_content()
+    switch_out_of_iframe(
+        selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
+    )
     OZLoggedIn(driver).data.archive_header.back_to_dataset_page.click()
 
 

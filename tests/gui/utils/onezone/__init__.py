@@ -84,6 +84,9 @@ class OZLoggedIn:  # noqa: PLR0904 - page façade exposes navigation entry point
         )
         return element_has_class(panel, class_name)
 
+    def is_sidebar_not_loaded(self) -> bool:
+        return len(self._panels) < len(self._panel_id_by_page_class)
+
     def is_panel_menu_expanded(self) -> bool:
         return element_has_class(self._sidebar_menu, "expanded")
 

@@ -12,11 +12,6 @@ from ast import literal_eval
 from typing import cast
 
 import yaml
-from selenium.common.exceptions import (
-    ElementNotInteractableException,
-    NoSuchElementException,
-    TimeoutException
-)
 
 from tests.gui.meta_steps.oneprovider.automation.run_workflow import (
     choose_file_as_initial_workflow_value,
@@ -26,6 +21,7 @@ from tests.gui.meta_steps.oneprovider.automation.run_workflow import (
     provide_text_to_string_initial_workflow_value_store,
     wait_for_workflow_execution_in_atm_subpage,
 )
+from tests.gui.steps.common.miscellaneous import switch_out_of_iframe
 from tests.gui.steps.modals.modal import (
     choose_option_in_dropdown_menu_in_modal,
     click_modal_button,
@@ -63,8 +59,8 @@ from tests.gui.steps.onezone.spaces import (
 )
 from tests.gui.type_definitions import TmpMemory
 from tests.gui.utils import Modals, OPLoggedIn, Popups
-from tests.gui.utils.core.web_objects import PageObjectNotFoundError
 from tests.gui.utils.oneprovider.automation import NumberInput
+from tests.gui.utils.onezone import OZLoggedIn
 from tests.type_definitions import SeleniumDrivers
 from tests.utils.acceptance_utils import get_workflow_dump
 from tests.utils.bdd_utils import given, parsers, wt
@@ -246,7 +242,9 @@ def _execute_workflow_with_input_config(
     config: str,
 ) -> None:
     driver = selenium[browser_id]
-    driver.switch_to.default_content()
+    switch_out_of_iframe(
+        selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
+    )
     click_element_on_lists_on_left_sidebar_menu(selenium, browser_id, "spaces", space)
     click_on_option_of_space_on_left_sidebar_menu(
         selenium, browser_id, space, "Automation Workflows"
