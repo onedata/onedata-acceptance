@@ -12,8 +12,8 @@ from tests.gui.utils.core.web_elements import (
     Input,
     Label,
     NamedButton,
+    TransformedLabel,
     WebElement,
-    WebElementsSequence,
     WebItemsSequence,
 )
 
@@ -23,13 +23,14 @@ class Space(PageObject):
     support = Label(".space-size")
 
 
-class Values(PageObject):
+class PropertyRow(PageObject):
+    name = id = TransformedLabel(".property-name")
     copy_to_clipboard = Button(".copy-btn-icon")
+    value = Label(".property-value")
 
 
 class ProviderDetails(PageObject):
-    values = WebItemsSequence("td:nth-child(2)", cls=Values)
-    labels = WebElementsSequence("td:first-child")
+    properties = WebItemsSequence(".row-with-text", cls=PropertyRow)
 
 
 class ProviderMapPopover(PageObject):

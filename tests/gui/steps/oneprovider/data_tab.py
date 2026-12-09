@@ -748,7 +748,7 @@ def choose_provider_in_selected_page(
     provider = hosts[provider]["name"]
     driver.switch_to.default_content()
 
-    OZLoggedIn(driver).data.providers[provider].click()
+    OZLoggedIn(driver).data.providers_header_tabs[provider].click()
 
 
 @wt(parsers.parse('user of {browser_id} clicks on "Choose other Oneprovider" on file browser page'))
@@ -779,9 +779,9 @@ def _assert_current_provider_in_space(
 def _assert_provider_in_space(selenium: SeleniumDrivers, browser_id: str, provider: str) -> None:
     driver = selenium[browser_id]
     driver.switch_to.default_content()
-    providers = OZLoggedIn(selenium[browser_id]).data.providers
+    providers_header_tabs = OZLoggedIn(driver).data.providers_header_tabs
 
-    assert provider in providers, f"{provider} provider not found on file browser page"
+    assert provider in providers_header_tabs, f"{provider} provider not found on file browser page"
 
 
 @wt(

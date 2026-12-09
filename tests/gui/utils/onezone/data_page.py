@@ -241,6 +241,7 @@ class SpaceProvidersPage(PageObject):
 
 class _Provider(PageObject):
     name = id = Label(".record-name-general")
+    flippable_info_icon = Button(".oneicon-browser-info.flippable-back")
 
 
 class DatasetHeader(PageObject):
@@ -295,7 +296,7 @@ class DataPage(VirtualizedListPage[SpaceHeader], SidebarPanelPage):
     tab_name = Label(".header-row")
 
     current_provider = Label(".current-oneprovider-bar .record-name-general")
-    providers = WebItemsSequence(".provider-online", cls=_Provider)
+    providers_header_tabs = WebItemsSequence(".provider-online", cls=_Provider)
     choose_other_provider = Button(".choose-oneprovider-link")
     error_header = Label(".content-info-content-container h1")
 

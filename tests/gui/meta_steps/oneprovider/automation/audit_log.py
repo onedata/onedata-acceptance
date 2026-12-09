@@ -22,7 +22,6 @@ from selenium.common.exceptions import (
     NoSuchElementException,
     StaleElementReferenceException,
 )
-from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.remote.webdriver import WebDriver
 
 from tests import GUI_LOGDIR
@@ -78,7 +77,7 @@ from tests.gui.utils.core.web_objects import PageObjectsSequence
 from tests.gui.utils.generic import perform_action
 from tests.gui.utils.oneprovider.automation import Task, WorkflowLane
 from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence, parse_seq
-from tests.gui.utils.web_elem_utils import wait_for_visible_element_using_getter
+from tests.gui.utils.web_elem_utils import hover_and_click, wait_for_visible_element_using_getter
 from tests.type_definitions import SeleniumDrivers
 from tests.utils.bdd_utils import parsers, wt
 from tests.utils.path_utils import append_log_to_file
@@ -329,7 +328,7 @@ def compare_audit_log_to_store_log(
     audit_log_btn = perform_action(
         lambda: get_visualizer_page_with_no_timeout(driver).audit_log
     ).web_elem
-    ActionChains(driver).move_to_element(audit_log_btn).click(audit_log_btn).perform()
+    hover_and_click(driver, audit_log_btn)
     wait_for_visible_element_using_getter(driver, lambda _: Modals(driver).audit_log)
 
     click_modal_button(selenium, browser_id, "user_log", "audit_log")

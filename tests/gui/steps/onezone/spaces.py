@@ -31,6 +31,7 @@ from tests.gui.utils.enums import ListElement
 from tests.gui.utils.generic import transform
 from tests.gui.utils.onezone.data_page import DataPage, Space
 from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence
+from tests.gui.utils.web_elem_utils import hover_and_click
 from tests.type_definitions import Hosts, SeleniumDrivers
 from tests.utils.bdd_utils import parsers, wt
 from tests.utils.utils import repeat_failed
@@ -575,6 +576,26 @@ def assert_harvester_on_list_on_space_harvesters_subpage(
     elif see == "does not see":
         error_msg = f" Harvester {harvester_name} found on harvesters list"
         assert harvester_name not in harvesters_list, error_msg
+
+
+@wt(
+    parsers.parse(
+        'user of {browser_id} clicks on info icon for provider "{provider}" on space providers header tabs'
+        ' and copies its "{property_name}" to the clipboard',
+    )
+)
+def click_info_icon_for_provider_and_copy_option(
+    selenium: SeleniumDrivers,
+    browser_id: str,
+    provider: str,
+    property_name: str,
+    hosts: Hosts,
+) -> None:
+    driver = selenium[browser_id]
+    provider_name = hosts[provider]["name"]
+    provider_header = OZLoggedIn(driver).data.providers_header_tabs[provider_name]
+    hover_and_click(driver, provider_header.flippable_info_icon)
+    Popups(driver).provider_details.properties[property_name].copy_to_clipboard.click()
 
 
 @wt(parsers.parse('user of {browser_id} sees "{provider}" is on the providers list'))

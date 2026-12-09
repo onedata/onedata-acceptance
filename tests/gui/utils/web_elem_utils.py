@@ -15,6 +15,7 @@ from selenium.common.exceptions import (
     NoSuchElementException,
     StaleElementReferenceException,
 )
+from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.remote.webelement import WebElement as SeleniumWebElement
@@ -37,6 +38,16 @@ from tests.utils.utils import element_has_class, repeat_failed
 
 class VisibleElement(Protocol):
     def is_displayed(self) -> bool: ...
+
+
+class ElementWithWebElement(Protocol):
+    @property
+    def web_elem(self) -> SeleniumWebElement: ...
+
+
+def hover_and_click(driver: WebDriver, element: SeleniumWebElement | ElementWithWebElement) -> None:
+    web_elem = element if isinstance(element, SeleniumWebElement) else element.web_elem
+    ActionChains(driver).move_to_element(web_elem).click(web_elem).perform()
 
 
 def replace_ace_editor_data(

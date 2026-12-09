@@ -289,6 +289,18 @@ def open_received_url_without_waiting(
     driver.get(url)
 
 
+@wt(
+    parsers.parse(
+        "user of {browser_id} opens Oneprovider domain received from user of {browser2_id}"
+    )
+)
+def open_received_oneprovider_domain(
+    selenium: SeleniumDrivers, browser_id: str, tmp_memory: TmpMemory
+) -> None:
+    domain = tmp_memory[browser_id]["mailbox"]["url"]
+    selenium[browser_id].get(f"https://{domain}")
+
+
 @wt(parsers.parse("user of {browser_id} copies a first resource ID from URL"))
 @repeat_failed(timeout=WAIT_FRONTEND)
 def cp_part_of_url(
