@@ -364,7 +364,7 @@ def _assert_json_included(
     json_to_be_included: Sequence[object], other_json: Sequence[object]
 ) -> None:
     for item in json_to_be_included:
-        assert item in other_json, f"There is no {item} included in second json."
+        assert item in other_json, f"There is no {item} included in:\n{other_json}."
 
 
 @repeat_failed(timeout=DEFAULT_REST_QUERY_TIMEOUT)
