@@ -12,7 +12,7 @@ from tests.gui.constants import WAIT_BACKEND, WAIT_FRONTEND
 from tests.gui.steps.common.common import get_onezone_subpage, get_visible_items_list
 from tests.gui.steps.common.miscellaneous import (
     press_enter_on_active_element,
-    switch_out_of_iframe,
+    switch_to_top_level_document,
 )
 from tests.gui.steps.common.notifies import is_notify_popup_visible_and_close_all_alert_popups
 from tests.gui.utils import OZLoggedIn, Popups
@@ -122,7 +122,7 @@ def click_on_option_of_group_menu_on_left_sidebar_menu(
     selenium: SeleniumDrivers, browser_id: str, group_name: str, option: str
 ) -> None:
     driver = selenium[browser_id]
-    switch_out_of_iframe(
+    switch_to_top_level_document(
         selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
     )
     page = OZLoggedIn(driver).groups

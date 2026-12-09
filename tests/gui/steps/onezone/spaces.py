@@ -21,7 +21,7 @@ from tests.gui.constants import WAIT_BACKEND, WAIT_FRONTEND
 from tests.gui.steps.common.common import get_onezone_subpage
 from tests.gui.steps.common.miscellaneous import (
     press_enter_on_active_element,
-    switch_out_of_iframe,
+    switch_to_top_level_document,
 )
 from tests.gui.steps.common.notifies import is_notify_popup_visible_and_close_all_alert_popups
 from tests.gui.steps.modals.modal import wt_wait_for_modal_to_appear
@@ -241,7 +241,7 @@ def _click_on_option_in_the_sidebar(
     selenium: SeleniumDrivers, browser_id: str, option: str
 ) -> PageObject:
     driver = selenium[browser_id]
-    switch_out_of_iframe(
+    switch_to_top_level_document(
         selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
     )
     page_name = cast(PageName, option.lower())
@@ -464,7 +464,7 @@ def _click_on_option_of_space_on_left_sidebar_menu(
 ) -> None:
     submenu_option = transform(option).replace(",", "")
     driver = selenium[browser_id]
-    switch_out_of_iframe(
+    switch_to_top_level_document(
         selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
     )
     page = _click_on_space_in_menu_list(driver, space_name, force=force)
@@ -860,7 +860,7 @@ def confirm_create_new_space(selenium: SeleniumDrivers, browser_id: str, option:
 @repeat_failed(timeout=WAIT_FRONTEND)
 def check_tab_name_label(selenium: SeleniumDrivers, browser_id: str, tab_name: str) -> None:
     driver = selenium[browser_id]
-    switch_out_of_iframe(
+    switch_to_top_level_document(
         selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
     )
     label = OZLoggedIn(driver).data.tab_name
@@ -871,7 +871,7 @@ def check_tab_name_label(selenium: SeleniumDrivers, browser_id: str, tab_name: s
 @repeat_failed(timeout=WAIT_BACKEND * 2)
 def assert_opened_space_name(selenium: SeleniumDrivers, browser_id: str, space: str) -> None:
     driver = selenium[browser_id]
-    switch_out_of_iframe(
+    switch_to_top_level_document(
         selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
     )
     msg = f"{space} space view is not opened"
@@ -923,7 +923,7 @@ def assert_tabs_of_space_disabled(
 @repeat_failed(timeout=WAIT_FRONTEND)
 def assert_error_detail_text_spaces(selenium: SeleniumDrivers, browser_id: str, text: str) -> None:
     driver = selenium[browser_id]
-    switch_out_of_iframe(
+    switch_to_top_level_document(
         selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
     )
     page = OZLoggedIn(driver).data

@@ -19,7 +19,7 @@ from tests.gui.constants import WAIT_BACKEND, WAIT_FRONTEND
 from tests.gui.steps.common.common import assert_n_items_in_items_list
 from tests.gui.steps.common.miscellaneous import (
     network_throttling_download,
-    switch_out_of_iframe,
+    switch_to_top_level_document,
 )
 from tests.gui.steps.oneprovider.common import wait_for_item_to_appear
 from tests.gui.type_definitions import Clickable, TmpMemory, WhichBrowser
@@ -599,7 +599,7 @@ def click_on_state_view_mode_tab(
         browser = tmp_memory[browser_id][transform(which_browser)]
         browser.click_on_dip_aip_view_mode(driver, transform(state))
     else:
-        switch_out_of_iframe(
+        switch_to_top_level_document(
             selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
         )
         header = f"{transform(which)}_header"

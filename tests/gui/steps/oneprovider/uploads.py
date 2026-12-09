@@ -8,7 +8,7 @@ __license__ = "This software is released under the MIT license cited in LICENSE.
 
 
 from tests.gui.constants import WAIT_BACKEND, WAIT_FRONTEND
-from tests.gui.steps.common.miscellaneous import switch_out_of_iframe
+from tests.gui.steps.common.miscellaneous import switch_to_top_level_document
 from tests.gui.utils import OZLoggedIn, Popups
 from tests.gui.utils.onezone.uploads_page import UploadsPage
 from tests.type_definitions import Hosts, SeleniumDrivers
@@ -22,7 +22,7 @@ def click_on_cancel_upload_button_on_popup(
     selenium: SeleniumDrivers, browser_id: str, number: str
 ) -> None:
     driver = selenium[browser_id]
-    switch_out_of_iframe(selenium, browser_id)
+    switch_to_top_level_document(selenium, browser_id)
     Popups(driver).upload_presenter[int(number) - 1].cancel_button.click()
 
 
@@ -30,7 +30,7 @@ def click_on_cancel_upload_button_on_popup(
 @repeat_failed(timeout=WAIT_FRONTEND)
 def click_on_confirm_cancel_upload(selenium: SeleniumDrivers, browser_id: str) -> None:
     driver = selenium[browser_id]
-    switch_out_of_iframe(selenium, browser_id)
+    switch_to_top_level_document(selenium, browser_id)
     Popups(driver).menu_popup_with_text.confirm_cancel_button.click()
 
 
@@ -40,7 +40,7 @@ def assert_number_of_files_in_uploaded_files_list(
     selenium: SeleniumDrivers, browser_id: str, number: str
 ) -> None:
     driver = selenium[browser_id]
-    switch_out_of_iframe(selenium, browser_id)
+    switch_to_top_level_document(selenium, browser_id)
     uploaded_files_list = OZLoggedIn(driver).uploads.uploaded_content_page.uploaded_items_list
     assert int(number) == len(uploaded_files_list), (
         f"number of files uploaded {len(uploaded_files_list)} is not equal {number}"
@@ -58,7 +58,7 @@ def assert_file_is_uploaded(
     selenium: SeleniumDrivers, browser_id: str, file_name: str, option: str
 ) -> None:
     driver = selenium[browser_id]
-    switch_out_of_iframe(selenium, browser_id)
+    switch_to_top_level_document(selenium, browser_id)
     item_list = OZLoggedIn(driver).uploads.uploaded_content_page.uploaded_items_list
     if option == "is":
         assert file_name in item_list, "searched file name not in files uploaded list"
@@ -70,7 +70,7 @@ def assert_file_is_uploaded(
 @repeat_failed(timeout=WAIT_FRONTEND)
 def click_on_uploads_in_the_sidebar(selenium: SeleniumDrivers, browser_id: str) -> None:
     driver = selenium[browser_id]
-    switch_out_of_iframe(
+    switch_to_top_level_document(
         selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
     )
     OZLoggedIn(driver).open_panel(UploadsPage)

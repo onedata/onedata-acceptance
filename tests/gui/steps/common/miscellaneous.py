@@ -145,7 +145,7 @@ def switch_to_iframe(
     driver.switch_to.frame(iframe)
 
 
-def switch_out_of_iframe(
+def switch_to_top_level_document(
     selenium: SeleniumDrivers, browser_id: str, condition: Callable[[WebDriver], bool] | None = None
 ) -> None:
     """Switch Selenium from an iframe to the outer app when required.

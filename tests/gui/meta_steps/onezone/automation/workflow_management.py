@@ -21,7 +21,7 @@ from tests.gui.meta_steps.oneprovider.automation.run_workflow import (
     provide_text_to_string_initial_workflow_value_store,
     wait_for_workflow_execution_in_atm_subpage,
 )
-from tests.gui.steps.common.miscellaneous import switch_out_of_iframe
+from tests.gui.steps.common.miscellaneous import switch_to_top_level_document
 from tests.gui.steps.modals.modal import (
     choose_option_in_dropdown_menu_in_modal,
     click_modal_button,
@@ -242,7 +242,7 @@ def _execute_workflow_with_input_config(
     config: str,
 ) -> None:
     driver = selenium[browser_id]
-    switch_out_of_iframe(
+    switch_to_top_level_document(
         selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
     )
     click_element_on_lists_on_left_sidebar_menu(selenium, browser_id, "spaces", space)
