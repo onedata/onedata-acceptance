@@ -7,6 +7,7 @@ __license__ = "This software is released under the MIT license cited in LICENSE.
 from typing import ClassVar, Literal, TypeVar
 
 from selenium.webdriver import ActionChains
+from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.remote.webelement import WebElement as SeleniumWebElement
 from selenium.webdriver.support.ui import WebDriverWait
@@ -85,7 +86,9 @@ class OZLoggedIn:  # noqa: PLR0904 - page façade exposes navigation entry point
         return element_has_class(panel, class_name)
 
     def is_sidebar_not_loaded(self) -> bool:
-        return len(self._panels) < len(self._panel_id_by_page_class)
+        return not self.web_elem.find_elements(
+            By.CSS_SELECTOR, OZLoggedIn._sidebar_menu.css_selector
+        )
 
     def is_panel_menu_expanded(self) -> bool:
         return element_has_class(self._sidebar_menu, "expanded")
