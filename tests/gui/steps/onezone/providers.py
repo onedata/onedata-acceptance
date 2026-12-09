@@ -266,16 +266,16 @@ def click_on_menu_button_of_provider_on_providers_list(
     selenium: SeleniumDrivers, browser_id: str, provider: str, hosts: Hosts
 ) -> None:
     button = "menu button"
-    click_on_button_on_providers_list(selenium, browser_id, provider, hosts, button)
+    click_space_provider_row_button(selenium, browser_id, provider, hosts, button)
 
 
 @wt(
-    parsers.parse(
-        'user of {browser_id} clicks {button} for "{provider}"'
-        " provider on space providers data page"
+    parsers.re(
+        r'user of (?P<browser_id>.+) clicks (?P<button>information button|menu button)'
+        r' for "(?P<provider>[^"]+)" provider on space providers data page'
     )
 )
-def click_on_button_on_providers_list(
+def click_space_provider_row_button(
     selenium: SeleniumDrivers,
     browser_id: str,
     provider: str,
@@ -284,16 +284,11 @@ def click_on_button_on_providers_list(
 ) -> None:
     driver = selenium[browser_id]
     provider_name = hosts[provider]["name"]
-    button = transform(button)
-
-    button_elem = getattr(
-        OZLoggedIn(driver).data.providers_page.providers_list[provider_name],
-        button,
-    )
-    if button == "information_button":
-        hover_and_click(driver, button_elem)
+    provider_row = OZLoggedIn(driver).data.providers_page.providers_list[provider_name]
+    if button == "information button":
+        hover_and_click(driver, provider_row.flippable_info_icon)
     else:
-        button_elem.click()
+        provider_row.menu_button.click()
 
 
 def click_on_cease_support_in_menu_of_provider_on_providers_list(
