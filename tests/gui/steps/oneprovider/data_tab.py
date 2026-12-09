@@ -25,6 +25,7 @@ from tests.gui.constants import (
 from tests.gui.steps.common.miscellaneous import (
     network_throttling_download,
     switch_to_iframe,
+    switch_to_top_level_document,
 )
 from tests.gui.steps.oneprovider.browser import click_and_press_enter_on_item_in_browser
 from tests.gui.type_definitions import TmpMemory, WhichBrowser
@@ -383,7 +384,9 @@ def resize_data_tab_sidebar(
 @repeat_failed(timeout=WAIT_NORMAL_UPLOAD)
 def wait_for_file_upload_to_finish(selenium: SeleniumDrivers, browser_id: str) -> None:
     driver = selenium[browser_id]
-    driver.switch_to.default_content()
+    switch_to_top_level_document(
+        selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
+    )
     time.sleep(1)
     assert not Popups(driver).is_upload_presenter(), "file upload not finished within given time"
     switch_to_iframe(selenium, browser_id)
@@ -395,7 +398,9 @@ def wait_extended_time_for_file_upload_to_finish(
     selenium: SeleniumDrivers, browser_id: str
 ) -> None:
     driver = selenium[browser_id]
-    driver.switch_to.default_content()
+    switch_to_top_level_document(
+        selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
+    )
     assert not Popups(driver).is_upload_presenter(), "file upload not finished within given time"
     switch_to_iframe(selenium, browser_id)
 
@@ -735,8 +740,9 @@ def choose_option_for_file_from_selection_menu(
 @repeat_failed(timeout=WAIT_FRONTEND)
 def check_error_in_upload_presenter(selenium: SeleniumDrivers, browser_id: str) -> None:
     driver = selenium[browser_id]
-    driver.switch_to.default_content()
-
+    switch_to_top_level_document(
+        selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
+    )
     assert Popups(driver).upload_presenter[0].is_failed(), "upload not failed"
 
 
@@ -746,8 +752,9 @@ def choose_provider_in_selected_page(
 ) -> None:
     driver = selenium[browser_id]
     provider = hosts[provider]["name"]
-    driver.switch_to.default_content()
-
+    switch_to_top_level_document(
+        selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
+    )
     OZLoggedIn(driver).data.providers[provider].click()
 
 
@@ -757,14 +764,18 @@ def click_choose_other_oneprovider_on_file_browser(
     selenium: SeleniumDrivers, browser_id: str
 ) -> None:
     driver = selenium[browser_id]
-    driver.switch_to.default_content()
+    switch_to_top_level_document(
+        selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
+    )
     OZLoggedIn(driver).data.choose_other_provider.click()
 
 
 @repeat_failed(timeout=WAIT_FRONTEND)
 def check_current_provider_in_space(selenium: SeleniumDrivers, browser_id: str) -> str:
     driver = selenium[browser_id]
-    driver.switch_to.default_content()
+    switch_to_top_level_document(
+        selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
+    )
 
     return OZLoggedIn(driver).data.current_provider
 
@@ -777,8 +788,9 @@ def _assert_current_provider_in_space(
 
 
 def _assert_provider_in_space(selenium: SeleniumDrivers, browser_id: str, provider: str) -> None:
-    driver = selenium[browser_id]
-    driver.switch_to.default_content()
+    switch_to_top_level_document(
+        selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
+    )
     providers = OZLoggedIn(selenium[browser_id]).data.providers
 
     assert provider in providers, f"{provider} provider not found on file browser page"
