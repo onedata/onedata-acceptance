@@ -38,7 +38,7 @@ Feature: Management of invite tokens in Onezone GUI, with admin user
             Space management:
               granted: False
     And user of browser2 clicks on copy button in token view
-    And user of browser2 sends copied token to user of browser1
+    And user of browser2 sends copied "token" to user of browser1
 
     And user of browser1 opens token consume view for "group1" group, pastes token and proceeds
     And user of browser1 sees that "harvester1" has appeared on the harvesters list in the sidebar
@@ -84,7 +84,7 @@ Feature: Management of invite tokens in Onezone GUI, with admin user
             Group management:
                 granted: False
     And user of browser2 clicks on copy button in token view
-    And user of browser2 sends copied token to user of browser1
+    And user of browser2 sends copied "token" to user of browser1
 
     And user of browser1 joins cluster using copied token
     Then user of browser1 sees "oneprovider-1" subpage in Clusters page

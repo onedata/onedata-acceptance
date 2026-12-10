@@ -39,7 +39,7 @@ Feature: Management of invite tokens in Onezone GUI, with admin user
           usage limit: 2
     And user of browser1 sees that token usage count is "0/2"
     And user of browser1 clicks on copy button in token view
-    And user of browser1 sends copied token to user of browser2
+    And user of browser1 sends copied "token" to user of browser2
 
     Then user of browser2 opens token consume view for "harvester1" harvester, pastes token and proceeds
 
@@ -74,7 +74,7 @@ Feature: Management of invite tokens in Onezone GUI, with admin user
           invite target: harvester1
           usage limit: 1
     And user of browser2 clicks on copy button in token view
-    And user of browser2 sends copied token to user of browser1
+    And user of browser2 sends copied "token" to user of browser1
 
     And user of browser1 opens token consume view for "group1" group, pastes token and proceeds
 
@@ -101,7 +101,7 @@ Feature: Management of invite tokens in Onezone GUI, with admin user
           invite target: harvester1
           revoked: True
     And user of browser2 clicks on copy button in token view
-    And user of browser2 sends copied token to user of browser1
+    And user of browser2 sends copied "token" to user of browser1
 
     Then user of browser1 sees alert with text: "Provided token has been revoked." on tokens page while trying to consume token
 
@@ -116,7 +116,7 @@ Feature: Management of invite tokens in Onezone GUI, with admin user
           invite type: Invite group to harvester
           invite target: harvester1
     And user of browser2 clicks on copy button in token view
-    And user of browser2 sends copied token to user of browser1
+    And user of browser2 sends copied "token" to user of browser1
     And user of browser2 removes token named "token2"
 
     Then user of browser1 sees alert with text: "This resource could not be loaded" on tokens page while trying to consume token

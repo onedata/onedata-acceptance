@@ -43,7 +43,7 @@ Feature: Deployment process using panel of zone and provider
     And user of browser1 logs as admin to Onezone service
     And user of browser1 clicks on add new provider cluster button in clusters menu
     And user of browser1 copies registration token from clusters page
-    And user of browser1 sends copied token to user of browser2
+    And user of browser1 sends copied "token" to user of browser2
 
     # step2 in provider panel
     And user of browser2 types received registration token in step 2 of deployment process in Onepanel

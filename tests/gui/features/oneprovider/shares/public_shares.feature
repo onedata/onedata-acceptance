@@ -31,7 +31,7 @@ Feature: Basic operations on public shares in file browser
     And user of space_owner_browser hands "share_dir1" share's URL of "dir1" to user of browser1
 
     # opening share by user of browser1
-    And user of browser1 opens received URL
+    And user of browser1 opens received "URL"
     And user of browser1 sees that public share is named "share_dir1"
 
     # find and download file2
@@ -57,7 +57,7 @@ Feature: Basic operations on public shares in file browser
     When user of space_owner_browser opens file browser for "space1" space
     And user of space_owner_browser hands "share_dir1" share's URL of "dir1" to user of browser1
 
-    And user of browser1 opens received URL
+    And user of browser1 opens received "URL"
     And user of browser1 sees that public share is named "share_dir1"
 
     And user of space_owner_browser opens "share_dir1" single share view of space "space1" using sidebar
@@ -71,7 +71,7 @@ Feature: Basic operations on public shares in file browser
     When user of space_owner_browser opens file browser for "space1" space
     And user of space_owner_browser hands "share_dir1" share's URL of "dir1" to user of browser1
 
-    And user of browser1 opens received URL
+    And user of browser1 opens received "URL"
     And user of browser1 sees that public share is named "share_dir1"
 
     And user of space_owner_browser opens "share_dir1" single share view of space "space1" using sidebar
@@ -89,7 +89,7 @@ Feature: Basic operations on public shares in file browser
     When user of space_owner_browser opens file browser for "space1" space
     And user of space_owner_browser hands "share_dir1" share's URL of "dir1" to user of browser1
 
-    And user of browser1 opens received URL
+    And user of browser1 opens received "URL"
     And user of browser1 sees that public share is named "share_dir1"
     And user of browser1 sees share's file browser on share's public interface
     And user of browser1 clicks and presses enter on item named "dir1" in share's file browser
@@ -107,7 +107,7 @@ Feature: Basic operations on public shares in file browser
     When user of space_owner_browser opens file browser for "space1" space
     And user of space_owner_browser hands "share_dir1" share's URL of "dir1" to user of browser1
 
-    And user of browser1 opens received URL
+    And user of browser1 opens received "URL"
     And user of browser1 sees that public share is named "share_dir1"
     And user of browser1 sees share's file browser on share's public interface
     And user of browser1 clicks and presses enter on item named "dir1" in share's file browser
@@ -118,7 +118,7 @@ Feature: Basic operations on public shares in file browser
     When user of space_owner_browser opens file browser for "space1" space
     And user of space_owner_browser hands "share_dir1" share's URL of "dir1" to user of browser1
 
-    And user of browser1 opens received URL
+    And user of browser1 opens received "URL"
     And user of browser1 sees that public share is named "share_dir1"
     And user of space_owner_browser leaves "space1" space in Onezone page
 
@@ -133,7 +133,7 @@ Feature: Basic operations on public shares in file browser
     When user of space_owner_browser opens file browser for "space1" space
     And user of space_owner_browser hands "share_dir1" share's URL of "dir1" to user of browser1
 
-    And user of browser1 opens received URL
+    And user of browser1 opens received "URL"
     And user of browser1 sees that public share is named "share_dir1"
     And user of browser1 clicks share link type selector on share's public interface
     And user of browser1 chooses "Share REST endpoint" share link type on share's public interface
@@ -163,7 +163,7 @@ Feature: Basic operations on public shares in file browser
     And user of space_owner_browser hands "share_dir1" share's URL of "dir1" to user of browser1
 
     # User fails to download file1
-    And user of browser1 opens received URL
+    And user of browser1 opens received "URL"
     And user of browser1 sees that public share is named "share_dir1"
     And user of browser1 sees share's file browser on share's public interface
     And user of browser1 clicks and presses enter on item named "dir1" in share's file browser
@@ -173,7 +173,7 @@ Feature: Basic operations on public shares in file browser
     Scenario: User opens a copied share directory URL in a new tab and sees the same directory
     When user of space_owner_browser opens file browser for "space1" space
     And user of space_owner_browser hands "share_dir1" share's URL of "dir1" to user of browser1
-    And user of browser1 opens received URL
+    And user of browser1 opens received "URL"
     And user of browser1 sees that public share is named "share_dir1"
     And user of browser1 sees share's file browser on share's public interface
     And user of browser1 goes to "/dir1/dir2" in share's file browser

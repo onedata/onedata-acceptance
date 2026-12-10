@@ -181,7 +181,7 @@ def _open_url(selenium: SeleniumDrivers, browser_id: str, url: str) -> None:
     )
 
 
-@wt(parsers.re(r"user of (?P<browser_id>.+?) opens received (?:url|URL)"))
+@wt(parsers.re(r'user of (?P<browser_id>.+?) opens received "(?:url|URL)"'))
 def open_received_url_with_base_url(
     selenium: SeleniumDrivers,
     browser_id: str,
@@ -195,7 +195,7 @@ def open_received_url_with_base_url(
 
 @wt(
     parsers.re(
-        r"user of (?P<browser_id>\S+) opens (?:url|URL) received from "
+        r'user of (?P<browser_id>\S+) opens "(?:url|URL)" received from '
         r"user of (?P<browser_id2>\S+)"
     )
 )
@@ -278,7 +278,7 @@ def open_site_url(
 
 @wt(
     parsers.parse(
-        "user of {browser_id} opens URL received from user of {browser2_id} without waiting"
+        'user of {browser_id} opens "URL" received from user of {browser2_id} without waiting'
     )
 )
 def open_received_url_without_waiting(
@@ -291,7 +291,7 @@ def open_received_url_without_waiting(
 
 @wt(
     parsers.parse(
-        "user of {browser_id} opens Oneprovider domain received from user of {browser2_id}"
+        'user of {browser_id} opens "Oneprovider domain" received from user of {browser2_id}'
     )
 )
 def open_received_oneprovider_domain(

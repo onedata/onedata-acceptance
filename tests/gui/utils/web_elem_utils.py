@@ -45,8 +45,16 @@ class ElementWithWebElement(Protocol):
     def web_elem(self) -> SeleniumWebElement: ...
 
 
+def get_web_elem(element: SeleniumWebElement | ElementWithWebElement) -> SeleniumWebElement:
+    match element:
+        case SeleniumWebElement():
+            return element
+        case _:
+            return element.web_elem
+
+
 def hover_and_click(driver: WebDriver, element: SeleniumWebElement | ElementWithWebElement) -> None:
-    web_elem = element if isinstance(element, SeleniumWebElement) else element.web_elem
+    web_elem = get_web_elem(element)
     ActionChains(driver).move_to_element(web_elem).click(web_elem).perform()
 
 

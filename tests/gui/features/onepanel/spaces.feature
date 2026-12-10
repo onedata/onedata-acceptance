@@ -16,7 +16,7 @@ Feature: Basic spaces management utilities using onepanel
     And user of browser1 clicks "Providers" of "space1" space in the sidebar
     And user of browser1 clicks Add support button on providers page
     And user of browser1 clicks "Copy" button on Add support page
-    And user of browser1 sends copied token to user of <client>
+    And user of browser1 sends copied "token" to user of <client>
 
     # support space
     And user of browser1 clicks on "Clusters" in the main menu

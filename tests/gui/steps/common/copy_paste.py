@@ -14,7 +14,7 @@ from tests.utils.bdd_utils import parsers, wt
 
 @wt(
     parsers.re(
-        r"user of (?P<browser_id>.*?) sends copied (?P<item_type>.*?) "
+        r'user of (?P<browser_id>.*?) sends copied "(?P<item_type>.*?)" '
         rf"to users? of (?P<browser_list>{ELEMENTS_SEQUENCE_PATTERN})"
     ),
     converters={
