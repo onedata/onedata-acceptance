@@ -7,6 +7,7 @@ __license__ = "This software is released under the MIT license cited in LICENSE.
 import json
 import os
 import subprocess
+from collections.abc import Callable
 
 import yaml
 from selenium.common.exceptions import NoSuchElementException
@@ -129,6 +130,11 @@ def pass_test() -> None:
 def switch_to_iframe(
     selenium: SeleniumDrivers, browser_id: str, selector: str | None = None
 ) -> None:
+    """Switch Selenium from the outer app to a view embedded in an iframe.
+
+    Embedded views such as a file browser are unavailable to Selenium until it
+    enters their iframe.
+    """
     driver = selenium[browser_id]
     driver.switch_to.default_content()
 
@@ -137,6 +143,20 @@ def switch_to_iframe(
     else:
         iframe = driver.find_element(By.TAG_NAME, "iframe")
     driver.switch_to.frame(iframe)
+
+
+def switch_to_top_level_document(
+    selenium: SeleniumDrivers, browser_id: str, condition: Callable[[WebDriver], bool] | None = None
+) -> None:
+    """Switch Selenium from an iframe to the outer app when required.
+
+    Outer-app elements can remain visible to the user while Selenium is inside
+    an iframe, but Selenium cannot interact with them until it switches back.
+    """
+    driver = selenium[browser_id]
+
+    if condition is None or condition(driver):
+        driver.switch_to.default_content()
 
 
 @wt(parsers.parse("user of {browser_id} sets copied {elem} as {var_name} environment variable"))

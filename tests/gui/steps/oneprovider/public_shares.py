@@ -14,6 +14,7 @@ from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.remote.webelement import WebElement as SeleniumWebElement
 
 from tests.gui.constants import WAIT_BACKEND, WAIT_FRONTEND
+from tests.gui.steps.common.miscellaneous import switch_to_iframe
 from tests.gui.type_definitions import TmpMemory
 from tests.gui.utils import PrivateShareView as private_share
 from tests.gui.utils import PublicShareView as public_share
@@ -50,17 +51,10 @@ def change_public_share_to_home_cwd_using_breadcrumbs(
     public_share(selenium[browser_id]).breadcrumbs.home.click()
 
 
-def _change_iframe_for_public_share_page(selenium: SeleniumDrivers, browser_id: str) -> None:
-    driver = selenium[browser_id]
-    driver.switch_to.default_content()
-    iframe = driver.find_element(By.TAG_NAME, "iframe")
-    driver.switch_to.frame(iframe)
-
-
 @wt(parsers.parse('user of {browser_id} sees that public share is named "{share_name}"'))
 @repeat_failed(timeout=WAIT_BACKEND, interval=0.5)
 def assert_public_share_named(selenium: SeleniumDrivers, browser_id: str, share_name: str) -> None:
-    _change_iframe_for_public_share_page(selenium, browser_id)
+    switch_to_iframe(selenium, browser_id)
     displayed_name = public_share(selenium[browser_id]).share_name
     assert displayed_name == share_name, (
         f'displayed public share name is "{displayed_name}" instead of expected "{share_name}"'
@@ -109,7 +103,7 @@ def no_public_share_view(selenium: SeleniumDrivers, browser_id: str, error_msg: 
 @repeat_failed(timeout=WAIT_FRONTEND)
 def assert_proper_description(selenium: SeleniumDrivers, browser_id: str, description: str) -> None:
     driver = selenium[browser_id]
-    _change_iframe_for_public_share_page(selenium, browser_id)
+    switch_to_iframe(selenium, browser_id)
 
     description_on_page = public_share(driver).description
     error_message = f"found {description_on_page} instead of {description}"
@@ -126,7 +120,7 @@ def assert_message_no_file_browser(
     selenium: SeleniumDrivers, browser_id: str, message: str
 ) -> None:
     driver = selenium[browser_id]
-    _change_iframe_for_public_share_page(selenium, browser_id)
+    switch_to_iframe(selenium, browser_id)
     msg = public_share(driver).no_files_message_header
     assert msg == message, f"{message} not on share's public interface"
 
@@ -171,7 +165,7 @@ def copy_public_share_link(selenium: SeleniumDrivers, browser_id: str) -> None:
 def open_tab_in_public_share(selenium: SeleniumDrivers, browser_id: str, tab: str) -> None:
     tab = transform(tab) + "_tab"
     driver = selenium[browser_id]
-    _change_iframe_for_public_share_page(selenium, browser_id)
+    switch_to_iframe(selenium, browser_id)
     getattr(public_share(driver), tab).click()
 
 
@@ -185,7 +179,7 @@ def open_tab_in_public_share(selenium: SeleniumDrivers, browser_id: str, tab: st
 def assert_tab_in_public_share(selenium: SeleniumDrivers, browser_id: str, tab_name: str) -> None:
     tab_name = transform(tab_name)
     driver = selenium[browser_id]
-    _change_iframe_for_public_share_page(selenium, browser_id)
+    switch_to_iframe(selenium, browser_id)
     tabs = driver.find_elements(By.CSS_SELECTOR, ".nav-tabs-share-mode li")
     for tab in tabs:
         if transform(tab.text) == tab_name:

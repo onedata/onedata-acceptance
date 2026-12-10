@@ -20,6 +20,7 @@ from tests.gui.constants import WAIT_FRONTEND
 from tests.gui.meta_steps.onezone.tokens import paste_and_consume_received_token
 from tests.gui.steps.common.common import get_visible_items_list
 from tests.gui.steps.common.copy_paste import send_copied_item_to_other_users
+from tests.gui.steps.common.miscellaneous import switch_to_top_level_document
 from tests.gui.steps.common.notifies import is_notify_popup_visible_and_close_all_alert_popups
 from tests.gui.steps.common.url import refresh_site
 from tests.gui.steps.modals.modal import click_modal_button, close_modal
@@ -161,8 +162,10 @@ def leave_spaces_in_oz_using_gui(
     where = "spaces"
     option = "Leave"
     confirmation_button = "Leave"
-    driver = selenium[user]
-    driver.switch_to.default_content()
+
+    switch_to_top_level_document(
+        selenium, user, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
+    )
 
     if space_list == ["all"]:
         space_names = get_space_names_from_sidebar(selenium, user)
@@ -192,8 +195,9 @@ def remove_spaces_in_oz_using_gui(
     option = "Remove"
     modal = "Remove space"
 
-    driver = selenium[browser_id]
-    driver.switch_to.default_content()
+    switch_to_top_level_document(
+        selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
+    )
 
     click_on_option_in_the_sidebar(selenium, browser_id, where)
     for space_name in space_list:

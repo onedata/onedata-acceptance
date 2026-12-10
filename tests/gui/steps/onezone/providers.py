@@ -271,7 +271,7 @@ def click_on_menu_button_of_provider_on_providers_list(
 
 @wt(
     parsers.re(
-        r'user of (?P<browser_id>.+) clicks (?P<button>information button|menu button)'
+        r"user of (?P<browser_id>.+) clicks (?P<button>information button|menu button)"
         r' for "(?P<provider>[^"]+)" provider on space providers data page'
     )
 )

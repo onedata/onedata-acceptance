@@ -10,7 +10,10 @@ from selenium.webdriver.remote.webdriver import WebDriver
 
 from tests.gui.constants import WAIT_BACKEND, WAIT_FRONTEND
 from tests.gui.steps.common.common import get_onezone_subpage, get_visible_items_list
-from tests.gui.steps.common.miscellaneous import press_enter_on_active_element
+from tests.gui.steps.common.miscellaneous import (
+    press_enter_on_active_element,
+    switch_to_top_level_document,
+)
 from tests.gui.steps.common.notifies import is_notify_popup_visible_and_close_all_alert_popups
 from tests.gui.utils import OZLoggedIn, Popups
 from tests.gui.utils.common.modals import Modals
@@ -119,7 +122,9 @@ def click_on_option_of_group_menu_on_left_sidebar_menu(
     selenium: SeleniumDrivers, browser_id: str, group_name: str, option: str
 ) -> None:
     driver = selenium[browser_id]
-    driver.switch_to.default_content()
+    switch_to_top_level_document(
+        selenium, browser_id, lambda _driver: OZLoggedIn(_driver).is_sidebar_not_loaded()
+    )
     page = OZLoggedIn(driver).groups
     page.groups_list[group_name].click()
     getattr(page.groups_list[group_name], transform(option)).click()
