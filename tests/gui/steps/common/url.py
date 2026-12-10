@@ -196,7 +196,7 @@ def open_received_url_with_base_url(
 @wt(
     parsers.re(
         r'user of (?P<browser_id>\S+) opens "(?:url|URL)" received from '
-        r"user of (?P<browser_id2>\S+)"
+        r"user of (?P<browser_id2>\S+)$"
     )
 )
 def open_exactly_received_url(
@@ -277,28 +277,18 @@ def open_site_url(
 
 
 @wt(
-    parsers.parse(
-        'user of {browser_id} opens "URL" received from user of {browser2_id} without waiting'
+    parsers.re(
+        r'user of (?P<browser_id>\S+) opens "(?P<item_name>URL|Oneprovider domain)" '
+        r"received from user of \S+ without waiting$"
     )
 )
 def open_received_url_without_waiting(
-    selenium: SeleniumDrivers, browser_id: str, tmp_memory: TmpMemory
+    selenium: SeleniumDrivers, browser_id: str, tmp_memory: TmpMemory, item_name: str
 ) -> None:
-    driver = selenium[browser_id]
     url = tmp_memory[browser_id]["mailbox"]["url"]
-    driver.get(url)
-
-
-@wt(
-    parsers.parse(
-        'user of {browser_id} opens "Oneprovider domain" received from user of {browser2_id}'
-    )
-)
-def open_received_oneprovider_domain(
-    selenium: SeleniumDrivers, browser_id: str, tmp_memory: TmpMemory
-) -> None:
-    domain = tmp_memory[browser_id]["mailbox"]["url"]
-    selenium[browser_id].get(f"https://{domain}")
+    if item_name == "Oneprovider domain":
+        url = f"https://{url}"
+    selenium[browser_id].get(url)
 
 
 @wt(parsers.parse("user of {browser_id} copies a first resource ID from URL"))
