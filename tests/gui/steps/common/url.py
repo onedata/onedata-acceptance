@@ -23,6 +23,7 @@ from tests.gui.utils.text import (
     parse_elements_sequence,
     parse_seq,
     parse_url,
+    transform,
 )
 from tests.type_definitions import Hosts, SeleniumDrivers
 from tests.utils.bdd_utils import given, parsers, wt
@@ -285,10 +286,10 @@ def open_site_url(
 def open_received_url_without_waiting(
     selenium: SeleniumDrivers, browser_id: str, tmp_memory: TmpMemory, item_name: str
 ) -> None:
-    url = tmp_memory[browser_id]["mailbox"]["url"]
+    item = tmp_memory[browser_id]["mailbox"][transform(item_name)]
     if item_name == "Oneprovider domain":
-        url = f"https://{url}"
-    selenium[browser_id].get(url)
+        item = f"https://{item}"
+    selenium[browser_id].get(item)
 
 
 @wt(parsers.parse("user of {browser_id} copies a first resource ID from URL"))
