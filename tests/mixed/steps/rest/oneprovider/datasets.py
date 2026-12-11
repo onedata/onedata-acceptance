@@ -1,7 +1,7 @@
 """Utils to facilitate datasets operations in Oneprovider using REST API."""
 
 __author__ = "Katarzyna Such"
-__copyright__ = "Copyright (C) 2021 ACK CYFRONET AGH"
+__copyright__ = "Copyright (C) 2021 Onedata (onedata.org)"
 __license__ = "This software is released under the MIT license cited in LICENSE.txt"
 
 from http import HTTPStatus
@@ -59,7 +59,7 @@ def fail_to_create_dataset_in_op_rest(
         create_dataset_in_op_rest(user, users, hosts, host, space_name, item_name, option)
         raise AssertionError("function: establish_dataset worked but it should not")
     except OPException as err:
-        if err.status == HTTPStatus.BAD_REQUEST:
+        if err.status == HTTPStatus.FORBIDDEN:
             pass
         else:
             raise OPException from err

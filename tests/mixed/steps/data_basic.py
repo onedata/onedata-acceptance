@@ -3,7 +3,7 @@ basic operations on data using web GUI and REST.
 """
 
 __author__ = "Michal Stanisz, Michal Cwiertnia"
-__copyright__ = "Copyright (C) 2017-2018 ACK CYFRONET AGH"
+__copyright__ = "Copyright (C) 2017-2018 Onedata (onedata.org)"
 __license__ = "This software is released under the MIT license cited in LICENSE.txt"
 
 import os
@@ -98,7 +98,7 @@ from tests.mixed.steps.rest.oneprovider.metadata import (
 from tests.mixed.utils.common import NoSuchClientException
 from tests.type_definitions import EnvDesc, Hosts, SeleniumDrivers, Tokens
 from tests.utils.bdd_utils import parsers, wt
-from tests.utils.http_exceptions import HTTPBadRequest
+from tests.utils.http_exceptions import HTTPForbidden
 from tests.utils.path_utils import get_first_path_element
 from tests.utils.user_utils import Users
 from tests.utils.utils import repeat_failed
@@ -790,7 +790,7 @@ def append_to_file_in_op(
             try:
                 append_to_file_in_op_rest(user, users, host, hosts, full_path, text)
                 raise AssertionError("The append operation was supposed to fail")
-            except HTTPBadRequest:  # If file is data write protected this exception will be thrown
+            except HTTPForbidden:  # If file is data write protected this exception will be thrown
                 pass
 
     elif "oneclient" in client_lower:
