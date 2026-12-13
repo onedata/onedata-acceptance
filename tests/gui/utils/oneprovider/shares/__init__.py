@@ -27,7 +27,7 @@ from tests.utils.utils import repeat_failed
 from ..breadcrumbs import Breadcrumbs
 from ..file_browser import FileBrowser
 
-SHARES_SELECTOR_PREFIX = ".share-list-item.data-row:nth-of-type"
+SHARES_SELECTOR_PREFIX = ".share-list-item.data-row"
 
 
 class SharesOptions(NamedElement):
@@ -39,14 +39,15 @@ class SharesOptions(NamedElement):
         return "oneicon-x" in self.icon.get_attribute("class")
 
 
-class SharesContentPage(Browser, VirtualizedListPage[SharesOptions]):
-    item_selector_prefix = SHARES_SELECTOR_PREFIX
+class SharesContentPage(Browser[SharesOptions]):
+    item_selector_prefix = f"{SHARES_SELECTOR_PREFIX}:nth-of-type"
     item_cls = SharesOptions
+    row_selector = None
     scroll_shift = 6
 
     no_shares_msg = Label(".content-info-content-container")
     name = Label(".file-browser .fb-breadcrumbs-dir > .truncate")
-    shares_list = WebItemsSequence(".one-collapsible-list .list-header-row", cls=SharesOptions)
+    shares_list = WebItemsSequence(SHARES_SELECTOR_PREFIX, cls=SharesOptions)
     path = Breadcrumbs(".share-header-path")
     url = Input(".clipboard-input.form-control")
     copy_icon = Button(".copy-btn-icon")
@@ -68,18 +69,9 @@ class SharesContentPage(Browser, VirtualizedListPage[SharesOptions]):
     def get_all_rendered_items(self) -> Collection[SharesOptions]:
         return self.shares_list
 
-    def scroll_to_list_top(self) -> None:
-        self.scroll_to_top()
-
     @repeat_failed(timeout=WAIT_FRONTEND)
     def get_visible_shares_list(self) -> list[SharesOptions]:
         return [share for share in self.shares_list if share.name != ""]
 
     def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
         return ScrollAnchors(20, 20)
-
-    def scroll_to_top(
-        self, timeout: float = WAIT_FRONTEND, selector: str = DEFAULT_SCROLLBAR_SELECTOR
-    ) -> None:
-        # Overrides function scroll_to_top from class Browser
-        VirtualizedListPage.scroll_to_top(self, timeout, selector)

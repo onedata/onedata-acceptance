@@ -12,8 +12,8 @@ from ..browser import Browser
 from .data_row import DataRow
 
 
-class _DatasetArchiveBrowser(Browser):
-    row_cls = DataRow
+class _DatasetArchiveBrowser(Browser[DataRow]):
+    item_cls = DataRow
 
 
 DatasetArchiveBrowser = partial(WebItem, cls=_DatasetArchiveBrowser)

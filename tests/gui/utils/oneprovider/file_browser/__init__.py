@@ -45,8 +45,8 @@ class FileColumnHeader(PageObject):
     name = id = Label(".column-name")
 
 
-class _FileBrowser(Browser):
-    row_cls = DataRow
+class _FileBrowser(Browser[DataRow]):
+    item_cls = DataRow
     column_header_cls = FileColumnHeader
 
     new_directory_button = Button(".toolbar-buttons .file-action-newDirectory")

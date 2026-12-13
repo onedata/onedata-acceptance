@@ -5,6 +5,7 @@ __copyright__ = "Copyright (C) 2026 Onedata (onedata.org)"
 __license__ = "This software is released under the MIT license cited in LICENSE.txt"
 
 import math
+from abc import abstractmethod
 from collections.abc import Collection
 from dataclasses import dataclass
 from enum import Enum, auto
@@ -142,19 +143,23 @@ class VirtualizedListPage[T: NamedElement](ListPage):
             and abs(actual_size.height - expected_size.height) <= WINDOW_SIZE_TOLERANCE
         )
 
+    @abstractmethod
     def get_visible_items(self) -> list[T]:
         raise NotImplementedError
 
+    @abstractmethod
     def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
         raise NotImplementedError
 
     def get_element_names(self) -> list[str]:
         return [item.name for item in self.get_visible_items()]
 
+    @abstractmethod
     def get_all_rendered_items(self) -> Collection[T]:
         """Return rendered items, including empty virtualized placeholders."""
         raise NotImplementedError
 
+    @abstractmethod
     def scroll_to_list_top(self) -> None:
         raise NotImplementedError
 

@@ -12,8 +12,8 @@ from ..browser import Browser
 from .data_row import DataRow
 
 
-class _ArchiveRecallBrowser(Browser):
-    row_cls = DataRow
+class _ArchiveRecallBrowser(Browser[DataRow]):
+    item_cls = DataRow
 
 
 ArchiveRecallBrowser = partial(WebItem, cls=_ArchiveRecallBrowser)

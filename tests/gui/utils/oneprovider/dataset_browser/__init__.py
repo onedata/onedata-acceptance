@@ -17,8 +17,8 @@ class DatasetColumnHeader(PageObject):
     name = id = Label(".column-name")
 
 
-class _DatasetBrowser(Browser):
-    row_cls = DataRow
+class _DatasetBrowser(Browser[DataRow]):
+    item_cls = DataRow
     column_header_cls = DatasetColumnHeader
 
     def __str__(self) -> str:

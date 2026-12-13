@@ -6,19 +6,16 @@ __author__ = "Wojciech Szmelich"
 __copyright__ = "Copyright (C) 2026 Onedata (onedata.org)"
 __license__ = "This software is released under the MIT license cited in LICENSE.txt"
 
-import contextlib
-from abc import ABC
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from typing import ClassVar, Literal
 
-from selenium.common.exceptions import JavascriptException
 from selenium.webdriver import ActionChains
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.remote.webdriver import WebDriver
 
 from tests.gui.constants import WAIT_BACKEND, WAIT_FRONTEND
 from tests.gui.type_definitions import ListItemMainField
-from tests.gui.utils.core.base import PageObject
+from tests.gui.utils.core.base import NamedElement, PageObject
 from tests.gui.utils.core.web_elements import (
     Button,
     Input,
@@ -27,16 +24,27 @@ from tests.gui.utils.core.web_elements import (
     WebItemsSequence,
 )
 from tests.gui.utils.generic import perform_action
+from tests.gui.utils.onezone.virtualized_list_page import (
+    DEFAULT_SCROLLBAR_SELECTOR,
+    ScrollAnchors,
+    VirtualizedListPage,
+)
 from tests.gui.utils.web_elem_utils import is_element_visible_using_getter
 from tests.utils.utils import repeat_failed
 
-from ..core import scroll_to_css_selector
 from .breadcrumbs import Breadcrumbs
-from .browser_row import BrowserRow
+
+BROWSER_ROW_SELECTOR_PREFIX = ".data-row.fb-table-row"
 
 
-class Browser(ABC, PageObject):
-    row_cls: ClassVar[type[BrowserRow] | None] = None
+class Browser[T: NamedElement](VirtualizedListPage[T]):
+    # Fields required by VirtualizedListPage
+    item_selector_prefix = f"{BROWSER_ROW_SELECTOR_PREFIX}:nth-of-type"
+    scroll_shift = 9
+    row_selector: ClassVar[str | None] = BROWSER_ROW_SELECTOR_PREFIX
+
+    # Field required by Browser to be used at runtime to
+    # create WebItemsSequence of rows and column headers of its subclasses via init_subclass
     column_header_cls: ClassVar[type[PageObject] | None] = None
     data: ClassVar[WebItemsSequence]
     column_headers: ClassVar[WebItemsSequence]
@@ -62,28 +70,47 @@ class Browser(ABC, PageObject):
 
     def __init_subclass__(cls, **kwargs: object) -> None:
         super().__init_subclass__(**kwargs)
-        if cls.row_cls is not None:
-            cls.data = WebItemsSequence(".data-row.fb-table-row", cls=cls.row_cls)
+        if cls.row_selector is not None and hasattr(cls, "item_cls"):
+            cls.data = WebItemsSequence(cls.row_selector, cls=cls.item_cls)
             cls.files_list = cls.data
         if cls.column_header_cls is not None:
             cls.column_headers = WebItemsSequence(
                 ".fb-table-secondary-col", cls=cls.column_header_cls
             )
 
-    # GETTING VISIBLE ITEMS FROM BROWSER FUNCTIONS
+    # PROVIDING IMPLEMENTAION FOR METHODS REQUIRED BY ABSTRACT CLASS VirtualizedListPage
+
+    def get_visible_items(self) -> list[T]:
+        return self.get_visible_file_rows(self.get_all_rendered_items())
+
+    def get_all_rendered_items(self) -> Collection[T]:
+        return self.files_list
+
+    def scroll_to_top(
+        self, timeout: float = WAIT_FRONTEND, selector: str = DEFAULT_SCROLLBAR_SELECTOR
+    ) -> None:
+        super().scroll_to_top(timeout, selector)
+
+    def scroll_to_list_top(self) -> None:
+        self.scroll_to_top()
+
+    def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
+        return ScrollAnchors(24, 24)
+
+    # FUNCTION FOR GETTING VISIBLE FILES AND THEIR FIELDS
 
     @staticmethod
     @repeat_failed(timeout=WAIT_FRONTEND)
     def get_visible_file_rows(
-        elements_list: Iterable[BrowserRow],
+        elements_list: Iterable[T],
         main_field: ListItemMainField = "name",
-    ) -> list[BrowserRow]:
+    ) -> list[T]:
         return [row for row in elements_list if getattr(row, main_field)]
 
     @repeat_failed(timeout=WAIT_FRONTEND)
     def get_field_value_from_visible_rows(
         self,
-        elements_list: Iterable[BrowserRow] | None = None,
+        elements_list: Iterable[T] | None = None,
         main_field: ListItemMainField = "name",
     ) -> list[str]:
         rows = self.files_list if elements_list is None else elements_list
@@ -103,12 +130,6 @@ class Browser(ABC, PageObject):
     def scroll_one_file_down(self) -> None:
         action = ActionChains(self.driver)
         action.key_down(Keys.DOWN).key_down(Keys.DOWN).perform()
-
-    def scroll_to_top(self) -> None:
-        with contextlib.suppress(JavascriptException):
-            self.driver.execute_script(
-                "document.querySelector('.perfect-scrollbar-element.ps--active-y').scrollTo(0, 0)"
-            )
 
     def scroll_to_last_file_on_files_list(self, expected_last_file: str) -> None:
         def scroll_and_check_last_file() -> None:
@@ -133,10 +154,6 @@ class Browser(ABC, PageObject):
         for _ in range(num):
             (ActionChains(self.driver).key_down(key).key_up(key).perform())
 
-    def scroll_to_number_file(self, driver: WebDriver, number: int, browser: "Browser") -> None:
-        selector = browser.get_css_selector() + " " + f".data-row:nth-of-type({number})"
-        scroll_to_css_selector(driver, selector)
-
     def scroll_visible_fragment(self) -> None:
         self.driver.execute_script(
             "arguments[0].scrollTo(arguments[1]);",
@@ -155,6 +172,3 @@ class Browser(ABC, PageObject):
             is_element_visible_using_getter(self.driver, lambda _: self._empty_dir_msg_elem)
             is not None
         )
-
-    def get_css_selector(self) -> str:
-        return "." + self.web_elem.get_attribute("class").replace(" ", ".")

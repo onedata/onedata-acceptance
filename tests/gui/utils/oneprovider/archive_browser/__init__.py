@@ -23,8 +23,8 @@ class ArchiveColumnHeader(PageObject):
     name = id = Label(".column-name")
 
 
-class _ArchiveBrowser(Browser):
-    row_cls = DataRow
+class _ArchiveBrowser(Browser[DataRow]):
+    item_cls = DataRow
     column_headers = WebItemsSequence(
         ".archive-table-head-row .fb-table-secondary-col", cls=ArchiveColumnHeader
     )
