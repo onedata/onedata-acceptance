@@ -5,7 +5,6 @@ Feature: Redirect to provider test
     Given initial users configuration in "onezone" Onezone service:
         - user1
         - user2
-    And there are no spaces supported by oneprovider-2 in Onepanel
     And initial spaces configuration in "onezone" Onezone service:
         space1:
           owner: user1
