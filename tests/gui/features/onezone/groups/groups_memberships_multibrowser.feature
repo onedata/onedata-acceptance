@@ -219,7 +219,7 @@ Feature: Multi Browser basic management of groups memberships in Onezone GUI
     And user of browser2 clicks on "Invite group using token" button in groups list menu in "new_space" space members view
     And user of browser2 copies invitation token from modal
     And user of browser2 closes "Invite using token" modal
-    And user of browser2 sends copied "token" to user of browser1
+    And user of browser2 sends copied token to user of browser1
 
     And user of browser1 adds group "group6" to space using copied token
     And user of browser1 clicks "new_space" on the spaces list in the sidebar

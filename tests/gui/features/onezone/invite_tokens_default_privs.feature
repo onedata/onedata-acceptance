@@ -68,7 +68,7 @@ Feature: Management of invite tokens in Onezone GUI
             Harvester management:
               granted: False
     And user of browser1 clicks on copy button in token view
-    And user of browser1 sends copied "token" to user of browser2
+    And user of browser1 sends copied token to user of browser2
 
     # consume invite token
     And user of browser2 opens token consume view for "group2" group, pastes token and proceeds
@@ -141,7 +141,7 @@ Feature: Management of invite tokens in Onezone GUI
             Handle management:
                 granted: False
     And user of browser1 clicks on copy button in token view
-    And user of browser1 sends copied "token" to user of browser2
+    And user of browser1 sends copied token to user of browser2
 
     # consume invite token
     And user of browser2 consumes token and sees success notify

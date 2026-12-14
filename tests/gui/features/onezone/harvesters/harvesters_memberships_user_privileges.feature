@@ -21,7 +21,7 @@ Feature: Basic management of harvester memberships privileges with users in Onez
     And user of browser1 clicks on "Invite user using token" button in users list menu in "harvester10" harvester members view
     And user of browser1 copies invitation token from modal
     And user of browser1 closes "Invite using token" modal
-    And user of browser1 sends copied "token" to user of browser2
+    And user of browser1 sends copied token to user of browser2
 
     # join to harvester
     And user of browser2 joins to harvester in Onezone page
@@ -80,7 +80,7 @@ Feature: Basic management of harvester memberships privileges with users in Onez
     And user of browser1 clicks Members of "harvester18" harvester in the sidebar
     And user of browser1 clicks on "Invite user using token" button in users list menu in "harvester10" harvester members view
     And user of browser1 copies invitation token from modal
-    And user of browser1 sends copied "token" to user of browser2
+    And user of browser1 sends copied token to user of browser2
     And user of browser1 closes "Invite using token" modal
 
     And user of browser1 removes "harvester18" harvester in Onezone page

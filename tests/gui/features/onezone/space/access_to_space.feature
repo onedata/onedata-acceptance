@@ -35,7 +35,7 @@ Feature: Test user has access to space via group membership
     And user of space_owner_browser clicks on "Invite group using token" button in groups list menu in "space1" space members view
     And user of space_owner_browser copies invitation token from modal
     And user of space_owner_browser closes "Invite using token" modal
-    And user of space_owner_browser sends copied "token" to user of browser1
+    And user of space_owner_browser sends copied token to user of browser1
 
     And user of browser1 adds group "group1" to space using copied token
     Then user of browser1 sees that "space1" has appeared on the spaces list in the sidebar
@@ -48,7 +48,7 @@ Feature: Test user has access to space via group membership
 
   Scenario: User fails to join to the space because the space was deleted
     When user of space_owner_browser copies invite token to "space1" space
-    And user of space_owner_browser sends copied "token" to user of browser1
+    And user of space_owner_browser sends copied token to user of browser1
     And user of space_owner_browser removes "space1" spaces in Onezone page
 
     Then user of browser1 fails to join space using received token and sees error modal

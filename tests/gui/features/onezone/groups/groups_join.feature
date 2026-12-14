@@ -31,7 +31,7 @@ Feature: Joining a group in Onezone GUI
     And user of space_owner_browser clicks on "Invite user using token" button in users list menu in "group1" group members view
     And user of space_owner_browser copies invitation token from modal
     And user of space_owner_browser closes "Invite using token" modal
-    And user of space_owner_browser sends copied "token" to user of browser1
+    And user of space_owner_browser sends copied token to user of browser1
 
     And user of browser1 succeeds to join group using received token
 
@@ -58,7 +58,7 @@ Feature: Joining a group in Onezone GUI
     And user of space_owner_browser clicks "group1" on the groups list in the sidebar
     And user of space_owner_browser clicks on "Invite user using token" button in users list menu in "group1" group members view
     And user of space_owner_browser copies invitation token from modal
-    And user of space_owner_browser sends copied "token" to user of browser1
+    And user of space_owner_browser sends copied token to user of browser1
     And user of space_owner_browser closes "Invite using token" modal
 
     And user of space_owner_browser removes group "group1"
@@ -71,7 +71,7 @@ Feature: Joining a group in Onezone GUI
     When user of space_owner_browser clicks on "Groups" in the main menu
     And user of space_owner_browser opens group "group1" main subpage
     And user of space_owner_browser copies a first resource ID from URL
-    And user of space_owner_browser sends copied "ID" to user of browser1
+    And user of space_owner_browser sends copied ID to user of browser1
     And user of browser1 changes webapp path to "/i#/onedata/groups" concatenated with received ID
     And user of browser1 refreshes site
     Then user of browser1 sees "YOU DON’T HAVE ACCESS TO THIS RESOURCE" error on groups page
@@ -84,7 +84,7 @@ Feature: Joining a group in Onezone GUI
     And user of space_owner_browser copies invitation token from modal
     And user of space_owner_browser closes "Invite using token" modal
 
-    And user of space_owner_browser sends copied "token" to user of browser1
+    And user of space_owner_browser sends copied token to user of browser1
     And user of browser1 adds group "group2" as subgroup using copied token
 
     And user of browser1 clicks "space1" on the spaces list in the sidebar

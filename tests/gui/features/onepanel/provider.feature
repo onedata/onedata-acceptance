@@ -70,7 +70,7 @@ Feature: Provider management in Onepanel GUI
     # send registration token
     And user of space_owner_browser clicks on add new provider cluster button in clusters menu
     And user of space_owner_browser copies registration token from clusters page
-    And user of space_owner_browser sends copied "token" to user of browser_emergency
+    And user of space_owner_browser sends copied token to user of browser_emergency
 
     # step2 in provider panel
     And user of browser_emergency types received registration token in step 2 of deployment process in Onepanel

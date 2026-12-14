@@ -43,7 +43,7 @@ Feature: Management of invite tokens with consumer caveats in Onezone GUI
                 by: id
                 consumer name: user1
     And user of browser1 clicks on copy button in token view
-    And user of browser1 sends copied "token" to user of browser2
+    And user of browser1 sends copied token to user of browser2
 
     # consume invite token
     And user of browser2 clicks on "Tokens" in the main menu
@@ -78,7 +78,7 @@ Feature: Management of invite tokens with consumer caveats in Onezone GUI
                 by: id
                 consumer name: user2
     And user of browser1 clicks on copy button in token view
-    And user of browser1 sends copied "token" to user of browser2
+    And user of browser1 sends copied token to user of browser2
 
     # fail to consume invite token
     And user of browser2 clicks on "Tokens" in the main menu
@@ -100,7 +100,7 @@ Feature: Management of invite tokens with consumer caveats in Onezone GUI
                 by: name
                 consumer name: Any user
     And user of browser1 clicks on copy button in token view
-    And user of browser1 sends copied "token" to user of browser2
+    And user of browser1 sends copied token to user of browser2
     Then user of browser2 opens token consume view for "group1" group, pastes token and proceeds
 
     And user of browser1 removes all tokens
@@ -126,7 +126,7 @@ Feature: Management of invite tokens with consumer caveats in Onezone GUI
                 by: id
                 consumer name: group1
     And user of browser1 clicks on copy button in token view
-    And user of browser1 sends copied "token" to user of browser2
+    And user of browser1 sends copied token to user of browser2
 
     Then user of browser2 opens token consume view for "group1" group, pastes token and proceeds
     And user of browser2 sees that space "space1" has following privilege configuration for group "group1":
@@ -154,7 +154,7 @@ Feature: Management of invite tokens with consumer caveats in Onezone GUI
                 by: id
                 consumer name: group2
     And user of browser1 clicks on copy button in token view
-    And user of browser1 sends copied "token" to user of browser2
+    And user of browser1 sends copied token to user of browser2
     Then user of browser2 sees alert with text: "The consumer of provided token must authenticate as one of groups (id)" on tokens page while trying to consume token
 
     And user of browser1 removes all tokens
@@ -171,7 +171,7 @@ Feature: Management of invite tokens with consumer caveats in Onezone GUI
                 by: name
                 consumer name: Any group
     And user of browser1 clicks on copy button in token view
-    And user of browser1 sends copied "token" to user of browser2
+    And user of browser1 sends copied token to user of browser2
     Then user of browser2 opens token consume view for "group1" group, pastes token and proceeds
 
     And user of browser1 removes all tokens
@@ -197,7 +197,7 @@ Feature: Management of invite tokens with consumer caveats in Onezone GUI
                 by: name
                 consumer name: oneprovider-1
     And user of browser2 clicks on copy button in token view
-    And user of browser2 sends copied "token" to user of browser1
+    And user of browser2 sends copied token to user of browser1
     And user of browser1 opens "oneprovider-1" clusters submenu
     Then user of browser1 succeeds to support "space2" space in "oneprovider-1" Oneprovider panel service with following configuration:
           storage: posix
@@ -225,7 +225,7 @@ Feature: Management of invite tokens with consumer caveats in Onezone GUI
                 by: name
                 consumer name: Any Oneprovider
     And user of browser2 clicks on copy button in token view
-    And user of browser2 sends copied "token" to user of browser1
+    And user of browser2 sends copied token to user of browser1
     And user of browser1 opens "oneprovider-1" clusters submenu
     Then user of browser1 succeeds to support "space2" space in "oneprovider-1" Oneprovider panel service with following configuration:
           storage: posix
@@ -253,7 +253,7 @@ Feature: Management of invite tokens with consumer caveats in Onezone GUI
                 by: name
                 consumer name: oneprovider-1
     And user of browser2 clicks on copy button in token view
-    And user of browser2 sends copied "token" to user of browser1
+    And user of browser2 sends copied token to user of browser1
     And user of browser1 clicks on "Clusters" in the main menu
     And user of browser1 clicks on "oneprovider-2" in clusters menu
     Then user of browser1 fails to support "space1" space in "oneprovider-2" Oneprovider panel service with following configuration:

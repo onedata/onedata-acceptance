@@ -29,7 +29,7 @@ Feature: Multi Browser invitation group to spaces
     And user of space_owner_browser clicks on "Invite group using token" button in groups list menu in "space1" space members view
     And user of space_owner_browser copies invitation token from modal
     And user of space_owner_browser closes "Invite using token" modal
-    And user of space_owner_browser sends copied "token" to user of browser1
+    And user of space_owner_browser sends copied token to user of browser1
 
     And user of browser1 adds group "group2" to space using copied token
 
@@ -44,7 +44,7 @@ Feature: Multi Browser invitation group to spaces
     And user of space_owner_browser clicks on "Invite group using token" button in groups list menu in "space1" space members view
     And user of space_owner_browser copies invitation token from modal
     And user of space_owner_browser closes "Invite using token" modal
-    And user of space_owner_browser sends copied "token" to user of browser1
+    And user of space_owner_browser sends copied token to user of browser1
 
     And user of browser1 adds group "group2" to space using copied token
 
