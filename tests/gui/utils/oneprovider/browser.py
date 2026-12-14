@@ -35,12 +35,14 @@ from tests.utils.utils import repeat_failed
 from .breadcrumbs import Breadcrumbs
 
 BROWSER_ROW_SELECTOR_PREFIX = ".data-row.fb-table-row"
+SECOND_WINDOW_ID = 2
+DEFAULT_SCROLL_SHIFT = 7
+SECOND_WINDOW_SCROLL_SHIFT = 8
 
 
 class Browser[T: NamedElement](VirtualizedListPage[T]):
     # Fields required by VirtualizedListPage
     item_selector_prefix = f"{BROWSER_ROW_SELECTOR_PREFIX}:nth-of-type"
-    scroll_shift = 9
     row_selector: ClassVar[str | None] = BROWSER_ROW_SELECTOR_PREFIX
 
     # Field required by Browser to be used at runtime to
@@ -95,7 +97,15 @@ class Browser[T: NamedElement](VirtualizedListPage[T]):
         self.scroll_to_top()
 
     def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
-        return ScrollAnchors(24, 24)
+        return ScrollAnchors(20, 20)
+
+    def get_scroll_shift_for_window_number(self, window_id: int) -> int:
+        # windows are numbered starting from 1
+        if window_id < 1:
+            raise ValueError("window_id must be at least 1")
+        if window_id == SECOND_WINDOW_ID:
+            return SECOND_WINDOW_SCROLL_SHIFT
+        return DEFAULT_SCROLL_SHIFT
 
     # FUNCTION FOR GETTING VISIBLE FILES AND THEIR FIELDS
 

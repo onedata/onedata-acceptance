@@ -66,8 +66,9 @@ def _mkdirs(cwd: LocalPath, dir_content: DirectoryContent | None = None) -> None
         return
 
     if isinstance(dir_content, int):
+        width = len(str(dir_content))
         for i in range(dir_content):
-            _mkfile(cwd.join(f"file{i}.txt"))
+            _mkfile(cwd.join(f"file{i:0{width}d}.txt"))
         return
 
     for item, item_content in dir_content.items():

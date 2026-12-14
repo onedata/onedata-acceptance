@@ -66,7 +66,7 @@ DEFAULT_SCROLLBAR_SELECTOR = ".perfect-scrollbar-element.ps--active-y"
 WINDOW_SIZE_TOLERANCE = 10
 
 
-class VirtualizedListPage[T: NamedElement](ListPage):
+class VirtualizedListPage[T: NamedElement](ListPage):  # ruff: ignore[too-many-public-methods]
     """Base class for lists that render only a moving window of their items."""
 
     item_cls: type[T]
@@ -149,6 +149,10 @@ class VirtualizedListPage[T: NamedElement](ListPage):
 
     @abstractmethod
     def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
+        raise NotImplementedError
+
+    @abstractmethod
+    def get_scroll_shift_for_window_number(self, window_id: int) -> int:
         raise NotImplementedError
 
     def get_element_names(self) -> list[str]:
@@ -253,14 +257,13 @@ class VirtualizedListPage[T: NamedElement](ListPage):
             raise IndexError(f"Index {index} is larger than number of elements")
 
         second_window: WindowMetrics = windows.second
-        second_window_start, second_window_end = (
-            second_window.start,
-            second_window.start + second_window.capacity - 1,
-        )
+        second_window_start = second_window.start
+        second_window_shift = self.get_scroll_shift_for_window_number(2)
 
         expected_first_item_third_window = self.get_item_name_at_slot(
-            second_window.first_item_gui_idx + self.scroll_shift
+            second_window.first_item_gui_idx + second_window_shift
         )
+        self.add_inital_window_layout_to_cache(windows)
         third_window: ThirdWindowResult = self._manage_third_window(
             previous_anchor_name=self.get_item_name_at_slot(),
             second_window=second_window,
@@ -268,21 +271,20 @@ class VirtualizedListPage[T: NamedElement](ListPage):
         )
 
         if third_window.status is ThirdWindowStatus.READY:
-            # that means third window is not last window
-            additional_scrolls = (
-                math.ceil((index - second_window_end - self.scroll_shift) / self.scroll_shift)
-                if index > second_window_end
-                else 0
-            )
+            third_window_metrics = self.window_layout_cache[self.get_cache_key()].third
+
+            if third_window_metrics is None or third_window.anchor_name is None:
+                raise RuntimeError("Ready third-window result is missing window data")
+
+            third_window_end = third_window_metrics.start + third_window_metrics.capacity - 1
+            further_windows_shift = self.get_scroll_shift_for_window_number(3)
+            additional_scrolls = math.ceil(max(0, index - third_window_end) / further_windows_shift)
+
             previous_name = third_window.anchor_name
-            if previous_name is None:
-                raise RuntimeError(
-                    "Previous name attribute for third window result should be given"
-                )
             for _ in range(additional_scrolls):
                 previous_name = self.scroll_and_wait_for_item_change(previous_name)
 
-            window_start = second_window_start + (additional_scrolls + 1) * self.scroll_shift
+            window_start = third_window_metrics.start + additional_scrolls * further_windows_shift
 
         elif third_window.status is ThirdWindowStatus.UNEXPECTED_FIRST_ITEM:
             items_count, element_names = self._calculate_item_count(
@@ -310,10 +312,12 @@ class VirtualizedListPage[T: NamedElement](ListPage):
 
         if use_cached:
             cached_windows = self.window_layout_cache[self.get_cache_key()]
+            further_windows_shift = self.get_scroll_shift_for_window_number(3)
+
             if cached_windows and cached_windows.third and cached_windows.look_back_idx:
-                first_item_gui_idx = cached_windows.third.first_item_gui_idx
+                third_window_first_item_gui_idx = cached_windows.third.first_item_gui_idx
                 expected_next_item = self.get_item_name_at_slot(
-                    first_item_gui_idx + self.scroll_shift
+                    third_window_first_item_gui_idx + further_windows_shift
                 )
                 self.look_back_idx = cached_windows.look_back_idx
 
@@ -330,16 +334,17 @@ class VirtualizedListPage[T: NamedElement](ListPage):
             return ThirdWindowResult(ThirdWindowStatus.UNEXPECTED_FIRST_ITEM)
 
         anchor_shift = names.index(new_anchor_name) - names.index(previous_anchor_name)
-        expected_next_item = names[self.scroll_shift]
+        second_window_shift = self.get_scroll_shift_for_window_number(2)
+        further_windows_shift = self.get_scroll_shift_for_window_number(3)
+        expected_next_item = names[further_windows_shift]
 
-        cache_key = self.get_cache_key()
-        layout = self.window_layout_cache[cache_key]
+        layout = self.window_layout_cache[self.get_cache_key()]
         layout.look_back_idx = self.look_back_idx = (
-            second_window_first_item_gui_idx + self.scroll_shift - anchor_shift
+            second_window_first_item_gui_idx + second_window_shift - anchor_shift
         )
 
         layout.third = WindowMetrics(
-            start=second_window.start + self.scroll_shift,
+            start=second_window.start + second_window_shift,
             capacity=len(names),
             first_item_gui_idx=scroll_anchor_index - names.index(new_anchor_name),
         )
@@ -361,10 +366,21 @@ class VirtualizedListPage[T: NamedElement](ListPage):
         expected_first_item: str,
     ) -> tuple[int, list[str]]:
         item_names = self.get_element_names()
-        item_count = second_window_start + completed_scrolls * self.scroll_shift
+        second_window_shift = self.get_scroll_shift_for_window_number(2)
+        further_windows_shift = self.get_scroll_shift_for_window_number(3)
+
+        if completed_scrolls == 0:
+            item_count = second_window_start
+        else:
+            item_count = (
+                second_window_start
+                + second_window_shift
+                + (completed_scrolls - 1) * further_windows_shift
+            )
 
         if partial_scroll:
-            item_count += self.scroll_shift - item_names.index(expected_first_item)
+            shift = second_window_shift if completed_scrolls == 0 else further_windows_shift
+            item_count += shift - item_names.index(expected_first_item)
 
         return item_count + len(item_names), item_names
 
@@ -372,9 +388,10 @@ class VirtualizedListPage[T: NamedElement](ListPage):
         self, second_window: WindowMetrics, use_cached: bool = False
     ) -> int:
         scroll_anchor_index = self.get_initial_and_next_scroll_anchors().next_windows
+        second_window_shift = self.get_scroll_shift_for_window_number(2)
 
         expected_first_item_third_window = self.get_item_name_at_slot(
-            second_window.first_item_gui_idx + self.scroll_shift
+            second_window.first_item_gui_idx + second_window_shift
         )
 
         second_window_anchor_name = self.get_item_name_at_slot(scroll_anchor_index)
@@ -402,6 +419,7 @@ class VirtualizedListPage[T: NamedElement](ListPage):
         expected_first_item_next_window = result.expected_next_item
         completed_scrolls = 1
         partial_scroll = False
+        further_windows_shift = self.get_scroll_shift_for_window_number(3)
 
         while True:
             try:
@@ -416,7 +434,7 @@ class VirtualizedListPage[T: NamedElement](ListPage):
                 break
 
             expected_first_item_next_window = self.get_item_name_at_slot(
-                self.look_back_idx + self.scroll_shift
+                self.look_back_idx + further_windows_shift
             )
 
             previous_anchor_name = new_anchor_name

@@ -70,7 +70,7 @@ Feature: Directories and files replications stats
     And user of browser enables only ["Size", "Replication"] columns in columns configuration popover in file browser table
     And user of browser clicks and presses enter on item named "dir2" in file browser
     And user of browser uses upload button from file browser menu bar to upload files from local directory "dir2" to remote current dir
-    And user of browser migrates "file10.txt" from provider "oneprovider-1" to provider "oneprovider-2"
+    And user of browser migrates "file010.txt" from provider "oneprovider-1" to provider "oneprovider-2"
     And user of browser waits until "oneprovider-1" transfers complete for "space1" space
     And user of browser opens file browser for "space1" space
     And user of browser changes provider to "oneprovider-2" on file browser page
