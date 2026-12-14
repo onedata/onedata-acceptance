@@ -157,7 +157,7 @@ def change_application_path(selenium: SeleniumDrivers, browser_id: str, path: st
     driver.get(parse_url(driver.current_url).group("base_url") + "/#" + path)
 
 
-@wt(parsers.re(r"user of (?P<browser_id>.+?) sees that (?:url|URL) matches: (?P<path>.+)"))
+@wt(parsers.re(r"user of (?P<browser_id>.+?) sees that URL matches: (?P<path>.+)"))
 @repeat_failed(timeout=WAIT_FRONTEND)
 def is_url_matching(selenium: SeleniumDrivers, browser_id: str, path: str) -> None:
     driver = selenium[browser_id]
@@ -182,7 +182,7 @@ def _open_url(selenium: SeleniumDrivers, browser_id: str, url: str) -> None:
     )
 
 
-@wt(parsers.re(r'user of (?P<browser_id>.+?) opens received "(?:url|URL)"'))
+@wt(parsers.re(r"user of (?P<browser_id>.+?) opens received URL"))
 def open_received_url_with_base_url(
     selenium: SeleniumDrivers,
     browser_id: str,
@@ -196,7 +196,7 @@ def open_received_url_with_base_url(
 
 @wt(
     parsers.re(
-        r'user of (?P<browser_id>\S+) opens "(?:url|URL)" received from '
+        r"user of (?P<browser_id>\S+) opens URL received from "
         r"user of (?P<browser_id2>\S+)$"
     )
 )

@@ -62,7 +62,7 @@ Feature: Public share published with mock handle service
         - Another publisher
 
     And user of space_owner_browser sends "Public handle link" from share's private interface to user of browser1
-    Then user of browser1 opens received "URL"
+    Then user of browser1 opens received URL
 
     And user of browser1 sees that public share is named "share_dir1"
 
@@ -165,7 +165,7 @@ Scenario: User sets DataCite metadata on mock handle service and sees updated XM
     
     And user of space_owner_browser sends "Public handle link" from share's private interface to user of browser1
 
-    And user of browser1 opens received "URL"
+    And user of browser1 opens received URL
     Then user of browser1 sees that DataCite XML data contains nodes like: ["datacite:identifier", "datacite:alternateIdentifier"] on share's private interface
     And user of browser1 sees that DataCite XML node with "datacite:title" tag has "share_dir1" value in share's private interface
 
@@ -185,7 +185,7 @@ Scenario: User sets OpenAIRE metadata on mock handle service and sees updated XM
 
   And user of space_owner_browser sends "Public handle link" from share's private interface to user of browser1
 
-  And user of browser1 opens received "URL"
+  And user of browser1 opens received URL
 
   Then user of browser1 sees that OpenAIRE XML data contains nodes like: ["datacite:identifier", "datacite:alternateIdentifier"] on share's private interface
   And user of browser1 sees that OpenAIRE XML node with "datacite:title" tag has "share_dir1" value in share's private interface

@@ -60,7 +60,7 @@ Feature: Public harvester site
     And user of browser_onedata sees that Public toggle is checked on harvester configuration page
     And user of browser_onedata clicks on copy icon of public harvester URL
     And user of browser_onedata sends copied URL to user of browser_not_signed_in
-    And user of browser_not_signed_in opens "URL" received from user of browser_onedata
+    And user of browser_not_signed_in opens URL received from user of browser_onedata
     Then user of browser_not_signed_in sees public data discovery page with no harvested data
 
 
@@ -68,7 +68,7 @@ Feature: Public harvester site
     When user of browser_onedata configures "harvester1" harvester as public
     And user of browser_onedata clicks on copy icon of public harvester URL
     And user of browser_onedata sends copied URL to user of browser_not_signed_in
-    And user of browser_not_signed_in opens "URL" received from user of browser_onedata
+    And user of browser_not_signed_in opens URL received from user of browser_onedata
     And user of browser_not_signed_in sees public data discovery page with no harvested data
 
     And user of browser_onedata clicks on "Edit" button in General tab of harvester configuration page
@@ -86,7 +86,7 @@ Feature: Public harvester site
     And user of browser_onedata clicks on copy icon of public harvester URL
     And user of browser_onedata sends copied URL to user of browser_not_signed_in
 
-    And user of browser_not_signed_in opens "URL" received from user of browser_onedata
+    And user of browser_not_signed_in opens URL received from user of browser_onedata
     Then user of browser_not_signed_in sees public data discovery page
     And user of browser_not_signed_in sees only following files on public data discovery page:
           dir1_1:
@@ -125,7 +125,7 @@ Feature: Public harvester site
     And user of browser_onedata clicks on copy icon of public harvester URL
     And user of browser_onedata sends copied URL to user of browser_not_signed_in
 
-    And user of browser_not_signed_in opens "URL" received from user of browser_onedata
+    And user of browser_not_signed_in opens URL received from user of browser_onedata
     And user of browser_not_signed_in sees public data discovery page
     And user of browser_not_signed_in sees only following files on public data discovery page:
          dir1_2:
@@ -186,7 +186,7 @@ Feature: Public harvester site
     And user of browser_onedata clicks on copy icon of public harvester URL
     And user of browser_onedata sends copied URL to user of browser_not_signed_in
 
-    And user of browser_not_signed_in opens "URL" received from user of browser_onedata
+    And user of browser_not_signed_in opens URL received from user of browser_onedata
     Then user of browser_not_signed_in sees public data discovery page with Ecrin GUI
 
 
@@ -196,7 +196,7 @@ Feature: Public harvester site
     And user of browser_onedata clicks on copy icon of public harvester URL
     And user of browser_onedata sends copied URL to user of browser_not_signed_in
 
-    And user of browser_not_signed_in opens "URL" received from user of browser_onedata
+    And user of browser_not_signed_in opens URL received from user of browser_onedata
     And user of browser_not_signed_in sees public data discovery page
     And user of browser_not_signed_in sees only following files on public data discovery page:
           dir1_2:
@@ -252,7 +252,7 @@ Feature: Public harvester site
     And user of browser_onedata clicks on copy icon of public harvester URL
     And user of browser_onedata sends copied URL to user of browser_not_signed_in
 
-    And user of browser_not_signed_in opens "URL" received from user of browser_onedata
+    And user of browser_not_signed_in opens URL received from user of browser_onedata
     And user of browser_not_signed_in sees public data discovery page
     And user of browser_not_signed_in sees only following files on public data discovery page:
           dir1_2:
@@ -290,7 +290,7 @@ Feature: Public harvester site
     And user of browser_onedata clicks on copy icon of public harvester URL
     And user of browser_onedata sends copied URL to user of browser_not_signed_in
 
-    And user of browser_not_signed_in opens "URL" received from user of browser_onedata
+    And user of browser_not_signed_in opens URL received from user of browser_onedata
     And user of browser_not_signed_in sees public data discovery page
     And user of browser_not_signed_in sees only following files on public data discovery page:
          dir1_1:
@@ -335,7 +335,7 @@ Feature: Public harvester site
     And user of browser_onedata clicks on copy icon of public harvester URL
     And user of browser_onedata sends copied URL to user of browser_not_signed_in
 
-    And user of browser_not_signed_in opens "URL" received from user of browser_onedata
+    And user of browser_not_signed_in opens URL received from user of browser_onedata
     And user of browser_not_signed_in sees public data discovery page
     And user of browser_not_signed_in sees only following files on public data discovery page:
           dir1_2:
