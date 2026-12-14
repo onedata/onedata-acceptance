@@ -78,7 +78,19 @@ class VirtualizedListPage[T: NamedElement](ListPage):  # ruff: ignore[too-many-p
     def scroll_to_top(
         self, timeout: float = WAIT_FRONTEND, selector: str = DEFAULT_SCROLLBAR_SELECTOR
     ) -> None:
-        self.driver.execute_script(f"document.querySelector('{selector}').scrollTo(0, 0)")
+        did_scroll = self.driver.execute_script(
+            """
+            const scrollbar = document.querySelector(arguments[0]);
+            if (!scrollbar) {
+                return false;
+            }
+            scrollbar.scrollTo(0, 0);
+            return true;
+            """,
+            selector,
+        )
+        if not did_scroll:
+            return
 
         def is_top_window_loaded(_: WebDriver) -> bool:
             visible_items = self.get_visible_items()
