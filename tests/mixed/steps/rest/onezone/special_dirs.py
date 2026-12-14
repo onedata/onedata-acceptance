@@ -45,7 +45,7 @@ from tests.oneclient.steps.multi_file_steps import (
 )
 from tests.type_definitions import Hosts
 from tests.utils.bdd_utils import parsers, wt
-from tests.utils.http_exceptions import HTTPBadRequest, HTTPConflict, HTTPNotFound
+from tests.utils.http_exceptions import HTTPNotFound, HTTPNotImplemented
 from tests.utils.user_utils import Users
 
 EX_ERR_MSGS_REST = [
@@ -367,7 +367,7 @@ def try_to_create_file_in_special_dir_by_id(
         try:
             create_empty_file_in_dir_rest(users, user, hosts, host, dir_id, file_name)
             raise AssertionError(error_message)
-        except (HTTPBadRequest, HTTPConflict) as e:
+        except HTTPNotImplemented as e:
             _assert_ex_error_message_rest(str(e))
     elif "oneclient" in client.lower():
         try:
