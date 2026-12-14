@@ -47,9 +47,9 @@ def click_visit_provider(driver: WebDriver) -> None:
 
 
 @wt(
-    parsers.parse(
-        "user of {browser_id} sees that provider popup for "
-        'provider "{provider}" has appeared on world map'
+    parsers.re(
+        r"user of (?P<browser_id>\S+) sees that provider popup for "
+        r"provider \*(?P<provider>[^*\r\n]+)\* has appeared on world map$"
     )
 )
 @repeat_failed(timeout=WAIT_FRONTEND)

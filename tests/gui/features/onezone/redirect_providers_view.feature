@@ -26,8 +26,8 @@ Feature: Redirect to provider test
   Scenario: User is redirected to Onezone providers view using copied link from Oneprovider domain URL
     When user of browser1 clicks on "Data" in the main menu
     And user of browser1 clicks "Providers" of "space1" space in the sidebar
-    And user of browser1 clicks on info icon for provider "oneprovider-2" on space providers header tabs and copies its "domain" to the clipboard
+    And user of browser1 clicks on info icon for provider *oneprovider-2* on space providers header tabs and copies its *domain* to the clipboard
 
     And user of browser1 sends copied Oneprovider domain to user of browser2
-    And user of browser2 opens "Oneprovider domain" received from user of browser1 without waiting
-    Then user of browser2 sees that provider popup for provider "oneprovider-2" has appeared on world map
+    And user of browser2 opens *Oneprovider domain* received from user of browser1 without waiting
+    Then user of browser2 sees that provider popup for provider *oneprovider-2* has appeared on world map

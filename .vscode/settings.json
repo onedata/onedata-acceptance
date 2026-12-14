@@ -1,14 +1,21 @@
 {
   "makefile.extensionOutputFolder": "./.vscode",
-  "editor.rulers": [
-    100,
-  ],
+  "editor.rulers": [100],
   "python.analysis.typeCheckingMode": "off",
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff",
     "editor.formatOnSave": true,
     "editor.codeActionsOnSave": {
       "source.organizeImports.ruff": "explicit"
+    }
+  },
+  "highlight.regexes": {
+    "(?<!\\*)(\\*[^*\\r\\n]+\\*)(?!\\*)": {
+      "regexFlags": "g",
+      "filterFileRegex": "\\.feature$",
+      "decorations": [
+        { "color": "#e6a23c" }
+      ]
     }
   }
 }

@@ -47,7 +47,7 @@ Feature: Operations on file details modal with multibrowser
     And user of browser1 copies "Download" browser link of "dir1/dir2/file2" item to clipboard in "space1" space
     And user of browser1 sends copied URL to user of browser2
 
-    And user of browser2 opens "URL" received from user of browser1 without waiting
+    And user of browser2 opens *URL* received from user of browser1 without waiting
     And user of browser2 sees file browser in files tab in Oneprovider page
 
     And user of browser2 sees that "File download" modal has appeared
@@ -61,7 +61,7 @@ Feature: Operations on file details modal with multibrowser
     And user of browser1 copies "Show" browser link of "dir1/dir2/file2" item to clipboard in "space1" space
     And user of browser1 sends copied URL to user of browser2
 
-    And user of browser2 opens "URL" received from user of browser1 without waiting
+    And user of browser2 opens *URL* received from user of browser1 without waiting
     And user of browser2 sees file browser in files tab in Oneprovider page
 
     Then user of browser2 sees that "file2" item is selected in file browser

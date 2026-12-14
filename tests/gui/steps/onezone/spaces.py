@@ -587,8 +587,8 @@ def assert_harvester_on_list_on_space_harvesters_subpage(
 
 @wt(
     parsers.parse(
-        'user of {browser_id} clicks on info icon for provider "{provider}" on space providers header tabs'
-        ' and copies its "{property_name}" to the clipboard',
+        "user of {browser_id} clicks on info icon for provider *{provider}* on space providers header tabs"
+        " and copies its *{property_name}* to the clipboard",
     )
 )
 def click_info_icon_for_provider_and_copy_option(

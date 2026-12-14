@@ -34,5 +34,5 @@ Feature: Usage of shared file download links
     And user of space_owner_browser clicks "Copy download URL" option in data row menu in share's file browser
     And user of space_owner_browser sends copied URL to user of browser1
 
-    And user of browser1 opens "URL" received from user of space_owner_browser without waiting
+    And user of browser1 opens *URL* received from user of space_owner_browser without waiting
     Then user of browser1 sees that content of downloaded file "file1" is equal to: "1111"

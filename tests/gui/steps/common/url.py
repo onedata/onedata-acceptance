@@ -279,7 +279,7 @@ def open_site_url(
 
 @wt(
     parsers.re(
-        r'user of (?P<browser_id>\S+) opens "(?P<item_name>URL|Oneprovider domain)" '
+        r"user of (?P<browser_id>\S+) opens \*(?P<item_name>URL|Oneprovider domain)\* "
         r"received from user of \S+ without waiting$"
     )
 )
