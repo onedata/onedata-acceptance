@@ -18,7 +18,6 @@ from selenium.common.exceptions import (
     ElementNotInteractableException,
     NoSuchElementException,
 )
-from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.remote.webelement import WebElement as SeleniumWebElement
 
 from tests.gui.constants import WAIT_FRONTEND
@@ -48,7 +47,7 @@ from tests.gui.utils import OZLoggedIn, Popups
 from tests.gui.utils.core.web_objects import PageObjectNotFoundError
 from tests.gui.utils.generic import perform_action, transform, upload_lambda_path
 from tests.gui.utils.onezone.lambdas_subpage import LambdaAddForm, LambdaParameter
-from tests.gui.utils.web_elem_utils import wait_for_visible_element_using_getter
+from tests.gui.utils.web_elem_utils import hover_and_click, wait_for_visible_element_using_getter
 from tests.type_definitions import JsonObject, SeleniumDrivers
 from tests.utils.acceptance_utils import get_lambda_dump
 from tests.utils.bdd_utils import parsers, wt
@@ -220,9 +219,7 @@ def change_parameter_type_in_lambda_form(
     def choose_value_from_dropdown() -> None:
         with contextlib.suppress(NoSuchElementException, PageObjectNotFoundError):
             remove_element_btn = get_object_bracket().remove_element.web_elem
-            ActionChains(driver).move_to_element(remove_element_btn).click(
-                remove_element_btn
-            ).perform()
+            hover_and_click(driver, remove_element_btn)
 
             dropdown_trigger: SeleniumWebElement = wait_for_visible_element_using_getter(
                 driver, lambda _: get_object_bracket().type_dropdown, timeout=WAIT_FRONTEND // 4

@@ -11,7 +11,6 @@ from contextlib import suppress
 from datetime import datetime
 
 from selenium.common.exceptions import ElementClickInterceptedException, NoSuchElementException
-from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.remote.webelement import WebElement as SeleniumWebElement
 from selenium.webdriver.support.expected_conditions import url_to_be
@@ -35,7 +34,7 @@ from tests.gui.utils.common.modals.workflows_modals.store_details import StoreDe
 from tests.gui.utils.core.web_objects import PageObjectsSequence
 from tests.gui.utils.generic import perform_action
 from tests.gui.utils.oneprovider.automation import Task
-from tests.gui.utils.web_elem_utils import wait_for_visible_element_using_getter
+from tests.gui.utils.web_elem_utils import hover_and_click, wait_for_visible_element_using_getter
 from tests.type_definitions import SeleniumDrivers
 from tests.utils.bdd_utils import parsers, wt
 from tests.utils.path_utils import append_log_to_file
@@ -282,7 +281,7 @@ def open_raw_view_for_elem(
             return store_content
 
         store_content = perform_action(get_store_content_web_elem, timeout=WAIT_FRONTEND // 4)
-        ActionChains(driver).move_to_element(store_content).click(store_content).perform()
+        hover_and_click(driver, store_content)
 
     with suppress(NoSuchElementException):
         if modal.raw_view:

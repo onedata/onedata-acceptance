@@ -23,6 +23,7 @@ from tests.gui.utils.text import (
     parse_elements_sequence,
     parse_seq,
     parse_url,
+    transform,
 )
 from tests.type_definitions import Hosts, SeleniumDrivers
 from tests.utils.bdd_utils import given, parsers, wt
@@ -156,7 +157,7 @@ def change_application_path(selenium: SeleniumDrivers, browser_id: str, path: st
     driver.get(parse_url(driver.current_url).group("base_url") + "/#" + path)
 
 
-@wt(parsers.re(r"user of (?P<browser_id>.+?) sees that (?:url|URL) matches: (?P<path>.+)"))
+@wt(parsers.re(r"user of (?P<browser_id>.+?) sees that URL matches: (?P<path>.+)"))
 @repeat_failed(timeout=WAIT_FRONTEND)
 def is_url_matching(selenium: SeleniumDrivers, browser_id: str, path: str) -> None:
     driver = selenium[browser_id]
@@ -181,7 +182,7 @@ def _open_url(selenium: SeleniumDrivers, browser_id: str, url: str) -> None:
     )
 
 
-@wt(parsers.re(r"user of (?P<browser_id>.+?) opens received (?:url|URL)"))
+@wt(parsers.re(r"user of (?P<browser_id>.+?) opens received URL"))
 def open_received_url_with_base_url(
     selenium: SeleniumDrivers,
     browser_id: str,
@@ -195,8 +196,8 @@ def open_received_url_with_base_url(
 
 @wt(
     parsers.re(
-        r"user of (?P<browser_id>\S+) opens (?:url|URL) received from "
-        r"user of (?P<browser_id2>\S+)"
+        r"user of (?P<browser_id>\S+) opens URL received from "
+        r"user of (?P<browser_id2>\S+)$"
     )
 )
 def open_exactly_received_url(
@@ -277,16 +278,18 @@ def open_site_url(
 
 
 @wt(
-    parsers.parse(
-        "user of {browser_id} opens URL received from user of {browser2_id} without waiting"
+    parsers.re(
+        r"user of (?P<browser_id>\S+) opens \*(?P<item_name>URL|Oneprovider domain)\* "
+        r"received from user of \S+ without waiting$"
     )
 )
 def open_received_url_without_waiting(
-    selenium: SeleniumDrivers, browser_id: str, tmp_memory: TmpMemory
+    selenium: SeleniumDrivers, browser_id: str, tmp_memory: TmpMemory, item_name: str
 ) -> None:
-    driver = selenium[browser_id]
-    url = tmp_memory[browser_id]["mailbox"]["url"]
-    driver.get(url)
+    item = tmp_memory[browser_id]["mailbox"][transform(item_name)]
+    if item_name == "Oneprovider domain":
+        item = f"https://{item}"
+    selenium[browser_id].get(item)
 
 
 @wt(parsers.parse("user of {browser_id} copies a first resource ID from URL"))

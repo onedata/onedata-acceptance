@@ -70,6 +70,7 @@ from tests.gui.type_definitions import Clipboard, TmpMemory
 from tests.gui.utils import Onepanel
 from tests.gui.utils.common.popups.generic import AlertPopup
 from tests.gui.utils.onepanel.spaces import StartScanState
+from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence
 from tests.gui.utils.web_elem_utils import (
     wait_for_element_to_disappear_using_getter,
     wait_for_visible_element_using_getter,
@@ -409,11 +410,16 @@ def revoke_all_space_supports(selenium: SeleniumDrivers, browser_id: str, hosts:
     selenium[browser_id].refresh()
 
 
-@given(parsers.parse("there are no spaces supported by {provider_host} in Onepanel"))
-def g_revoke_all_space_supports_using_rest(hosts: Hosts, users: Users, provider_host: str) -> None:
+@given(
+    parsers.re(
+        rf"there are no spaces supported by (?P<provider_hosts>{ELEMENTS_SEQUENCE_PATTERN}) in Onepanel"
+    )
+)
+def g_revoke_all_space_supports_using_rest(hosts: Hosts, users: Users, provider_hosts: str) -> None:
     user = "onepanel"
-    provider_hostname = hosts[provider_host]["hostname"]
-    revoke_all_space_supports_using_rest(provider_hostname, user, users[user].password)
+    for provider_host in parse_elements_sequence(provider_hosts):
+        provider_hostname = hosts[provider_host]["hostname"]
+        revoke_all_space_supports_using_rest(provider_hostname, user, users[user].password)
 
 
 @wt(

@@ -29,7 +29,7 @@ from tests.gui.utils.core.exceptions import PageObjectNotFoundError
 from tests.gui.utils.generic import perform_action, transform
 from tests.gui.utils.onezone.token_caveats import CaveatField
 from tests.gui.utils.onezone.tokens_page import TokenRow
-from tests.gui.utils.web_elem_utils import is_element_visible_using_getter
+from tests.gui.utils.web_elem_utils import hover_and_click, is_element_visible_using_getter
 from tests.type_definitions import Hosts, SeleniumDrivers
 from tests.utils.bdd_utils import given, parsers, wt
 from tests.utils.utils import repeat_failed
@@ -55,7 +55,7 @@ def click_option_for_token_row_menu(driver: WebDriver, option: str) -> None:
     menu_item = perform_action(
         lambda: Popups(driver).menu_popup_with_text.menu[option.capitalize()]
     ).web_elem
-    ActionChains(driver).move_to_element(menu_item).click(menu_item).perform()
+    hover_and_click(driver, menu_item)
 
 
 def _click_on_btn_for_token(driver: WebDriver, token_name: str, btn: str) -> None:
@@ -392,7 +392,7 @@ def confirm_token_changes_in_sidebar(
     ).menu_button.web_elem
 
     ActionChains(driver).move_to_element(menu_web_elem).perform()
-    ActionChains(driver).move_to_element(button_web_elem).click(button_web_elem).perform()
+    hover_and_click(driver, button_web_elem)
 
 
 @wt(

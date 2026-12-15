@@ -10,7 +10,6 @@ import json
 import time
 
 from selenium.common.exceptions import WebDriverException
-from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.remote.webelement import WebElement as SeleniumWebElement
 
@@ -31,7 +30,10 @@ from tests.gui.utils.core import scroll_to_css_selector
 from tests.gui.utils.generic import perform_action, transform
 from tests.gui.utils.onezone.lambdas_subpage import LambdaParameter
 from tests.gui.utils.onezone.workflows_subpage import JSONWorkflowsPanel
-from tests.gui.utils.web_elem_utils import wait_for_element_to_disappear_using_getter
+from tests.gui.utils.web_elem_utils import (
+    hover_and_click,
+    wait_for_element_to_disappear_using_getter,
+)
 from tests.type_definitions import SeleniumDrivers
 from tests.utils.bdd_utils import parsers, wt
 from tests.utils.utils import element_has_class, repeat_failed
@@ -325,7 +327,7 @@ def add_task_to_empty_parallel_box(
     page = OZLoggedIn(selenium[browser_id]).automation
     lane = page.workflows_page.workflow_visualiser.workflow_lanes[lane_name]
     btn = lane.empty_parallel_box.add_task_button.web_elem
-    ActionChains(selenium[browser_id]).move_to_element(btn).click(btn).perform()
+    hover_and_click(selenium[browser_id], btn)
 
 
 @wt(
@@ -447,7 +449,7 @@ def click_save_button_for_workflow_edition(selenium: SeleniumDrivers, browser_id
     def button_disabled_condition() -> None:
         button_web_elem = get_save_button()
         with contextlib.suppress(WebDriverException):
-            ActionChains(driver).move_to_element(button_web_elem).click(button_web_elem).perform()
+            hover_and_click(driver, button_web_elem)
         message = "Changes were not saved successfully"
         assert button_web_elem.get_attribute("disabled"), message
         assert not element_has_class(button_web_elem, "clickable"), message

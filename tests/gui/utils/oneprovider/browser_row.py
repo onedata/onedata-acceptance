@@ -16,7 +16,7 @@ from selenium.webdriver.remote.webdriver import WebDriver
 from tests.gui.utils.core.base import NamedElement
 from tests.gui.utils.core.web_elements import Button, Label, WebElement
 from tests.gui.utils.generic import transform
-from tests.gui.utils.web_elem_utils import click_on_web_elem
+from tests.gui.utils.web_elem_utils import click_on_web_elem, hover_and_click
 from tests.utils.utils import element_has_class
 
 
@@ -71,7 +71,7 @@ class BrowserRow(NamedElement):
 
     def hover_to_btn_and_click(self, btn_name: str, driver: WebDriver) -> None:
         btn = getattr(self, btn_name)
-        ActionChains(driver).move_to_element(btn.web_elem).click(btn.web_elem).perform()
+        hover_and_click(driver, btn)
 
     def is_tag_visible(self, name: str) -> bool:
         try:

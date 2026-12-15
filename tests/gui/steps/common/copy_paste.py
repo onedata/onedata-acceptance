@@ -8,7 +8,7 @@ __license__ = "This software is released under the MIT license cited in LICENSE.
 
 
 from tests.gui.type_definitions import Clipboard, TmpMemory
-from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence
+from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence, transform
 from tests.utils.bdd_utils import parsers, wt
 
 
@@ -31,7 +31,7 @@ def send_copied_item_to_other_users(
 ) -> None:
     item = clipboard.paste(display=displays[browser_id])
     for browser in browser_list:
-        tmp_memory[browser]["mailbox"][item_type.lower()] = item
+        tmp_memory[browser]["mailbox"][transform(item_type)] = item
 
 
 @wt(parsers.parse("user of {browser_id} sees that copied token matches displayed one"))
