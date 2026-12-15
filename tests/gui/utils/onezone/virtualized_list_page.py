@@ -414,7 +414,6 @@ class VirtualizedListPage[T: NamedElement](ListPage):  # ruff: ignore[too-many-p
             expected_first_item_third_window,
             use_cached=use_cached,
         )
-
         if result.status is not ThirdWindowStatus.READY:
             count, _ = self._calculate_item_count(
                 second_window.start,
@@ -440,7 +439,6 @@ class VirtualizedListPage[T: NamedElement](ListPage):  # ruff: ignore[too-many-p
                 break
 
             first_item_this_window = self.get_item_name_at_slot(self.look_back_idx)
-
             if first_item_this_window != expected_first_item_next_window:
                 partial_scroll = True
                 break

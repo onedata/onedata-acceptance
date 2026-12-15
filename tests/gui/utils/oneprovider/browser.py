@@ -36,14 +36,14 @@ from .breadcrumbs import Breadcrumbs
 
 BROWSER_ROW_SELECTOR_PREFIX = ".data-row.fb-table-row"
 SECOND_WINDOW_ID = 2
-DEFAULT_SCROLL_SHIFT = 7
-SECOND_WINDOW_SCROLL_SHIFT = 8
 
 
 class Browser[T: NamedElement](VirtualizedListPage[T]):
     # Fields required by VirtualizedListPage
     item_selector_prefix = f"{BROWSER_ROW_SELECTOR_PREFIX}:nth-of-type"
     row_selector: ClassVar[str | None] = BROWSER_ROW_SELECTOR_PREFIX
+    default_scroll_shift: ClassVar[int] = 7
+    second_window_scroll_shift: ClassVar[int] = 8
 
     # Field required by Browser to be used at runtime to
     # create WebItemsSequence of rows and column headers of its subclasses via init_subclass
@@ -104,8 +104,8 @@ class Browser[T: NamedElement](VirtualizedListPage[T]):
         if window_id < 1:
             raise ValueError("window_id must be at least 1")
         if window_id == SECOND_WINDOW_ID:
-            return SECOND_WINDOW_SCROLL_SHIFT
-        return DEFAULT_SCROLL_SHIFT
+            return self.second_window_scroll_shift
+        return self.default_scroll_shift
 
     # FUNCTION FOR GETTING VISIBLE FILES AND THEIR FIELDS
 

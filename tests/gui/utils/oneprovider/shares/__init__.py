@@ -17,11 +17,6 @@ from tests.gui.utils.core.web_elements import (
     WebItemsSequence,
 )
 from tests.gui.utils.oneprovider.browser import Browser
-from tests.gui.utils.onezone.virtualized_list_page import (
-    DEFAULT_SCROLLBAR_SELECTOR,
-    ScrollAnchors,
-    VirtualizedListPage,
-)
 from tests.utils.utils import repeat_failed
 
 from ..breadcrumbs import Breadcrumbs
@@ -43,7 +38,7 @@ class SharesContentPage(Browser[SharesOptions]):
     item_selector_prefix = f"{SHARES_SELECTOR_PREFIX}:nth-of-type"
     item_cls = SharesOptions
     row_selector = None
-    scroll_shift = 6
+    default_scroll_shift = second_window_scroll_shift = 6
 
     no_shares_msg = Label(".content-info-content-container")
     name = Label(".file-browser .fb-breadcrumbs-dir > .truncate")
@@ -72,6 +67,3 @@ class SharesContentPage(Browser[SharesOptions]):
     @repeat_failed(timeout=WAIT_FRONTEND)
     def get_visible_shares_list(self) -> list[SharesOptions]:
         return [share for share in self.shares_list if share.name != ""]
-
-    def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
-        return ScrollAnchors(20, 20)
