@@ -17,7 +17,7 @@ from tests.gui.steps.rest.storages import (
     storage_data_from_config,
 )
 from tests.type_definitions import Hosts
-from tests.utils.http_exceptions import HTTPBadRequest
+from tests.utils.http_exceptions import HTTPConflict
 from tests.utils.user_utils import User
 from tests.utils.utils import repeat_failed
 
@@ -92,7 +92,7 @@ def remove_storage_by_id_when_unused(
 ) -> None:
     try:
         remove_storage_by_id(provider_hostname, onepanel_username, onepanel_password, storage_id)
-    except HTTPBadRequest as exc:
+    except HTTPConflict as exc:
         error_id = exc.response.json().get("error", {}).get("id")
         if error_id != "storageInUse":
             raise
