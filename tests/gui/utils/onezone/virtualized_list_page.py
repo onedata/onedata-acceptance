@@ -323,21 +323,9 @@ class VirtualizedListPage[T: NamedElement](ListPage):  # ruff: ignore[too-many-p
             return ThirdWindowResult(ThirdWindowStatus.TIMEOUT)
 
         if use_cached:
-            cached_windows = self.window_layout_cache[self.get_cache_key()]
-            further_windows_shift = self.get_scroll_shift_for_window_number(3)
-
-            if cached_windows and cached_windows.third and cached_windows.look_back_idx:
-                third_window_first_item_gui_idx = cached_windows.third.first_item_gui_idx
-                expected_next_item = self.get_item_name_at_slot(
-                    third_window_first_item_gui_idx + further_windows_shift
-                )
-                self.look_back_idx = cached_windows.look_back_idx
-
-                return ThirdWindowResult(
-                    status=ThirdWindowStatus.READY,
-                    anchor_name=new_anchor_name,
-                    expected_next_item=expected_next_item,
-                )
+            cached_result = self._get_cached_third_window_result(new_anchor_name)
+            if cached_result is not None:
+                return cached_result
 
         second_window_first_item_gui_idx = second_window.first_item_gui_idx
         names = self.get_element_names()
@@ -366,6 +354,25 @@ class VirtualizedListPage[T: NamedElement](ListPage):  # ruff: ignore[too-many-p
             anchor_name=new_anchor_name,
             expected_next_item=expected_next_item,
         )
+
+    def _get_cached_third_window_result(self, anchor_name: str) -> ThirdWindowResult | None:
+        cached_windows = self.window_layout_cache[self.get_cache_key()]
+        further_windows_shift = self.get_scroll_shift_for_window_number(3)
+
+        if cached_windows and cached_windows.third and cached_windows.look_back_idx:
+            third_window_first_item_gui_idx = cached_windows.third.first_item_gui_idx
+            expected_next_item = self.get_item_name_at_slot(
+                third_window_first_item_gui_idx + further_windows_shift
+            )
+            self.look_back_idx = cached_windows.look_back_idx
+
+            return ThirdWindowResult(
+                status=ThirdWindowStatus.READY,
+                anchor_name=anchor_name,
+                expected_next_item=expected_next_item,
+            )
+
+        return None
 
     def get_cache_key(self) -> WindowLayoutCacheKey:
         return WindowLayoutCacheKey(type(self), self.get_screen_size())
@@ -471,7 +478,5 @@ class VirtualizedListPage[T: NamedElement](ListPage):  # ruff: ignore[too-many-p
         if windows.second is None:
             return windows.first.start + windows.first.capacity
 
-        if self.get_cache_key() not in self.window_layout_cache:
-            self.add_inital_window_layout_to_cache(windows)
-
+        self.add_inital_window_layout_to_cache(windows)
         return self._count_from_second_window(windows.second, use_cached=use_cached)
