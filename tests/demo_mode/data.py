@@ -13,7 +13,7 @@ from tests.demo_mode.utils.rest import (
     get_oneprovider_configuration,
 )
 from tests.utils.docker_utils import container_ip
-from tests.utils.http_exceptions import HTTPBadRequest, HTTPNotFound
+from tests.utils.http_exceptions import HTTPBadRequest, HTTPNotFound, HTTPServiceUnavailable
 from tests.utils.utils import repeat_failed
 
 
@@ -103,7 +103,7 @@ def assert_file_content(
 @repeat_failed(
     timeout=SPACE_SYNC_TIMEOUT,
     interval=1,
-    exceptions=(AssertionError, HTTPBadRequest, HTTPNotFound),
+    exceptions=(AssertionError, HTTPBadRequest, HTTPNotFound, HTTPServiceUnavailable),
 )
 def await_file_content(
     provider: Oneprovider,
