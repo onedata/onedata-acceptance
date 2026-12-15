@@ -8,11 +8,9 @@ __license__ = "This software is released under the MIT license cited in LICENSE.
 
 import time
 from collections.abc import Iterator
-from itertools import zip_longest
 
 import requests
 from selenium.common.exceptions import NoSuchElementException
-from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.remote.webdriver import WebDriver
 
 from tests import OP_REST_PORT
@@ -22,8 +20,9 @@ from tests.gui.type_definitions import Clipboard
 from tests.gui.utils import OZLoggedIn, Popups
 from tests.gui.utils.generic import transform
 from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence
+from tests.gui.utils.web_elem_utils import hover_and_click
 from tests.type_definitions import Hosts, SeleniumDrivers
-from tests.utils.bdd_utils import given, parsers, wt
+from tests.utils.bdd_utils import parsers, wt
 from tests.utils.onenv_utils import run_onenv_command
 from tests.utils.rest_utils import get_provider_rest_path, http_get
 from tests.utils.user_utils import Users
@@ -48,27 +47,9 @@ def click_visit_provider(driver: WebDriver) -> None:
 
 
 @wt(
-    parsers.parse(
-        "user of {browser_id} sees that provider popup for "
-        'provider named "{provider_name}" has appeared on world map'
-    )
-)
-@repeat_failed(timeout=WAIT_FRONTEND)
-def assert_popup_for_provider_with_name_has_appeared_on_map(
-    selenium: SeleniumDrivers, browser_id: str, provider_name: str
-) -> None:
-    driver = selenium[browser_id]
-    error_message = 'Popup displayed for provider named "{}" instead of "{}"'
-    expected_provider_name = Popups(driver).provider_map_popover.provider_name
-    assert provider_name == expected_provider_name, error_message.format(
-        expected_provider_name, provider_name
-    )
-
-
-@wt(
-    parsers.parse(
-        "user of {browser_id} sees that provider popup for "
-        'provider "{provider}" has appeared on world map'
+    parsers.re(
+        r"user of (?P<browser_id>\S+) sees that provider popup for "
+        r"provider \*(?P<provider>[^*\r\n]+)\* has appeared on world map$"
     )
 )
 @repeat_failed(timeout=WAIT_FRONTEND)
@@ -77,19 +58,25 @@ def assert_popup_for_provider_has_appeared_on_map(
     browser_id: str,
     provider: str,
     hosts: Hosts,
-    clipboard: Clipboard,
-    displays: dict[str, str],
 ) -> None:
     driver = selenium[browser_id]
-    error_message = 'Popup displayed for provider named "{}" instead of "{}"'
-    try:
-        expected_provider_name = Popups(driver).provider_map_popover.provider_name
-    except NoSuchElementException:
-        Popups(driver).provider_details.values[0].copy_to_clipboard.click()
-        expected_provider_name = clipboard.paste(display=displays[browser_id])
-    provider_name = hosts[provider]["name"]
-    assert provider_name == expected_provider_name, error_message.format(
-        expected_provider_name, provider_name
+    displayed_name = Popups(driver).provider_map_popover.provider_name
+    expected_name = hosts[provider]["name"]
+    assert displayed_name == expected_name, (
+        f'Map popup displayed provider "{displayed_name}" instead of "{expected_name}"'
+    )
+
+
+@wt(parsers.parse('user of {browser_id} sees the details popup for provider "{provider}"'))
+@repeat_failed(timeout=WAIT_FRONTEND)
+def assert_provider_details_popup(
+    selenium: SeleniumDrivers, browser_id: str, provider: str, hosts: Hosts
+) -> None:
+    driver = selenium[browser_id]
+    displayed_name = Popups(driver).provider_details.properties["name"].value
+    expected_name = hosts[provider]["name"]
+    assert displayed_name == expected_name, (
+        f'Details popup displayed provider "{displayed_name}" instead of "{expected_name}"'
     )
 
 
@@ -162,68 +149,6 @@ def assert_no_provider_popup_on_world_map(selenium: SeleniumDrivers, browser_id:
 @repeat_failed(timeout=WAIT_FRONTEND)
 def click_on_world_map(selenium: SeleniumDrivers, browser_id: str) -> None:
     OZLoggedIn(selenium[browser_id]).providers.map_point.click()
-
-
-@given(
-    parsers.re(
-        rf"users? of (?P<browser_id_list>{ELEMENTS_SEQUENCE_PATTERN}) clicked on "
-        rf"(?P<providers>{ELEMENTS_SEQUENCE_PATTERN}) provider in expanded "
-        r'"GO TO YOUR FILES" Onezone panel'
-    ),
-    converters={
-        "browser_id_list": parse_elements_sequence,
-        "providers": parse_elements_sequence,
-    },
-)
-@repeat_failed(timeout=WAIT_BACKEND)
-def g_click_on_provider_in_go_to_your_files_oz_panel(
-    selenium: SeleniumDrivers,
-    browser_id_list: list[str],
-    providers: list[str],
-    hosts: Hosts,
-) -> None:
-    for browser_id, provider in zip_longest(browser_id_list, providers, fillvalue=providers[-1]):
-        provider_name = hosts[provider]["name"]
-        OZLoggedIn(selenium[browser_id]).data.providers[provider_name].click()
-
-
-@wt(
-    parsers.parse(
-        'user of {browser_id} clicks on "{provider}" provider '
-        'in expanded "GO TO YOUR FILES" Onezone panel'
-    )
-)
-@repeat_failed(timeout=WAIT_BACKEND)
-def wt_click_on_provider_in_go_to_your_files_oz_panel(
-    selenium: SeleniumDrivers, browser_id: str, provider: str, hosts: Hosts
-) -> None:
-    provider = hosts[provider]["name"]
-    OZLoggedIn(selenium[browser_id]).data.providers[provider].click()
-
-
-@wt(
-    parsers.parse(
-        "user of {browser_id} clicks on provider named "
-        '"{provider}" in expanded "GO TO YOUR FILES" Onezone panel'
-    )
-)
-@repeat_failed(timeout=WAIT_BACKEND)
-def wt_click_on_provider_with_name_in_go_to_your_files_oz_panel(
-    selenium: SeleniumDrivers, browser_id: str, provider: str
-) -> None:
-    OZLoggedIn(selenium[browser_id]).data.providers[provider].click()
-
-
-@wt(
-    parsers.parse(
-        'user of {browser_id} sees that there is no provider in "GO TO YOUR FILES" Onezone panel'
-    )
-)
-@repeat_failed(timeout=WAIT_BACKEND)
-def assert_list_of_providers_is_empty(selenium: SeleniumDrivers, browser_id: str) -> None:
-    driver = selenium[browser_id]
-    count = OZLoggedIn(driver).data.providers.count()
-    assert count == 0, f"Providers count is {count} instead of expected 0"
 
 
 @wt(parsers.parse('user of {browser_id} sees that provider "{provider}" in Onezone is working'))
@@ -341,16 +266,16 @@ def click_on_menu_button_of_provider_on_providers_list(
     selenium: SeleniumDrivers, browser_id: str, provider: str, hosts: Hosts
 ) -> None:
     button = "menu button"
-    click_on_button_on_providers_list(selenium, browser_id, provider, hosts, button)
+    click_space_provider_row_button(selenium, browser_id, provider, hosts, button)
 
 
 @wt(
-    parsers.parse(
-        'user of {browser_id} clicks {button} for "{provider}"'
-        " provider on space providers data page"
+    parsers.re(
+        r"user of (?P<browser_id>.+) clicks (?P<button>information button|menu button)"
+        r' for "(?P<provider>[^"]+)" provider on space providers data page'
     )
 )
-def click_on_button_on_providers_list(
+def click_space_provider_row_button(
     selenium: SeleniumDrivers,
     browser_id: str,
     provider: str,
@@ -359,18 +284,11 @@ def click_on_button_on_providers_list(
 ) -> None:
     driver = selenium[browser_id]
     provider_name = hosts[provider]["name"]
-    button = transform(button)
-
-    button_elem = getattr(
-        OZLoggedIn(driver).data.providers_page.providers_list[provider_name],
-        transform(button),
-    )
-    if button == "information_button":
-        ActionChains(driver).move_to_element(button_elem.web_elem).click(
-            button_elem.web_elem
-        ).perform()
+    provider_row = OZLoggedIn(driver).data.providers_page.providers_list[provider_name]
+    if button == "information button":
+        hover_and_click(driver, provider_row.flippable_info_icon)
     else:
-        button_elem.click()
+        provider_row.menu_button.click()
 
 
 def click_on_cease_support_in_menu_of_provider_on_providers_list(

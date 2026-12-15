@@ -15,6 +15,7 @@ from tests.gui.utils.core.web_elements import (
     WebItem,
     WebItemsSequence,
 )
+from tests.gui.utils.web_elem_utils import hover_and_click
 from tests.utils.utils import element_has_class
 
 __author__ = "Wojciech Szmelich"
@@ -41,7 +42,7 @@ class ColumnOption(PageObject):
 
     def hover_to_button_and_click(self, button_type: str, driver: WebDriver) -> None:
         btn = getattr(self, f"{button_type}_column_icon")
-        ActionChains(driver).move_to_element(btn.web_elem).click(btn.web_elem).perform()
+        hover_and_click(driver, btn)
 
 
 class XattrColumnEditor(PageObject):

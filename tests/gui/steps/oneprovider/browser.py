@@ -12,7 +12,6 @@ from datetime import datetime
 from typing import Protocol
 
 from selenium.common.exceptions import NoSuchElementException
-from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.remote.webdriver import WebDriver
 
 from tests.gui.constants import WAIT_BACKEND, WAIT_FRONTEND
@@ -30,7 +29,7 @@ from tests.gui.utils.enums import ListElement
 from tests.gui.utils.generic import perform_action, sort_json_from_string, transform
 from tests.gui.utils.oneprovider.browser import Browser
 from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence, parse_seq
-from tests.gui.utils.web_elem_utils import wait_for_visible_element_using_getter
+from tests.gui.utils.web_elem_utils import hover_and_click, wait_for_visible_element_using_getter
 from tests.type_definitions import SeleniumDrivers
 from tests.utils.bdd_utils import parsers, wt
 from tests.utils.utils import repeat_failed
@@ -216,7 +215,7 @@ def click_on_breadcrumbs_menu(
     driver = selenium[browser_id]
     breadcrumbs = getattr(OPLoggedIn(driver), transform(which_browser)).breadcrumbs
     menu_btn = breadcrumbs.menu_button.web_elem
-    ActionChains(driver).move_to_element(menu_btn).click(menu_btn).perform()
+    hover_and_click(driver, menu_btn)
 
 
 def _get_items_list_from_browser(
@@ -638,7 +637,7 @@ def click_menu_for_elem_in_browser(
 ) -> None:
     browser = tmp_memory[browser_id][transform(which_browser)]
     menu_button = browser.data[item_name].menu_button.web_elem
-    ActionChains(selenium[browser_id]).move_to_element(menu_button).click(menu_button).perform()
+    hover_and_click(selenium[browser_id], menu_button)
 
 
 @wt(

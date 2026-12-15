@@ -81,4 +81,4 @@ Feature: Basic management of providers in Onezone GUI
     And user of space_owner_browser clicks the map on "space3" space overview data page
 
     And user of space_owner_browser clicks information button for "oneprovider-1" provider on space providers data page
-    Then user of space_owner_browser sees that provider popup for provider "oneprovider-1" has appeared on world map
+    Then user of space_owner_browser sees the details popup for provider "oneprovider-1"

@@ -20,13 +20,13 @@ Feature: Basic management of providers in Onezone GUI
   Scenario: User opens provider popup by clicking on supporting provider in data page
     When user of browser clicks on "Providers" in the main menu
     And user of browser clicks on provider "oneprovider-1" in providers sidebar
-    Then user of browser sees that provider popup for provider "oneprovider-1" has appeared on world map
+    Then user of browser sees that provider popup for provider *oneprovider-1* has appeared on world map
 
 
   Scenario: User can go to Oneprovider by clicking on Visit provider in provider's popup
     When user of browser clicks on "Providers" in the main menu
     And user of browser clicks on provider "oneprovider-1" in providers sidebar
-    And user of browser sees that provider popup for provider "oneprovider-1" has appeared on world map
+    And user of browser sees that provider popup for provider *oneprovider-1* has appeared on world map
 
     Then user of browser clicks on Visit provider button on provider popover
     And user of browser sees file browser in files tab in Oneprovider page
