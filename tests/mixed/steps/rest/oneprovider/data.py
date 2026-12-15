@@ -1,7 +1,7 @@
 """Utils to facilitate data operations in Oneprovider using REST API."""
 
 __author__ = "Michal Cwiertnia, Michal Stanisz"
-__copyright__ = "Copyright (C) 2017-2018 Onedata (onedata.org)"
+__copyright__ = "Copyright (C) 2017-2026 Onedata (onedata.org)"
 __license__ = "This software is released under the MIT license cited in LICENSE.txt"
 
 from collections.abc import Iterable, Mapping

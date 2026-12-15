@@ -15,7 +15,7 @@ import yaml
 from tests import OZ_REST_PORT
 from tests.gui.steps.rest.groups import delete_group_if_present_using_rest
 from tests.utils.bdd_utils import given, parsers, wt
-from tests.utils.http_exceptions import HTTPConflict, HTTPForbidden
+from tests.utils.http_exceptions import HTTPConflict
 from tests.utils.rest_utils import (
     get_zone_rest_path,
     http_delete,
@@ -315,7 +315,7 @@ def remove_all_groups_rest(user: str, hosts: HostsConfig, users: Users) -> None:
 
 
 def _try_to_remove_group(group_id: str, zone_hostname: str, user: str, users: Users) -> None:
-    with contextlib.suppress(HTTPConflict, HTTPForbidden):
+    with contextlib.suppress(HTTPConflict):
         http_delete(
             ip=zone_hostname,
             port=OZ_REST_PORT,

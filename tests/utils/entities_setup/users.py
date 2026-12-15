@@ -16,7 +16,7 @@ from pytest_bdd import given
 from tests import OZ_REST_PORT, PANEL_REST_PORT
 from tests.utils.bdd_utils import parsers
 from tests.utils.entities_setup.spaces import _rm_all_spaces_for_users_list
-from tests.utils.http_exceptions import HTTPBadRequest, HTTPConflict, HTTPError, HTTPNotFound
+from tests.utils.http_exceptions import HTTPConflict, HTTPError, HTTPNotFound
 from tests.utils.rest_utils import (
     get_panel_rest_path,
     get_zone_rest_path,
@@ -204,7 +204,7 @@ def _create_user(
         return _create_new_user(
             zone_hostname, onepanel_credentials, username, password, user_conf_details
         )
-    except (HTTPBadRequest, HTTPConflict) as exc:
+    except HTTPConflict as exc:
         # this error appear when trying to create user with name that already exist
         # (possible remnants from previous tests)
         if rm_users:
