@@ -103,17 +103,7 @@ class Browser[T: NamedElement](VirtualizedListPage[T]):
             raise ValueError("window_id must be at least 1")
         if window_id == 2:  # noqa: PLR2004 - second window number
             return self.second_window_scroll_shift
-        if window_id != 3:  # noqa: PLR2004 - third window number
-            return self.default_scroll_shift
-
-        layout = self.window_layout_cache.get(self.get_cache_key())
-        if layout is None or layout.second is None:
-            return self.default_scroll_shift
-
-        shift_by_second_window_start = {11: 9, 12: 8}
-        # there is subtle difference in number of displayed files in file browser between local and bamboo runs
-        # so we need to adjust a scroll shift using hardcoded mapping
-        return shift_by_second_window_start.get(layout.second.start, self.default_scroll_shift)
+        return self.default_scroll_shift
 
     # FUNCTION FOR GETTING VISIBLE FILES AND THEIR FIELDS
 

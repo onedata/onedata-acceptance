@@ -228,7 +228,6 @@ class VirtualizedListPage[T: NamedElement](ListPage):  # ruff: ignore[too-many-p
         second_window_anchor_idx = next_visible_names.index(
             self.get_item_name_at_slot(scroll_anchor_index)
         )
-
         layout.second = WindowMetrics(
             start=first_idx_after_scroll,
             capacity=len(next_visible_names),
@@ -316,6 +315,8 @@ class VirtualizedListPage[T: NamedElement](ListPage):  # ruff: ignore[too-many-p
         use_cached: bool = False,
     ) -> ThirdWindowResult:
         scroll_anchor_index = self.get_initial_and_next_scroll_anchors().next_windows
+        second_window_shift = self.get_scroll_shift_for_window_number(2)
+        further_windows_shift = self.get_scroll_shift_for_window_number(3)
 
         try:
             new_anchor_name = self.scroll_and_wait_for_item_change(previous_anchor_name)
@@ -329,13 +330,10 @@ class VirtualizedListPage[T: NamedElement](ListPage):  # ruff: ignore[too-many-p
 
         second_window_first_item_gui_idx = second_window.first_item_gui_idx
         names = self.get_element_names()
-
         if names[0] != expected_first_item:
             return ThirdWindowResult(ThirdWindowStatus.UNEXPECTED_FIRST_ITEM)
 
         anchor_shift = names.index(new_anchor_name) - names.index(previous_anchor_name)
-        second_window_shift = self.get_scroll_shift_for_window_number(2)
-        further_windows_shift = self.get_scroll_shift_for_window_number(3)
         expected_next_item = names[further_windows_shift]
 
         layout = self.window_layout_cache[self.get_cache_key()]
