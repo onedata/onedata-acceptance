@@ -30,6 +30,7 @@ from tests.gui.utils import Modals, OPLoggedIn
 from tests.gui.utils import PublicShareView as public_share
 from tests.gui.utils.enums import ListElement
 from tests.gui.utils.generic import transform
+from tests.gui.utils.oneprovider.browser import Browser
 from tests.gui.utils.oneprovider.browser_row import BrowserRow
 from tests.gui.utils.oneprovider.file_browser import FileSelector
 from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence
@@ -467,35 +468,40 @@ def count_files_while_scrolling(
     """
 
     browser = tmp_memory[browser_id][transform(which_browser.value)]
-
-    if carefully:
-        detected_files = []
-        visible_files = browser.get_field_value_from_visible_rows(browser.files_list)
-        new_files = [f for f in visible_files if f]
-        while new_files:
-            detected_files.extend(new_files)
-            # click some browser elem
-            browser.click_header()
-            # scroll about 5 files downs
-            for _ in range(5):
-                browser.scroll_one_file_down()
-            # wait if page does not respond instantly
-            for _ in range(10):
-                try:
-                    visible_files = browser.get_field_value_from_visible_rows(browser.files_list)
-                    break
-                except StaleElementReferenceException:
-                    time.sleep(0.1)
-            new_files = [f for f in visible_files if f and f not in detected_files]
-        error_message = (
-            f"There are {len(detected_files)} files in file browser "
-            f"when should be {count}, file list: {detected_files}"
-        )
-        assert len(detected_files) == count, error_message
-    else:
+    if not carefully:
         assert_n_items_in_items_list(
             browser, selenium, browser_id, count, ListElement.FILES, "name", unique=False
         )
+        return
+
+    _assert_file_count_by_scrolling(browser, count)
+
+
+def _assert_file_count_by_scrolling(browser: Browser[BrowserRow], count: int) -> None:
+    detected_files = []
+    visible_files = browser.get_field_value_from_visible_rows(browser.files_list)
+    new_files = [f for f in visible_files if f]
+    while new_files:
+        detected_files.extend(new_files)
+        # click some browser elem
+        browser.click_header()
+        # scroll about 5 files downs
+        for _ in range(5):
+            browser.scroll_one_file_down()
+        # wait if page does not respond instantly
+        for _ in range(10):
+            try:
+                visible_files = browser.get_field_value_from_visible_rows(browser.files_list)
+                break
+            except StaleElementReferenceException:
+                time.sleep(0.1)
+        new_files = [f for f in visible_files if f and f not in detected_files]
+
+    error_message = (
+        f"There are {len(detected_files)} files in file browser "
+        f"when should be {count}, files list: {detected_files}"
+    )
+    assert len(detected_files) == count, error_message
 
 
 @wt(
