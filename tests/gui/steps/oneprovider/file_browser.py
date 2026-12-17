@@ -19,6 +19,7 @@ from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.support.ui import WebDriverWait
 
 from tests.gui.constants import WAIT_BACKEND, WAIT_FRONTEND
+from tests.gui.steps.common.common import assert_n_items_in_items_list
 from tests.gui.steps.common.miscellaneous import press_enter_on_active_element
 from tests.gui.steps.common.url import refresh_site
 from tests.gui.steps.modals.details_modal import assert_tab_in_modal
@@ -27,7 +28,9 @@ from tests.gui.steps.oneprovider.data_tab import assert_browser_in_tab_in_op
 from tests.gui.type_definitions import Clipboard, TarTree, TmpMemory, WhichBrowser
 from tests.gui.utils import Modals, OPLoggedIn
 from tests.gui.utils import PublicShareView as public_share
+from tests.gui.utils.enums import ListElement
 from tests.gui.utils.generic import transform
+from tests.gui.utils.oneprovider.browser import Browser
 from tests.gui.utils.oneprovider.browser_row import BrowserRow
 from tests.gui.utils.oneprovider.file_browser import FileSelector
 from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence
@@ -441,14 +444,22 @@ def confirm_rename_directory(selenium: SeleniumDrivers, browser_id: str, option:
 
 
 @wt(
-    parsers.parse(
-        "user of {browser_id} scrolls to the bottom of {which_browser:WhichBrowser} "
-        "and sees there are {count} files",
-        extra_types={"WhichBrowser": WhichBrowser},
-    )
+    parsers.re(
+        r"user of (?P<browser_id>.+?)(?: (?P<carefully>carefully))?"
+        r" scrolls to the bottom of "
+        r"(?P<which_browser>file browser|archive file browser|"
+        r"dataset archive browser|archive recall browser) "
+        r"and sees there are (?P<count>.+?) files"
+    ),
+    converters={"which_browser": WhichBrowser, "carefully": bool},
 )
 def count_files_while_scrolling(
-    browser_id: str, count: str, tmp_memory: TmpMemory, which_browser: WhichBrowser
+    selenium: SeleniumDrivers,
+    browser_id: str,
+    count: int,
+    tmp_memory: TmpMemory,
+    which_browser: WhichBrowser,
+    carefully: bool,
 ) -> None:
     """
     In order to stabilize this function, func does not scroll too much at once
@@ -457,6 +468,16 @@ def count_files_while_scrolling(
     """
 
     browser = tmp_memory[browser_id][transform(which_browser.value)]
+    if not carefully:
+        assert_n_items_in_items_list(
+            browser, selenium, browser_id, count, ListElement.FILES, "name", unique=False
+        )
+        return
+
+    _assert_file_count_by_scrolling(browser, count)
+
+
+def _assert_file_count_by_scrolling(browser: Browser[BrowserRow], count: int) -> None:
     detected_files = []
     visible_files = browser.get_field_value_from_visible_rows(browser.files_list)
     new_files = [f for f in visible_files if f]
@@ -475,11 +496,12 @@ def count_files_while_scrolling(
             except StaleElementReferenceException:
                 time.sleep(0.1)
         new_files = [f for f in visible_files if f and f not in detected_files]
+
     error_message = (
         f"There are {len(detected_files)} files in file browser "
-        f"when should be {count}, file list: {detected_files}"
+        f"when should be {count}, files list: {detected_files}"
     )
-    assert len(detected_files) == int(count), error_message
+    assert len(detected_files) == count, error_message
 
 
 @wt(

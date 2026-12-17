@@ -104,6 +104,7 @@ def assert_n_items_in_items_list(
                 ListElement.SHARES,
                 ListElement.GROUPS_HEADERS,
                 ListElement.GROUPS,
+                ListElement.FILES,
             ]
             and number is not None
             and isinstance(page, VirtualizedListPage)

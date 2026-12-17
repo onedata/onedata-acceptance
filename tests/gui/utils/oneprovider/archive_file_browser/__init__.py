@@ -15,8 +15,8 @@ from ..browser import Browser
 from .data_row import DataRow
 
 
-class _ArchiveFileBrowser(Browser):
-    row_cls = DataRow
+class _ArchiveFileBrowser(Browser[DataRow]):
+    item_cls = DataRow
 
     def __str__(self) -> str:
         return f"archive file browser in {self.parent}"
