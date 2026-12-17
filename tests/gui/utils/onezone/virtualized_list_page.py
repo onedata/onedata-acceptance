@@ -398,6 +398,12 @@ class VirtualizedListPage[T: NamedElement](ListPage):  # ruff: ignore[too-many-p
         if partial_scroll:
             shift = second_window_shift if completed_scrolls == 0 else further_windows_shift
             item_count += shift - item_names.index(expected_first_item)
+        else:
+            expected_first_item_idx = item_names.index(expected_first_item)
+            # Sometime at the end, look_back_idx does not point to the first item of the window
+            # And in those cases we falsely assume there was no partial scroll, so it is needed to adjust the count
+            if expected_first_item_idx > 0:
+                item_count -= expected_first_item_idx
 
         return item_count + len(item_names), item_names
 
@@ -442,7 +448,6 @@ class VirtualizedListPage[T: NamedElement](ListPage):  # ruff: ignore[too-many-p
                 new_anchor_name = self.scroll_and_wait_for_item_change(previous_anchor_name)
             except TimeoutException:
                 break
-
             first_item_this_window = self.get_item_name_at_slot(self.look_back_idx)
             if first_item_this_window != expected_first_item_next_window:
                 partial_scroll = True
@@ -459,7 +464,9 @@ class VirtualizedListPage[T: NamedElement](ListPage):  # ruff: ignore[too-many-p
             second_window.start,
             completed_scrolls=completed_scrolls,
             partial_scroll=partial_scroll,
-            expected_first_item=expected_first_item_next_window,
+            expected_first_item=expected_first_item_next_window
+            if partial_scroll
+            else first_item_this_window,
         )
         return count
 
