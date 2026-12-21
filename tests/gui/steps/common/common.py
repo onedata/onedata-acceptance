@@ -109,7 +109,7 @@ def assert_n_items_in_items_list(
             and number is not None
             and isinstance(page, VirtualizedListPage)
         ):
-            counted_items = page.count_items()
+            counted_items, _ = page.count_items()
             assert counted_items == number, f"Counted {counted_items} but expected {number}"
             page.scroll_to_top(timeout=2 * WAIT_BACKEND)
             return set()

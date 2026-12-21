@@ -316,9 +316,6 @@ class DataPage(VirtualizedListPage[SpaceHeader], SidebarPanelPage):
         key = Keys.ARROW_DOWN if direction == "down" else Keys.ARROW_UP
         ActionChains(self.driver).move_to_element(self.sidebar_element).send_keys(key).perform()
 
-    def get_element_names(self) -> list[str]:
-        return [space.name for space in self.get_visible_spaces_list()]
-
     def get_visible_items(self) -> list[SpaceHeader]:
         return self.get_visible_spaces_list()
 
