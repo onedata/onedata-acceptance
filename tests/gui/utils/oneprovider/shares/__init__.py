@@ -6,6 +6,7 @@ __license__ = "This software is released under the MIT license cited in LICENSE.
 
 
 from collections.abc import Collection
+from typing import override
 
 from tests.gui.constants import WAIT_FRONTEND
 from tests.gui.utils.core.base import NamedElement
@@ -17,6 +18,7 @@ from tests.gui.utils.core.web_elements import (
     WebItemsSequence,
 )
 from tests.gui.utils.oneprovider.browser import Browser
+from tests.gui.utils.onezone.virtualized_list_page import ScrollAnchors
 from tests.utils.utils import repeat_failed
 
 from ..breadcrumbs import Breadcrumbs
@@ -67,3 +69,7 @@ class SharesContentPage(Browser[SharesOptions]):
     @repeat_failed(timeout=WAIT_FRONTEND)
     def get_visible_shares_list(self) -> list[SharesOptions]:
         return [share for share in self.shares_list if share.name != ""]
+
+    @override
+    def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
+        return ScrollAnchors(20, 20)

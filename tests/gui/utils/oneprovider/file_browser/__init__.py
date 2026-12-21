@@ -9,7 +9,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from functools import partial
 from platform import system as get_system
-from typing import Protocol, cast, override
+from typing import Protocol, cast
 
 from selenium.webdriver import ActionChains
 from selenium.webdriver.common.keys import Keys
@@ -48,7 +48,6 @@ class FileColumnHeader(PageObject):
 class _FileBrowser(Browser[DataRow]):
     item_cls = DataRow
     column_header_cls = FileColumnHeader
-    default_scroll_shift = 7
 
     new_directory_button = Button(".toolbar-buttons .file-action-newDirectory")
     upload_files_button = Button(".toolbar-buttons .browser-upload")
@@ -88,22 +87,6 @@ class _FileBrowser(Browser[DataRow]):
         """
         with rm_css_cls(self.driver, self._upload_input, "hidden") as elem:
             elem.send_keys(files)
-
-    @override
-    def get_scroll_shift_for_window_number(self, window_id: int) -> int:
-        if window_id < 1:
-            raise ValueError("window_id must be at least 1")
-        if window_id != 2:  # noqa: PLR2004 - third window number
-            return self.default_scroll_shift
-
-        layout = self.window_layout_cache.get(self.get_cache_key())
-        if layout is None or layout.second is None:
-            return self.default_scroll_shift
-
-        shift_by_second_window_start = {9: 9, 10: 8}
-        # there is subtle difference in number of displayed files in file browser between local and bamboo runs
-        # so we need to adjust a scroll shift using hardcoded mapping
-        return shift_by_second_window_start.get(layout.second.start, self.default_scroll_shift)
 
 
 FileBrowser = partial(WebItem, cls=_FileBrowser)
