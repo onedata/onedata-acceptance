@@ -40,7 +40,6 @@ class SharesContentPage(Browser[SharesOptions]):
     item_selector_prefix = f"{SHARES_SELECTOR_PREFIX}:nth-of-type"
     item_cls = SharesOptions
     row_selector = None
-    default_scroll_shift = second_window_scroll_shift = 6
 
     no_shares_msg = Label(".content-info-content-container")
     name = Label(".file-browser .fb-breadcrumbs-dir > .truncate")

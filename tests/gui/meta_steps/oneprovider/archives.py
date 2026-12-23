@@ -582,7 +582,7 @@ def assert_number_of_archives_with_scrolling(
 ) -> None:
     browser = tmp_memory[browser_id][transform(which_browser.value)]
     assert_n_items_in_items_list(
-        browser, selenium, browser_id, int(number), ListElement.FILES, "description"
+        browser, selenium, browser_id, int(number), ListElement.ARCHIVES, main_field="description"
     )
 
 

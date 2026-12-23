@@ -64,13 +64,12 @@ from tests.utils.utils import repeat_failed
 
 
 def assert_n_items_in_items_list(
-    page: ListPage | Browser,
+    page: ListPage,
     selenium: dict[str, WebDriver],
     browser_id: str,
     number: int | None,
     items_type: ListElement,
     main_field: ListItemMainField,
-    unique: bool = True,
 ) -> set[str]:
     driver = selenium[browser_id]
 
@@ -79,55 +78,41 @@ def assert_n_items_in_items_list(
     ):
         return set()
 
-    items = get_visible_items_list(page, items_type, main_field)
-    item_fields = [getattr(item, main_field) for item in items]
-
-    if unique:
-        seen_items = set()
-        while any(item not in seen_items for item in item_fields):
-            seen_items.update(item_fields)
-            driver.execute_script("arguments[0].scrollIntoView();", items[-1].web_elem)
-
-            items = get_visible_items_list(page, items_type, main_field)
-            item_fields = [getattr(item, main_field) for item in items]
-
-        actual_number = len(seen_items)
-        found_items: list[str] | set[str] = seen_items
+    if isinstance(page, VirtualizedListPage):
+        counted_items, item_names = page.count_items()
+        page.scroll_to_top(timeout=2 * WAIT_BACKEND)
+        seen_items = set(item_names)
     else:
-        # currently only DataPage space headers and SharesPage/SharesContentPage shares use a dedicated virtualized-list counter.
-        # When uniqueness is not required, counting all headers is sufficient;
-        # collecting their field values would be unnecessary.
-        if (
-            items_type
-            in [
-                ListElement.SPACES_HEADERS,
-                ListElement.SHARES,
-                ListElement.GROUPS_HEADERS,
-                ListElement.GROUPS,
-                ListElement.FILES,
-            ]
-            and number is not None
-            and isinstance(page, VirtualizedListPage)
-        ):
-            counted_items, _ = page.count_items()
-            assert counted_items == number, f"Counted {counted_items} but expected {number}"
-            page.scroll_to_top(timeout=2 * WAIT_BACKEND)
-            return set()
-
-        actual_number = len(item_fields)
-        found_items = item_fields
-        seen_items = set(item_fields)
+        seen_items = collect_list_item_fields_from_web_elements(
+            page, driver, items_type, main_field
+        )
+        counted_items = len(seen_items)
 
     if number is not None:
-        assert actual_number == number, (
-            f"There are {actual_number} items, but should be: {number}. All found"
-            f" items:\n {found_items}"
-        )
+        assert counted_items == number, f"Counted {counted_items} but expected {number}"
+
+    return seen_items
+
+
+def collect_list_item_fields_from_web_elements(
+    page: ListPage,
+    driver: WebDriver,
+    items_type: ListElement,
+    main_field: ListItemMainField,
+) -> set[str]:
+    seen_items: set[str] = set()
+    items = get_visible_items_list(page, items_type, main_field)
+    item_fields = {getattr(item, main_field) for item in items}
+    while item_fields - seen_items:
+        seen_items.update(item_fields)
+        driver.execute_script("arguments[0].scrollIntoView();", items[-1].web_elem)
+        items = get_visible_items_list(page, items_type, main_field)
+        item_fields = {getattr(item, main_field) for item in items}
     return seen_items
 
 
 def wait_for_initial_items_and_validate_empty_state(
-    page: ListPage | Browser,
+    page: ListPage,
     driver: WebDriver,
     number: int | None,
     items_type: ListElement,
@@ -228,7 +213,7 @@ def get_page_for_list(
 @wt(
     parsers.re(
         r"user of (?P<browser_id>.*) can see there are (?P<number>\d+)"
-        r" (?:(?P<unique>unique) )?(?P<items_type>.*)"
+        r" (?P<items_type>.*)"
         r" on the (?P<list_type>.*) list in the sidebar",
     ),
     converters={
@@ -240,15 +225,12 @@ def wt_assert_n_items_in_items_list(
     selenium: dict[str, WebDriver],
     browser_id: str,
     number: int,
-    unique: bool,
     items_type: ListElement,
     list_type: ListElement,
 ) -> None:
     driver = selenium[browser_id]
     page = get_page_for_list(list_type, driver)
-    assert_n_items_in_items_list(
-        page, selenium, browser_id, number, items_type, "name", unique=unique
-    )
+    assert_n_items_in_items_list(page, selenium, browser_id, number, items_type, "name")
 
 
 def get_last_item_number_in_table(driver: WebDriver) -> int:

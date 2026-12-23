@@ -71,7 +71,7 @@ PrivilegeGroupConfig = TypedDict(
 )
 type PrivilegesConfig = dict[str, PrivilegeGroupConfig]
 
-ListItemMainField = Literal["name", "description"]
+type ListItemMainField = Literal["name", "description"]
 type PageName = Literal[
     "data",
     "shares",

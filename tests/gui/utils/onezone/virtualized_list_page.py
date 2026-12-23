@@ -16,8 +16,11 @@ from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.support.ui import WebDriverWait
 
 from tests.gui.constants import RESPONSIVE_LAYOUT_DELAY, WAIT_FRONTEND, ScreenSize, WindowSize
+from tests.gui.type_definitions import ListItemMainField
 from tests.gui.utils.core import scroll_to_css_selector
 from tests.gui.utils.core.base import NamedElement
+from tests.gui.utils.core.web_elements import Label
+from tests.gui.utils.oneprovider.browser_row import BrowserRow
 from tests.gui.utils.onezone.generic_page import ListPage
 
 
@@ -31,10 +34,11 @@ DEFAULT_SCROLLBAR_SELECTOR = ".perfect-scrollbar-element.ps--active-y"
 WINDOW_SIZE_TOLERANCE = 10
 
 
-class VirtualizedListPage[T: NamedElement](ListPage):
+class VirtualizedListPage[T: NamedElement | BrowserRow](ListPage):
     """Base class for lists that render only a moving window of their items."""
 
     item_cls: type[T]
+    main_field: ListItemMainField
     item_selector_prefix: str
 
     def scroll_to_top(
@@ -55,8 +59,7 @@ class VirtualizedListPage[T: NamedElement](ListPage):
             return
 
         def is_top_window_loaded(_: WebDriver) -> bool:
-            visible_items = self.get_visible_items()
-            return bool(visible_items and visible_items[0].name)
+            return bool(self.get_element_names())
 
         WebDriverWait(
             self.driver,
@@ -104,20 +107,19 @@ class VirtualizedListPage[T: NamedElement](ListPage):
     def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
         raise NotImplementedError
 
-    @abstractmethod
-    def get_scroll_shift_for_window_number(self, window_id: int) -> int:
-        raise NotImplementedError
-
     def get_element_names(self) -> list[str]:
-        names = self.driver.execute_script(
+        main_field_label: Label = getattr(self.item_cls, self.main_field)
+        main_field_css_sel = main_field_label.css_selector
+
+        return self.driver.execute_script(
             """
             return Array.from(document.querySelectorAll(arguments[0]))
-                .map(row => row.textContent.trim())
+                .map(row => row.querySelector(arguments[1])?.textContent.trim())
                 .filter(Boolean);
             """,
             self.item_selector_prefix.removesuffix(":nth-of-type"),
+            main_field_css_sel,
         )
-        return [row.partition("\n")[0].strip() for row in names]
 
     @abstractmethod
     def get_all_rendered_items(self) -> Collection[T]:

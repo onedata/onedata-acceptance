@@ -41,8 +41,7 @@ class Browser[T: NamedElement](VirtualizedListPage[T]):
     # Fields required by VirtualizedListPage
     item_selector_prefix = f"{BROWSER_ROW_SELECTOR_PREFIX}:nth-of-type"
     row_selector: ClassVar[str | None] = BROWSER_ROW_SELECTOR_PREFIX
-    default_scroll_shift: ClassVar[int] = 7
-    second_window_scroll_shift: ClassVar[int] = 8
+    main_field = "name"
 
     # Field required by Browser to be used at runtime to
     # create WebItemsSequence of rows and column headers of its subclasses via init_subclass
@@ -97,13 +96,6 @@ class Browser[T: NamedElement](VirtualizedListPage[T]):
 
     def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
         return ScrollAnchors(20, 20)
-
-    def get_scroll_shift_for_window_number(self, window_id: int) -> int:
-        if window_id < 1:
-            raise ValueError("window_id must be at least 1")
-        if window_id == 2:  # noqa: PLR2004 - second window number
-            return self.second_window_scroll_shift
-        return self.default_scroll_shift
 
     # FUNCTION FOR GETTING VISIBLE FILES AND THEIR FIELDS
 

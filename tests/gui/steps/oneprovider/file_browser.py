@@ -470,7 +470,7 @@ def count_files_while_scrolling(
     browser = tmp_memory[browser_id][transform(which_browser.value)]
     if not carefully:
         assert_n_items_in_items_list(
-            browser, selenium, browser_id, count, ListElement.FILES, "name", unique=False
+            browser, selenium, browser_id, count, ListElement.FILES, main_field="name"
         )
         return
 

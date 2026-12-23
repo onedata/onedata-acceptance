@@ -257,7 +257,7 @@ class DataPage(VirtualizedListPage[SpaceHeader], SidebarPanelPage):
     panel_name = "data"
     item_cls = SpaceHeader
     item_selector_prefix = SPACE_HEADER_SELECTOR_PREFIX
-    const_scroll_shift = 9
+    main_field = "name"
 
     create_space_button = Button(".one-sidebar-toolbar-button .oneicon-add-filled")
 
@@ -327,8 +327,3 @@ class DataPage(VirtualizedListPage[SpaceHeader], SidebarPanelPage):
 
     def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
         return ScrollAnchors(24 if self._is_screen_size(ScreenSize.LARGE) else 20, 24)
-
-    def get_scroll_shift_for_window_number(self, window_id: int) -> int:
-        if window_id < 1:
-            raise ValueError("window_id must be at least 1")
-        return self.const_scroll_shift
