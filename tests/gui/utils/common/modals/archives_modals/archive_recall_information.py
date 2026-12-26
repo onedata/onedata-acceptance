@@ -35,6 +35,7 @@ class ArchiveRecallInformation(ArchiveLogModal[ErrorLogRow]):
     scrollbar_selector = ".infinite-scroll-table .table-scrollable-container"
     item_selector_prefix = ".table-entry.data-row:nth-of-type"
 
+    header = WebElement(".modal-header")
     status = Label(".recall-info-row-process-status .property-value")
     dataset = Label(".recall-info-row-dataset .property-value")
     files_recalled = Label(".recall-info-row-files .property-value")
@@ -79,3 +80,6 @@ class ArchiveRecallInformation(ArchiveLogModal[ErrorLogRow]):
 
     def move_to_error_logs_table(self, driver: WebDriver) -> None:
         ActionChains(driver).move_to_element(self.error_log_table).perform()
+
+    def click_on_background(self) -> None:
+        ActionChains(self.driver).move_to_element_with_offset(self.header, 0, 0).click().perform()
