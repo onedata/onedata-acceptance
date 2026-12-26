@@ -5,16 +5,14 @@ __copyright__ = "Copyright (C) 2023 ACK CYFRONET AGH"
 __license__ = "This software is released under the MIT license cited in LICENSE.txt"
 
 
-import contextlib
 import time
-from typing import cast
+from collections.abc import Collection
 
-from selenium.common.exceptions import JavascriptException, NoSuchElementException
 from selenium.webdriver import ActionChains
-from selenium.webdriver.common.keys import Keys
 
-from tests.gui.constants import WAIT_FRONTEND
-from tests.gui.utils.common.modals.modal import Modal
+from tests.gui.utils.common.modals.archives_modals.archive_log_modal import (
+    ArchiveLogModal,
+)
 from tests.gui.utils.core.web_elements import (
     Button,
     Label,
@@ -22,7 +20,6 @@ from tests.gui.utils.core.web_elements import (
     WebItemsSequence,
 )
 from tests.gui.utils.oneprovider.browser_row import BrowserRow
-from tests.utils.utils import repeat_failed
 
 
 class FilesLog(BrowserRow):
@@ -38,56 +35,24 @@ class FilesLog(BrowserRow):
         ActionChains(self.driver).click(self.clickable_field).perform()
 
 
-class ArchiveAuditLog(Modal):
+class ArchiveAuditLog(ArchiveLogModal[FilesLog]):
+    item_cls = FilesLog
+    main_field = "file"
+    scrollbar_selector = ".audit-log-browser .table-scrollable-container"
+    item_selector_prefix = ".table-entry.data-row:nth-of-type"
+    duplicate_hash_name = "duplicated_name_hash"
+
     archive_name = Label(".file-base-name")
+    header = WebElement(".modal-header")
     data_row = WebItemsSequence(".table-entry.data-row", cls=FilesLog)
 
     x = Button(".close")
 
-    def scroll_by_press_space(self) -> None:
-        action = ActionChains(self.driver)
-        action.key_down(Keys.SPACE).perform()
-
-    def scroll_to_top(self) -> None:
-        with contextlib.suppress(JavascriptException):
-            self.driver.execute_script(
-                "document.querySelector("
-                "'.audit-log-browser "
-                ".table-scrollable-container')"
-                ".scrollTo(0, 0)"
-            )
-
-    @repeat_failed(timeout=WAIT_FRONTEND)
-    def get_visible_rows_of_columns(
-        self, column_names: list[str] | None = None
-    ) -> dict[str, list[str]]:
-
-        temp_columns = list(set((column_names or []) + ["file"]))
-        column_values: dict[str, list[str]] = {column: [] for column in temp_columns}
-
-        for row in self.data_row:
-            row = cast(FilesLog, row)
-            values_in_row = [getattr(row, column) for column in temp_columns]
-            if any(value_in_row == "" for value_in_row in values_in_row):
-                continue
-
-            for column, param in zip(temp_columns, values_in_row, strict=True):
-                column_values[column].append(param)
-
-            try:
-                name_hash = row.duplicated_name_hash
-            except NoSuchElementException:
-                name_hash = ""
-
-            column_values["file"][-1] += name_hash
-            # adding hash to last file name to make it unique in case of duplicated names
-
-        return column_values
-
-    @repeat_failed(timeout=WAIT_FRONTEND)
-    def get_visible_rows_of_single_column(self, column_name: str) -> list[str]:
-        column_values = self.get_visible_rows_of_columns([column_name])
-        return column_values[column_name]
+    def get_all_rendered_items(self) -> Collection[FilesLog]:
+        return self.data_row
 
     def __str__(self) -> str:
         return "Archive audit log"
+
+    def click_on_background(self) -> None:
+        ActionChains(self.driver).move_to_element_with_offset(self.header, 0, 0).click().perform()

@@ -80,9 +80,6 @@ class Browser[T: NamedElement](VirtualizedListPage[T]):
 
     # PROVIDING IMPLEMENTAION FOR METHODS REQUIRED BY ABSTRACT CLASS VirtualizedListPage
 
-    def get_visible_items(self) -> list[T]:
-        return self.get_visible_file_rows(self.get_all_rendered_items())
-
     def get_all_rendered_items(self) -> Collection[T]:
         return self.files_list
 
@@ -91,8 +88,8 @@ class Browser[T: NamedElement](VirtualizedListPage[T]):
     ) -> None:
         super().scroll_to_top(timeout, selector)
 
-    def scroll_to_list_top(self) -> None:
-        self.scroll_to_top()
+    def scroll_to_list_top(self, timeout: float = WAIT_BACKEND) -> None:
+        self.scroll_to_top(timeout=timeout)
 
     def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
         return ScrollAnchors(20, 20)

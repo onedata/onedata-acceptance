@@ -8,6 +8,7 @@ import re
 import time
 from collections.abc import Callable, Sequence
 from contextlib import suppress
+from functools import partial
 from typing import Literal, overload
 
 from selenium.common.exceptions import (
@@ -314,22 +315,36 @@ def assert_logs_order_with_optional_logs(
 
 
 def scroll_and_get_columns(
-    modal: ArchiveRecallInformation | ArchiveAuditLog,
+    modal: ArchiveAuditLog | ArchiveRecallInformation,
     columns: list[str],
     main_column: str = "file",
 ) -> list[str]:
-    # The modal has to be a class that implements get_visible_rows_of_columns
-    checked_names = set()
-    columns = [transform(column) for column in columns]
-    stop_scrolling_flag = False
-    while not stop_scrolling_flag:
-        visible_elems = modal.get_visible_rows_of_columns(columns)
-        visible_names = visible_elems[main_column]
+    checked_names: set[str] = set()
+    initial_scroll, next_scroll = modal.get_scroll_anchors()
 
-        modal.scroll_by_press_space()
-        stop_scrolling_flag = not any(name not in checked_names for name in visible_names)
+    modal.trigger_first_render_using_scroll()
+    modal.scroll_to_nth_type_selector(modal.item_selector_prefix, initial_scroll)
+    initial_names = modal.get_error_file_rows(columns)[main_column]
+
+    def scroll_render_succeeded(_: WebDriver, curr_names: list[str]) -> bool:
+        new_names = modal.get_error_file_rows(columns)[main_column]
+        return len(new_names) - len(initial_names) > 2 and set(curr_names) != set(new_names)  # ruff: ignore[magic-value-comparison]
+
+    visible_names = initial_names
+    while True:
+        try:
+            WebDriverWait(modal.driver, WAIT_FRONTEND).until(
+                partial(scroll_render_succeeded, curr_names=visible_names)
+            )
+        except TimeoutException:
+            if any(name not in checked_names for name in visible_names):
+                # despite the timeout new elements did not appear within time
+                raise
+            return list(checked_names)
+        visible_names = modal.get_error_file_rows(columns)[main_column]
+
+        modal.scroll_to_nth_type_selector(modal.item_selector_prefix, next_scroll)
         checked_names.update(visible_names)
-    return list(checked_names)
 
 
 def element_rect_stable(

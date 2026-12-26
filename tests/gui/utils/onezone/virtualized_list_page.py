@@ -6,7 +6,6 @@ __license__ = "This software is released under the MIT license cited in LICENSE.
 
 import time
 from abc import abstractmethod
-from collections.abc import Collection
 from dataclasses import dataclass
 from functools import partial
 
@@ -99,14 +98,6 @@ class VirtualizedListPage[T: NamedElement | BrowserRow](ListPage):
             and abs(actual_size.height - expected_size.height) <= WINDOW_SIZE_TOLERANCE
         )
 
-    @abstractmethod
-    def get_visible_items(self) -> list[T]:
-        raise NotImplementedError
-
-    @abstractmethod
-    def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
-        raise NotImplementedError
-
     def get_element_names(self) -> list[str]:
         main_field_label: Label = getattr(self.item_cls, self.main_field)
         main_field_css_sel = main_field_label.css_selector
@@ -122,12 +113,11 @@ class VirtualizedListPage[T: NamedElement | BrowserRow](ListPage):
         )
 
     @abstractmethod
-    def get_all_rendered_items(self) -> Collection[T]:
-        """Return rendered items, including empty virtualized placeholders."""
+    def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
         raise NotImplementedError
 
     @abstractmethod
-    def scroll_to_list_top(self) -> None:
+    def scroll_to_list_top(self, timeout: float = WAIT_FRONTEND) -> None:
         raise NotImplementedError
 
     def get_scroll_anchors(self) -> tuple[int, int]:

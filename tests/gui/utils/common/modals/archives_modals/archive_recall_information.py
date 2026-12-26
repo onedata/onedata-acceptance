@@ -6,15 +6,14 @@ __author__ = "Katarzyna Such"
 __copyright__ = "Copyright (C) 2022 ACK CYFRONET AGH"
 __license__ = "This software is released under the MIT license cited in LICENSE.txt"
 
-import contextlib
+from collections.abc import Collection
 
-from selenium.common.exceptions import JavascriptException
 from selenium.webdriver import ActionChains
-from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.remote.webdriver import WebDriver
 
-from tests.gui.constants import WAIT_FRONTEND
-from tests.gui.utils.common.modals.modal import Modal
+from tests.gui.utils.common.modals.archives_modals.archive_log_modal import (
+    ArchiveLogModal,
+)
 from tests.gui.utils.core.web_elements import (
     Button,
     Label,
@@ -22,7 +21,6 @@ from tests.gui.utils.core.web_elements import (
     WebItemsSequence,
 )
 from tests.gui.utils.oneprovider.browser_row import BrowserRow
-from tests.utils.utils import repeat_failed
 
 
 class ErrorLogRow(BrowserRow):
@@ -31,7 +29,12 @@ class ErrorLogRow(BrowserRow):
     error_message = Label(".truncated-string", scroll=False)
 
 
-class ArchiveRecallInformation(Modal):
+class ArchiveRecallInformation(ArchiveLogModal[ErrorLogRow]):
+    item_cls = ErrorLogRow
+    main_field = "source_file"
+    scrollbar_selector = ".infinite-scroll-table .table-scrollable-container"
+    item_selector_prefix = ".table-entry.data-row:nth-of-type"
+
     status = Label(".recall-info-row-process-status .property-value")
     dataset = Label(".recall-info-row-dataset .property-value")
     files_recalled = Label(".recall-info-row-files .property-value")
@@ -71,38 +74,8 @@ class ArchiveRecallInformation(Modal):
         """
         return ArchiveRecallInformation.parse_progress(getattr(self, progress_type))
 
-    def scroll_by_press_space(self) -> None:
-        action = ActionChains(self.driver)
-        action.key_down(Keys.SPACE).perform()
+    def get_all_rendered_items(self) -> Collection[ErrorLogRow]:
+        return self.error_file_rows
 
     def move_to_error_logs_table(self, driver: WebDriver) -> None:
         ActionChains(driver).move_to_element(self.error_log_table).perform()
-
-    def scroll_to_top(self) -> None:
-        with contextlib.suppress(JavascriptException):
-            self.driver.execute_script(
-                "document.querySelector('.infinite-scroll-table "
-                ".table-scrollable-container').scrollTo(0,0)"
-            )
-
-    @repeat_failed(timeout=WAIT_FRONTEND)
-    def get_visible_rows_of_columns(
-        self, column_names: list[str] | None = None
-    ) -> dict[str, list[str]]:
-        # This function concerns browsing logs with errors in archive recall
-        temp_columns = list(set((column_names or []) + ["source_file"]))
-        column_values: dict[str, list[str]] = {column: [] for column in temp_columns}
-        for row in self.error_file_rows:
-            values_in_row = [getattr(row, column) for column in temp_columns]
-            if any(value_in_row == "" for value_in_row in values_in_row):
-                continue
-
-            for column, value in zip(temp_columns, values_in_row, strict=True):
-                column_values[column].append(value)
-
-        return column_values
-
-    @repeat_failed(timeout=WAIT_FRONTEND)
-    def get_visible_rows_of_single_column(self, param: str) -> list[str]:
-        column_values = self.get_visible_rows_of_columns([param])
-        return column_values[param]

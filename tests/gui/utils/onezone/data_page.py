@@ -316,14 +316,11 @@ class DataPage(VirtualizedListPage[SpaceHeader], SidebarPanelPage):
         key = Keys.ARROW_DOWN if direction == "down" else Keys.ARROW_UP
         ActionChains(self.driver).move_to_element(self.sidebar_element).send_keys(key).perform()
 
-    def get_visible_items(self) -> list[SpaceHeader]:
-        return self.get_visible_spaces_list()
-
     def get_all_rendered_items(self) -> Collection[SpaceHeader]:
         return self.spaces_headers_list
 
-    def scroll_to_list_top(self) -> None:
-        self.scroll_to_top()
+    def scroll_to_list_top(self, timeout: float = WAIT_FRONTEND) -> None:
+        self.scroll_to_top(timeout=timeout)
 
     def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
         return ScrollAnchors(24 if self._is_screen_size(ScreenSize.LARGE) else 20, 24)

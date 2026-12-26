@@ -34,9 +34,6 @@ class SharesPage(SidebarPanelPage, VirtualizedListPage[SharesSidebarRecord]):
 
     shares_list = WebItemsSequence(".sidebar-shares .one-list-item", cls=SharesSidebarRecord)
 
-    def get_visible_items(self) -> list[SharesSidebarRecord]:
-        return self.get_visible_shares_list()
-
     def get_all_rendered_items(self) -> Collection[SharesSidebarRecord]:
         return self.shares_list
 

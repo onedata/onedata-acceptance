@@ -59,9 +59,6 @@ class SharesContentPage(Browser[SharesOptions]):
     editor_mode = Label(".btn-switch-editor-mode .text")
     link_type_selector = Button(".share-link-type-selector-trigger")
 
-    def get_visible_items(self) -> list[SharesOptions]:
-        return self.get_visible_shares_list()
-
     def get_all_rendered_items(self) -> Collection[SharesOptions]:
         return self.shares_list
 

@@ -104,14 +104,11 @@ class GroupsPage(SidebarPanelPage, VirtualizedListPage[GroupHeader]):
                 return group.name
         return None
 
-    def get_visible_items(self) -> list[GroupHeader]:
-        return self.get_visible_groups_headers_list()
-
     def get_all_rendered_items(self) -> Collection[GroupHeader]:
         return self.groups_headers_list
 
-    def scroll_to_list_top(self) -> None:
-        self.scroll_to_top()
+    def scroll_to_list_top(self, timeout: float = WAIT_FRONTEND) -> None:
+        self.scroll_to_top(timeout=timeout)
 
     @repeat_failed(timeout=WAIT_FRONTEND)
     def get_visible_groups_headers_list(self) -> list[GroupHeader]:
