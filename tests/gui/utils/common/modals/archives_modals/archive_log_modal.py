@@ -40,7 +40,9 @@ class ArchiveLogModal[RowT: BrowserRow](Modal, VirtualizedListPage[RowT]):
     def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
         return ScrollAnchors(18, 18)
 
-    def get_error_file_rows(self, column_names: list[str] | None = None) -> dict[str, list[str]]:
+    def get_rendered_column_values(
+        self, column_names: list[str] | None = None
+    ) -> dict[str, list[str]]:
         transformed_column_names = [
             transform(column) for column in set((column_names or []) + [self.main_field])
         ]

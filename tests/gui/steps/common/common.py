@@ -38,9 +38,6 @@ from tests.gui.utils.common.modals import Modals
 from tests.gui.utils.common.modals.archives_modals.archive_audit_log import (
     ArchiveAuditLog,
 )
-from tests.gui.utils.common.modals.archives_modals.archive_recall_information import (
-    ArchiveRecallInformation,
-)
 from tests.gui.utils.core.base import NamedElement
 from tests.gui.utils.enums import ListElement
 from tests.gui.utils.generic import perform_action, transform
@@ -315,7 +312,7 @@ def assert_logs_order_with_optional_logs(
 
 
 def scroll_and_get_columns(
-    modal: ArchiveAuditLog | ArchiveRecallInformation,
+    modal: ArchiveAuditLog,
     columns: list[str],
     main_column: str = "file",
 ) -> list[str]:
@@ -324,10 +321,10 @@ def scroll_and_get_columns(
 
     modal.trigger_first_render_using_scroll()
     modal.scroll_to_nth_type_selector(modal.item_selector_prefix, initial_scroll)
-    initial_names = modal.get_error_file_rows(columns)[main_column]
+    initial_names = modal.get_rendered_column_values(columns)[main_column]
 
     def scroll_render_succeeded(_: WebDriver, curr_names: list[str]) -> bool:
-        new_names = modal.get_error_file_rows(columns)[main_column]
+        new_names = modal.get_rendered_column_values(columns)[main_column]
         return len(new_names) - len(initial_names) > 2 and set(curr_names) != set(new_names)  # ruff: ignore[magic-value-comparison]
 
     visible_names = initial_names
@@ -341,7 +338,7 @@ def scroll_and_get_columns(
                 # despite the timeout new elements did not appear within time
                 raise
             return list(checked_names)
-        visible_names = modal.get_error_file_rows(columns)[main_column]
+        visible_names = modal.get_rendered_column_values(columns)[main_column]
 
         modal.scroll_to_nth_type_selector(modal.item_selector_prefix, next_scroll)
         checked_names.update(visible_names)
