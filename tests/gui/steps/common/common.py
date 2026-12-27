@@ -325,12 +325,13 @@ def scroll_and_get_columns(
 
     def scroll_render_succeeded(_: WebDriver, curr_names: list[str]) -> bool:
         new_names = modal.get_rendered_column_values(columns)[main_column]
-        return len(new_names) - len(initial_names) > 2 and set(curr_names) != set(new_names)  # ruff: ignore[magic-value-comparison]
+        return len(new_names) - len(initial_names) > 1 and set(curr_names) != set(new_names)
 
     visible_names = initial_names
     while True:
+        modal.scroll_to_nth_type_selector(modal.item_selector_prefix, next_scroll)
         try:
-            WebDriverWait(modal.driver, WAIT_FRONTEND).until(
+            WebDriverWait(modal.driver, WAIT_FRONTEND // 2).until(
                 partial(scroll_render_succeeded, curr_names=visible_names)
             )
         except TimeoutException:
@@ -340,7 +341,6 @@ def scroll_and_get_columns(
             return list(checked_names)
         visible_names = modal.get_rendered_column_values(columns)[main_column]
 
-        modal.scroll_to_nth_type_selector(modal.item_selector_prefix, next_scroll)
         checked_names.update(visible_names)
 
 

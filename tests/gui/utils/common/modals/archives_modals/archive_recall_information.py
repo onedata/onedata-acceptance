@@ -50,7 +50,7 @@ class ArchiveRecallInformation(ArchiveLogModal[ErrorLogRow]):
     recall_destination = Label(".recall-info-row-target-path .property-value")
     error_log = Button(".logs-nav-link")
     error_file_rows = WebItemsSequence(".table-entry.data-row", cls=ErrorLogRow)
-    error_log_table = WebElement(".infinite-scroll-table")
+    data_row_table = WebElement(".infinite-scroll-table")
 
     @staticmethod
     def parse_progress(progress_text_content: str) -> tuple[str, str]:
@@ -79,7 +79,7 @@ class ArchiveRecallInformation(ArchiveLogModal[ErrorLogRow]):
         return self.error_file_rows
 
     def move_to_error_logs_table(self, driver: WebDriver) -> None:
-        ActionChains(driver).move_to_element(self.error_log_table).perform()
+        ActionChains(driver).move_to_element(self.data_row_table).perform()
 
     def click_on_background(self) -> None:
         ActionChains(self.driver).move_to_element_with_offset(self.header, 0, 0).click().perform()

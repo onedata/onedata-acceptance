@@ -9,6 +9,7 @@ from selenium.webdriver.common.keys import Keys
 
 from tests.gui.constants import WAIT_FRONTEND
 from tests.gui.utils.common.modals.modal import Modal
+from tests.gui.utils.core.web_elements import WebElement
 from tests.gui.utils.oneprovider.browser_row import BrowserRow
 from tests.gui.utils.onezone.virtualized_list_page import ScrollAnchors, VirtualizedListPage
 from tests.gui.utils.text import transform
@@ -19,6 +20,7 @@ class ArchiveLogModal[RowT: BrowserRow](Modal, VirtualizedListPage[RowT]):
     item_cls: type[RowT]
     scrollbar_selector: str
     duplicate_hash_name: str | None = None
+    data_row_table: WebElement
 
     @abstractmethod
     def get_all_rendered_items(self) -> Collection[RowT]:
@@ -81,6 +83,7 @@ class ArchiveLogModal[RowT: BrowserRow](Modal, VirtualizedListPage[RowT]):
 
     def scroll_few_screens(self, direction: Literal["up", "down"] = "down", num: int = 3) -> None:
         key = Keys.PAGE_UP if direction == "up" else Keys.PAGE_DOWN
+        ActionChains(self.driver).move_to_element(self.data_row_table).perform()
         self.click_on_background()
         for _ in range(num):
             ActionChains(self.driver).key_down(key).key_up(key).perform()

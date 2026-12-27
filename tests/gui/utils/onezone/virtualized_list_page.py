@@ -147,7 +147,7 @@ class VirtualizedListPage[T: NamedElement | BrowserRow](ListPage):
 
         def scroll_render_succeeded(_: WebDriver, curr_names: list[str]) -> bool:
             new_names = self.get_element_names()
-            return len(new_names) - len(initial_names) > 2 and set(curr_names) != set(new_names)  # ruff: ignore[magic-value-comparison]
+            return len(new_names) != len(initial_names) and set(curr_names) != set(new_names)
 
         while True:
             current_names = self.get_element_names()

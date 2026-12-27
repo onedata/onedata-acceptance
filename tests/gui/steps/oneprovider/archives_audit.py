@@ -39,6 +39,7 @@ ARCHIVE_PATH_SEPARATOR: str = "›"
         "fields": parse_elements_sequence,
     },
 )
+@repeat_failed(timeout=WAIT_FRONTEND, interval=1)
 def assert_number_of_first_non_empty_column_content(
     selenium: SeleniumDrivers, fields: list[str], browser_id: str, number: str
 ) -> None:
@@ -50,9 +51,6 @@ def assert_number_of_first_non_empty_column_content(
     # Because files names repeat, files names must be first loaded in order to
     # add annotations to them
     _ = scroll_and_get_columns(modal, columns_names)
-    # scroll down some additional times
-    modal.scroll_few_screens(direction="down", num=3)
-
     scroll_to_top_in_archive_audit_log(browser_id, selenium)
 
     checked_elems = scroll_and_get_columns(modal, columns_names)

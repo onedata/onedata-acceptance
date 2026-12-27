@@ -45,6 +45,7 @@ class ArchiveAuditLog(ArchiveLogModal[FilesLog]):
     archive_name = Label(".file-base-name")
     header = WebElement(".modal-header")
     data_row = WebItemsSequence(".table-entry.data-row", cls=FilesLog)
+    data_row_table = WebElement(".infinite-scroll-table")
 
     x = Button(".close")
 
