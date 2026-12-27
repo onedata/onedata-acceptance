@@ -147,7 +147,7 @@ class VirtualizedListPage[T: NamedElement | BrowserRow](ListPage):
 
         def scroll_render_succeeded(_: WebDriver, curr_names: list[str]) -> bool:
             new_names = self.get_element_names()
-            return len(new_names) != len(initial_names) and set(curr_names) != set(new_names)
+            return set(curr_names) != set(new_names)
 
         while True:
             current_names = self.get_element_names()
@@ -177,34 +177,27 @@ class VirtualizedListPage[T: NamedElement | BrowserRow](ListPage):
     def count_items(self) -> tuple[int, list[str]]:
         self.scroll_to_list_top()
         seen_names: set[str] = set()
-        initial_scroll_anchor, next_scroll_anchor = self.get_scroll_anchors()
-        self.trigger_first_render_using_scroll()
-
-        initial_names = self.get_element_names()
-        seen_names.update(initial_names)
-
-        self.scroll_to_nth_type_selector(self.item_selector_prefix, initial_scroll_anchor)
-        time.sleep(RESPONSIVE_LAYOUT_DELAY)
-
-        def are_there_new_names() -> bool:
-            current_names = self.get_element_names()
-            return any(name not in seen_names for name in current_names)
 
         def scroll_render_succeeded(_: WebDriver, curr_names: list[str]) -> bool:
             new_names = self.get_element_names()
-            return len(new_names) - len(initial_names) > 2 and set(curr_names) != set(new_names)  # ruff: ignore[magic-value-comparison]
+            return set(curr_names) != set(new_names)
+
+        initial_scroll_anchor, next_scroll_anchor = self.get_scroll_anchors()
+        self.trigger_first_render_using_scroll()
+
+        current_names = self.get_element_names()
+        seen_names.update(current_names)
+        scroll_anchor = initial_scroll_anchor
 
         while True:
-            current_names = self.get_element_names()
-            if not are_there_new_names():
-                return len(seen_names), sorted(seen_names)
-
-            seen_names.update(current_names)
-            self.scroll_to_nth_type_selector(self.item_selector_prefix, next_scroll_anchor)
-
+            self.scroll_to_nth_type_selector(self.item_selector_prefix, scroll_anchor)
             try:
                 WebDriverWait(self.driver, WAIT_FRONTEND).until(
                     partial(scroll_render_succeeded, curr_names=current_names)
                 )
             except TimeoutException:
                 return len(seen_names), sorted(seen_names)
+
+            current_names = self.get_element_names()
+            seen_names.update(current_names)
+            scroll_anchor = next_scroll_anchor

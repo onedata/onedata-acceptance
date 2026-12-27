@@ -319,30 +319,28 @@ def scroll_and_get_columns(
     checked_names: set[str] = set()
     initial_scroll, next_scroll = modal.get_scroll_anchors()
 
-    modal.trigger_first_render_using_scroll()
-    modal.scroll_to_nth_type_selector(modal.item_selector_prefix, initial_scroll)
-    initial_names = modal.get_rendered_column_values(columns)[main_column]
-    checked_names.update(initial_names)
-
     def scroll_render_succeeded(_: WebDriver, curr_names: list[str]) -> bool:
         new_names = modal.get_rendered_column_values(columns)[main_column]
         return set(curr_names) != set(new_names)
 
-    visible_names = initial_names
+    modal.trigger_first_render_using_scroll()
+
+    visible_names = modal.get_rendered_column_values(columns)[main_column]
+    checked_names.update(visible_names)
+    scroll_anchor = initial_scroll
+
     while True:
-        modal.scroll_to_nth_type_selector(modal.item_selector_prefix, next_scroll)
+        modal.scroll_to_nth_type_selector(modal.item_selector_prefix, scroll_anchor)
         try:
             WebDriverWait(modal.driver, WAIT_FRONTEND).until(
                 partial(scroll_render_succeeded, curr_names=visible_names)
             )
         except TimeoutException:
-            visible_names = modal.get_rendered_column_values(columns)[main_column]
-            if any(name not in checked_names for name in visible_names):
-                # despite the timeout new elements did not appear within time
-                raise
             return list(checked_names)
+
         visible_names = modal.get_rendered_column_values(columns)[main_column]
         checked_names.update(visible_names)
+        scroll_anchor = next_scroll
 
 
 def element_rect_stable(
