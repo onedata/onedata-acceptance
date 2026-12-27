@@ -325,7 +325,7 @@ def scroll_and_get_columns(
 
     def scroll_render_succeeded(_: WebDriver, curr_names: list[str]) -> bool:
         new_names = modal.get_rendered_column_values(columns)[main_column]
-        return len(new_names) != len(initial_names) and set(curr_names) != set(new_names)
+        return len(new_names) >= len(initial_names) + 1 and set(curr_names) != set(new_names)
 
     visible_names = initial_names
     print(len(initial_names))

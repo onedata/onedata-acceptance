@@ -15,7 +15,7 @@ from typing import cast
 import yaml
 from selenium.webdriver.remote.webdriver import WebDriver
 
-from tests.gui.constants import WAIT_FRONTEND
+from tests.gui.constants import WAIT_BACKEND, WAIT_FRONTEND
 from tests.gui.steps.common.common import scroll_and_get_columns
 from tests.gui.utils import Modals
 from tests.gui.utils.common.modals.archives_modals.archive_audit_log import ArchiveAuditLog
@@ -39,7 +39,7 @@ ARCHIVE_PATH_SEPARATOR: str = "›"
         "fields": parse_elements_sequence,
     },
 )
-@repeat_failed(timeout=WAIT_FRONTEND, interval=1)
+@repeat_failed(timeout=WAIT_BACKEND, interval=1)
 def assert_number_of_first_non_empty_column_content(
     selenium: SeleniumDrivers, fields: list[str], browser_id: str, number: str
 ) -> None:
