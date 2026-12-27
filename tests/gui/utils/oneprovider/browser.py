@@ -41,7 +41,6 @@ class Browser[T: NamedElement](VirtualizedListPage[T]):
     # Fields required by VirtualizedListPage
     item_selector_prefix = f"{BROWSER_ROW_SELECTOR_PREFIX}:nth-of-type"
     row_selector: ClassVar[str | None] = BROWSER_ROW_SELECTOR_PREFIX
-    main_field = "name"
 
     # Field required by Browser to be used at runtime to
     # create WebItemsSequence of rows and column headers of its subclasses via init_subclass

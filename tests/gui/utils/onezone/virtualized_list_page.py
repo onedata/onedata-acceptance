@@ -37,7 +37,7 @@ class VirtualizedListPage[T: NamedElement | BrowserRow](ListPage):
     """Base class for lists that render only a moving window of their items."""
 
     item_cls: type[T]
-    main_field: ListItemMainField
+    main_field: ListItemMainField = "name"
     item_selector_prefix: str
 
     def scroll_to_top(

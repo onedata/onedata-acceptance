@@ -72,7 +72,6 @@ class GroupsPage(SidebarPanelPage, VirtualizedListPage[GroupHeader]):
     panel_name = "groups"
     item_selector_prefix = GROUP_HEADER_SELECTOR_PREFIX
     item_cls = GroupHeader
-    main_field = "name"
 
     groups_list = WebItemsSequence(".sidebar-groups .one-list>.one-list-item.clickable", cls=Group)
     groups_headers_list = WebItemsSequence(

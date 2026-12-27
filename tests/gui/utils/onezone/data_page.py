@@ -257,7 +257,6 @@ class DataPage(VirtualizedListPage[SpaceHeader], SidebarPanelPage):
     panel_name = "data"
     item_cls = SpaceHeader
     item_selector_prefix = SPACE_HEADER_SELECTOR_PREFIX
-    main_field = "name"
 
     create_space_button = Button(".one-sidebar-toolbar-button .oneicon-add-filled")
 

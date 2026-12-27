@@ -30,7 +30,6 @@ class SharesPage(SidebarPanelPage, VirtualizedListPage[SharesSidebarRecord]):
     panel_name = "shares"
     item_cls = SharesSidebarRecord
     item_selector_prefix = SHARES_SIDEBAR_SELECTOR_PREFIX
-    main_field = "name"
 
     shares_list = WebItemsSequence(".sidebar-shares .one-list-item", cls=SharesSidebarRecord)
 
