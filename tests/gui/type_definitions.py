@@ -71,7 +71,10 @@ PrivilegeGroupConfig = TypedDict(
 )
 type PrivilegesConfig = dict[str, PrivilegeGroupConfig]
 
-ListItemMainField = Literal["name", "description"]
+# name is for pages like GroupsPage, SharesPage etc,
+# description is for _ArchiveBrowser and source_file is for ArchiveRecallInformation
+type ListItemMainField = Literal["name", "description", "source_file"]
+
 type PageName = Literal[
     "data",
     "shares",

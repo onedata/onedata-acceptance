@@ -40,7 +40,6 @@ class SharesContentPage(Browser[SharesOptions]):
     item_selector_prefix = f"{SHARES_SELECTOR_PREFIX}:nth-of-type"
     item_cls = SharesOptions
     row_selector = None
-    default_scroll_shift = second_window_scroll_shift = 6
 
     no_shares_msg = Label(".content-info-content-container")
     name = Label(".file-browser .fb-breadcrumbs-dir > .truncate")
@@ -59,9 +58,6 @@ class SharesContentPage(Browser[SharesOptions]):
     switch_editor_markdown = Button(".btn-switch-editor-mode")
     editor_mode = Label(".btn-switch-editor-mode .text")
     link_type_selector = Button(".share-link-type-selector-trigger")
-
-    def get_visible_items(self) -> list[SharesOptions]:
-        return self.get_visible_shares_list()
 
     def get_all_rendered_items(self) -> Collection[SharesOptions]:
         return self.shares_list

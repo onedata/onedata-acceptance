@@ -8,6 +8,7 @@ import re
 import time
 from collections.abc import Callable, Sequence
 from contextlib import suppress
+from functools import partial
 from typing import Literal, overload
 
 from selenium.common.exceptions import (
@@ -37,9 +38,6 @@ from tests.gui.utils.common.modals import Modals
 from tests.gui.utils.common.modals.archives_modals.archive_audit_log import (
     ArchiveAuditLog,
 )
-from tests.gui.utils.common.modals.archives_modals.archive_recall_information import (
-    ArchiveRecallInformation,
-)
 from tests.gui.utils.core.base import NamedElement
 from tests.gui.utils.enums import ListElement
 from tests.gui.utils.generic import perform_action, transform
@@ -64,13 +62,12 @@ from tests.utils.utils import repeat_failed
 
 
 def assert_n_items_in_items_list(
-    page: ListPage | Browser,
+    page: ListPage,
     selenium: dict[str, WebDriver],
     browser_id: str,
     number: int | None,
     items_type: ListElement,
     main_field: ListItemMainField,
-    unique: bool = True,
 ) -> set[str]:
     driver = selenium[browser_id]
 
@@ -79,55 +76,41 @@ def assert_n_items_in_items_list(
     ):
         return set()
 
-    items = get_visible_items_list(page, items_type, main_field)
-    item_fields = [getattr(item, main_field) for item in items]
-
-    if unique:
-        seen_items = set()
-        while any(item not in seen_items for item in item_fields):
-            seen_items.update(item_fields)
-            driver.execute_script("arguments[0].scrollIntoView();", items[-1].web_elem)
-
-            items = get_visible_items_list(page, items_type, main_field)
-            item_fields = [getattr(item, main_field) for item in items]
-
-        actual_number = len(seen_items)
-        found_items: list[str] | set[str] = seen_items
+    if isinstance(page, VirtualizedListPage):
+        counted_items, item_names = page.count_items()
+        page.scroll_to_top(timeout=2 * WAIT_BACKEND)
+        seen_items = set(item_names)
     else:
-        # currently only DataPage space headers and SharesPage/SharesContentPage shares use a dedicated virtualized-list counter.
-        # When uniqueness is not required, counting all headers is sufficient;
-        # collecting their field values would be unnecessary.
-        if (
-            items_type
-            in [
-                ListElement.SPACES_HEADERS,
-                ListElement.SHARES,
-                ListElement.GROUPS_HEADERS,
-                ListElement.GROUPS,
-                ListElement.FILES,
-            ]
-            and number is not None
-            and isinstance(page, VirtualizedListPage)
-        ):
-            counted_items, _ = page.count_items()
-            assert counted_items == number, f"Counted {counted_items} but expected {number}"
-            page.scroll_to_top(timeout=2 * WAIT_BACKEND)
-            return set()
-
-        actual_number = len(item_fields)
-        found_items = item_fields
-        seen_items = set(item_fields)
+        seen_items = collect_list_item_fields_from_web_elements(
+            page, driver, items_type, main_field
+        )
+        counted_items = len(seen_items)
 
     if number is not None:
-        assert actual_number == number, (
-            f"There are {actual_number} items, but should be: {number}. All found"
-            f" items:\n {found_items}"
-        )
+        assert counted_items == number, f"Counted {counted_items} but expected {number}"
+
+    return seen_items
+
+
+def collect_list_item_fields_from_web_elements(
+    page: ListPage,
+    driver: WebDriver,
+    items_type: ListElement,
+    main_field: ListItemMainField,
+) -> set[str]:
+    seen_items: set[str] = set()
+    items = get_visible_items_list(page, items_type, main_field)
+    item_fields = {getattr(item, main_field) for item in items}
+    while item_fields - seen_items:
+        seen_items.update(item_fields)
+        driver.execute_script("arguments[0].scrollIntoView();", items[-1].web_elem)
+        items = get_visible_items_list(page, items_type, main_field)
+        item_fields = {getattr(item, main_field) for item in items}
     return seen_items
 
 
 def wait_for_initial_items_and_validate_empty_state(
-    page: ListPage | Browser,
+    page: ListPage,
     driver: WebDriver,
     number: int | None,
     items_type: ListElement,
@@ -228,7 +211,7 @@ def get_page_for_list(
 @wt(
     parsers.re(
         r"user of (?P<browser_id>.*) can see there are (?P<number>\d+)"
-        r" (?:(?P<unique>unique) )?(?P<items_type>.*)"
+        r" (?P<items_type>.*)"
         r" on the (?P<list_type>.*) list in the sidebar",
     ),
     converters={
@@ -240,15 +223,12 @@ def wt_assert_n_items_in_items_list(
     selenium: dict[str, WebDriver],
     browser_id: str,
     number: int,
-    unique: bool,
     items_type: ListElement,
     list_type: ListElement,
 ) -> None:
     driver = selenium[browser_id]
     page = get_page_for_list(list_type, driver)
-    assert_n_items_in_items_list(
-        page, selenium, browser_id, number, items_type, "name", unique=unique
-    )
+    assert_n_items_in_items_list(page, selenium, browser_id, number, items_type, "name")
 
 
 def get_last_item_number_in_table(driver: WebDriver) -> int:
@@ -332,22 +312,35 @@ def assert_logs_order_with_optional_logs(
 
 
 def scroll_and_get_columns(
-    modal: ArchiveRecallInformation | ArchiveAuditLog,
+    modal: ArchiveAuditLog,
     columns: list[str],
     main_column: str = "file",
 ) -> list[str]:
-    # The modal has to be a class that implements get_visible_rows_of_columns
-    checked_names = set()
-    columns = [transform(column) for column in columns]
-    stop_scrolling_flag = False
-    while not stop_scrolling_flag:
-        visible_elems = modal.get_visible_rows_of_columns(columns)
-        visible_names = visible_elems[main_column]
+    checked_names: set[str] = set()
+    initial_scroll, next_scroll = modal.get_scroll_anchors()
 
-        modal.scroll_by_press_space()
-        stop_scrolling_flag = not any(name not in checked_names for name in visible_names)
+    def scroll_render_succeeded(_: WebDriver, curr_names: list[str]) -> bool:
+        new_names = modal.get_rendered_column_values(columns)[main_column]
+        return set(curr_names) != set(new_names)
+
+    modal.trigger_first_render_using_scroll()
+
+    visible_names = modal.get_rendered_column_values(columns)[main_column]
+    checked_names.update(visible_names)
+    scroll_anchor = initial_scroll
+
+    while True:
+        modal.scroll_to_nth_type_selector(modal.item_selector_prefix, scroll_anchor)
+        try:
+            WebDriverWait(modal.driver, WAIT_FRONTEND).until(
+                partial(scroll_render_succeeded, curr_names=visible_names)
+            )
+        except TimeoutException:
+            return list(checked_names)
+
+        visible_names = modal.get_rendered_column_values(columns)[main_column]
         checked_names.update(visible_names)
-    return list(checked_names)
+        scroll_anchor = next_scroll
 
 
 def element_rect_stable(

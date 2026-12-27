@@ -28,6 +28,7 @@ class _ArchiveBrowser(Browser[DataRow]):
     column_headers = WebItemsSequence(
         ".archive-table-head-row .fb-table-secondary-col", cls=ArchiveColumnHeader
     )
+    main_field = "description"
 
     create_archive = Button(".hidden-xs .toolbar-buttons .oneicon-browser-archive-add")
     create_archive_elem = WebElement(".hidden-xs .toolbar-buttons .oneicon-browser-archive-add")

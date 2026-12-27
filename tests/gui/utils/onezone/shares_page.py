@@ -30,12 +30,8 @@ class SharesPage(SidebarPanelPage, VirtualizedListPage[SharesSidebarRecord]):
     panel_name = "shares"
     item_cls = SharesSidebarRecord
     item_selector_prefix = SHARES_SIDEBAR_SELECTOR_PREFIX
-    const_scroll_shift = 9
 
     shares_list = WebItemsSequence(".sidebar-shares .one-list-item", cls=SharesSidebarRecord)
-
-    def get_visible_items(self) -> list[SharesSidebarRecord]:
-        return self.get_visible_shares_list()
 
     def get_all_rendered_items(self) -> Collection[SharesSidebarRecord]:
         return self.shares_list
@@ -49,8 +45,3 @@ class SharesPage(SidebarPanelPage, VirtualizedListPage[SharesSidebarRecord]):
 
     def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
         return ScrollAnchors(20 if self._is_screen_size(ScreenSize.MEDIUM) else 24, 24)
-
-    def get_scroll_shift_for_window_number(self, window_id: int) -> int:
-        if window_id < 1:
-            raise ValueError("window_id must be at least 1")
-        return self.const_scroll_shift

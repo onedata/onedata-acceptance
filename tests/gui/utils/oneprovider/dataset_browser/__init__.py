@@ -9,7 +9,7 @@ from functools import partial
 from tests.gui.utils.core.base import PageObject
 from tests.gui.utils.core.web_elements import Label, WebItem
 
-from ..browser import Browser
+from ..browser import BROWSER_ROW_SELECTOR_PREFIX, Browser
 from .data_row import DataRow
 
 
@@ -20,6 +20,7 @@ class DatasetColumnHeader(PageObject):
 class _DatasetBrowser(Browser[DataRow]):
     item_cls = DataRow
     column_header_cls = DatasetColumnHeader
+    item_selector_prefix = f".dataset-browser {BROWSER_ROW_SELECTOR_PREFIX}:nth-of-type"
 
     def __str__(self) -> str:
         return f"dataset browser in {self.parent}"

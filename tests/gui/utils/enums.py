@@ -113,6 +113,7 @@ class ListElement(StrEnum):
     LAMBDAS = "lambdas"
     WORKFLOWS = "workflows"
     MARKETPLACE_SPACES = "marketplace spaces"
+    ARCHIVES = "archives"
 
 
 class HostPattern(Enum):

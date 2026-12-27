@@ -72,7 +72,6 @@ class GroupsPage(SidebarPanelPage, VirtualizedListPage[GroupHeader]):
     panel_name = "groups"
     item_selector_prefix = GROUP_HEADER_SELECTOR_PREFIX
     item_cls = GroupHeader
-    const_scroll_shift = 9
 
     groups_list = WebItemsSequence(".sidebar-groups .one-list>.one-list-item.clickable", cls=Group)
     groups_headers_list = WebItemsSequence(
@@ -104,14 +103,11 @@ class GroupsPage(SidebarPanelPage, VirtualizedListPage[GroupHeader]):
                 return group.name
         return None
 
-    def get_visible_items(self) -> list[GroupHeader]:
-        return self.get_visible_groups_headers_list()
-
     def get_all_rendered_items(self) -> Collection[GroupHeader]:
         return self.groups_headers_list
 
-    def scroll_to_list_top(self) -> None:
-        self.scroll_to_top()
+    def scroll_to_list_top(self, timeout: float = WAIT_FRONTEND) -> None:
+        self.scroll_to_top(timeout=timeout)
 
     @repeat_failed(timeout=WAIT_FRONTEND)
     def get_visible_groups_headers_list(self) -> list[GroupHeader]:
@@ -119,8 +115,3 @@ class GroupsPage(SidebarPanelPage, VirtualizedListPage[GroupHeader]):
 
     def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
         return ScrollAnchors(24, 24)
-
-    def get_scroll_shift_for_window_number(self, window_id: int) -> int:
-        if window_id < 1:
-            raise ValueError("window_id must be at least 1")
-        return self.const_scroll_shift

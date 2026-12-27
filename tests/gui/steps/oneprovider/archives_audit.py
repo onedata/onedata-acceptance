@@ -15,9 +15,10 @@ from typing import cast
 import yaml
 from selenium.webdriver.remote.webdriver import WebDriver
 
-from tests.gui.constants import WAIT_FRONTEND
+from tests.gui.constants import WAIT_BACKEND, WAIT_FRONTEND
 from tests.gui.steps.common.common import scroll_and_get_columns
 from tests.gui.utils import Modals
+from tests.gui.utils.common.modals.archives_modals.archive_audit_log import ArchiveAuditLog
 from tests.gui.utils.generic import transform
 from tests.gui.utils.text import ELEMENTS_SEQUENCE_PATTERN, parse_elements_sequence
 from tests.type_definitions import SeleniumDrivers
@@ -38,16 +39,17 @@ ARCHIVE_PATH_SEPARATOR: str = "›"
         "fields": parse_elements_sequence,
     },
 )
+@repeat_failed(timeout=WAIT_BACKEND, interval=1)
 def assert_number_of_first_non_empty_column_content(
     selenium: SeleniumDrivers, fields: list[str], browser_id: str, number: str
 ) -> None:
     expected_number = int(number)
     driver = selenium[browser_id]
     columns_names = [transform(field) for field in fields]
+    modal: ArchiveAuditLog = Modals(driver).archive_audit_log
 
     # Because files names repeat, files names must be first loaded in order to
     # add annotations to them
-    modal = Modals(driver).archive_audit_log
     _ = scroll_and_get_columns(modal, columns_names)
     scroll_to_top_in_archive_audit_log(browser_id, selenium)
 
