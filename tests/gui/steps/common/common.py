@@ -42,6 +42,7 @@ from tests.gui.utils.core.base import NamedElement
 from tests.gui.utils.enums import ListElement
 from tests.gui.utils.generic import perform_action, transform
 from tests.gui.utils.oneprovider.browser import Browser
+from tests.gui.utils.onezone import SidebarPanel
 from tests.gui.utils.onezone.automation_page import AutomationPage
 from tests.gui.utils.onezone.clusters_page import ClustersPage
 from tests.gui.utils.onezone.data_page import DataPage
@@ -521,5 +522,5 @@ def get_onezone_subpage(driver: WebDriver, page_name: PageName) -> SidebarPanelP
 
 def get_onezone_subpage(driver: WebDriver, page_name: PageName) -> SidebarPanelPage:
     oz_page = OZLoggedIn(driver)
-    oz_page.open_panel(OZLoggedIn.get_page_class(page_name))
+    oz_page.open_panel(SidebarPanel.get_page_class(page_name))
     return getattr(oz_page, page_name)

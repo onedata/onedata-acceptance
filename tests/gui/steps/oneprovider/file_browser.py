@@ -22,7 +22,9 @@ from tests.gui.constants import WAIT_BACKEND, WAIT_FRONTEND
 from tests.gui.steps.common.common import assert_n_items_in_items_list
 from tests.gui.steps.common.miscellaneous import press_enter_on_active_element
 from tests.gui.steps.common.url import refresh_site
-from tests.gui.steps.modals.details_modal import assert_tab_in_modal
+from tests.gui.steps.modals.details_modal import (
+    assert_tab_in_modal,
+)
 from tests.gui.steps.modals.modal import click_modal_button
 from tests.gui.steps.oneprovider.data_tab import assert_browser_in_tab_in_op
 from tests.gui.type_definitions import Clipboard, TarTree, TmpMemory, WhichBrowser

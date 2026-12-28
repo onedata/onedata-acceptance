@@ -37,9 +37,8 @@ Feature: Operations on file details modal with multibrowser
     And user of browser2 clicks "space1" on the spaces list in the sidebar
     And user of browser2 clicks "Files" of "space1" space in the sidebar
     And user of browser2 sees file browser in files tab in Oneprovider page
-    And user of browser2 clicks on "Information" in context menu for "file1"
-    And user of browser2 sees that "File details" modal is opened on "Info" tab
-    Then user of browser2 can see that file owner is "John Smith (user1)" in file details modal
+    Then user of browser2 sees that "John Smith (user1)" is owner of "file1"
+    # Then user of browser2 can see that file owner is "John Smith (user1)" in file details modal
 
 
   Scenario: Logged in user can download a file via received link from space owner

@@ -219,7 +219,7 @@ def assert_main_tab_disabled(selenium: SeleniumDrivers, browser_id: str, tab: st
     driver = selenium[browser_id]
     oz_page = OZLoggedIn(driver)
     oz_page.expand_panel_if_needed()
-    assert oz_page.is_panel_disabled(cast(PageName, tab.lower())), (
+    assert oz_page.is_given_panel_in_state(cast(PageName, tab.lower()), "disabled"), (
         f"tab {tab} should be disabled but is not"
     )
 

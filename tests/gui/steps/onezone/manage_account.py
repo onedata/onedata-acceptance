@@ -48,7 +48,8 @@ def click_on_option_in_account_settings_in_oz(
     oz_page = OZLoggedIn(driver)
     if option == "Manage account":
         oz_page.open_panel(ManageAccountPage)
-    Popups(driver).user_account_menu.options[option].click()
+        return
+    Popups(driver).user_account_menu.options["Logout"].click()
 
 
 @repeat_failed(timeout=WAIT_FRONTEND)

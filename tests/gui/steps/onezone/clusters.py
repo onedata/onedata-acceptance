@@ -331,7 +331,7 @@ def go_to_agreement_page(
     oz_page = OZLoggedIn(driver)
 
     # TODO: VFS-13725 user cannot go to terms of use while on Clusters Sidebar Panel page
-    if oz_page.is_panel_active("clusters"):
+    if oz_page.is_given_panel_in_state("clusters", "active"):
         get_onezone_subpage(driver, "data")
 
     oz_page.expand_panel_if_needed()
