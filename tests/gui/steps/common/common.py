@@ -321,12 +321,12 @@ def scroll_and_get_columns(
     initial_scroll, next_scroll = modal.get_scroll_anchors()
 
     def scroll_render_succeeded(_: WebDriver, curr_names: list[str]) -> bool:
-        new_names = modal.get_rendered_column_values(columns)[main_column]
+        new_names = modal.get_element_names(columns)[main_column]
         return set(curr_names) != set(new_names)
 
     modal.trigger_first_render_using_scroll()
 
-    visible_names = modal.get_rendered_column_values(columns)[main_column]
+    visible_names = modal.get_element_names(columns)[main_column]
     checked_names.update(visible_names)
     scroll_anchor = initial_scroll
 
@@ -339,7 +339,7 @@ def scroll_and_get_columns(
         except TimeoutException:
             return list(checked_names)
 
-        visible_names = modal.get_rendered_column_values(columns)[main_column]
+        visible_names = modal.get_element_names(columns)[main_column]
         checked_names.update(visible_names)
         scroll_anchor = next_scroll
 

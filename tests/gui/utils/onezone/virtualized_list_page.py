@@ -18,9 +18,9 @@ from tests.gui.constants import RESPONSIVE_LAYOUT_DELAY, WAIT_FRONTEND, ScreenSi
 from tests.gui.type_definitions import ListItemMainField
 from tests.gui.utils.core import scroll_to_css_selector
 from tests.gui.utils.core.base import NamedElement
-from tests.gui.utils.core.web_elements import Label
 from tests.gui.utils.oneprovider.browser_row import BrowserRow
 from tests.gui.utils.onezone.generic_page import ListPage
+from tests.gui.utils.text import transform
 
 
 @dataclass
@@ -98,19 +98,35 @@ class VirtualizedListPage[T: NamedElement | BrowserRow](ListPage):
             and abs(actual_size.height - expected_size.height) <= WINDOW_SIZE_TOLERANCE
         )
 
-    def get_element_names(self) -> list[str]:
-        main_field_label: Label = getattr(self.item_cls, self.main_field)
-        main_field_css_sel = main_field_label.css_selector
+    def get_element_names(self, column_names: list[str] | None = None) -> dict[str, list[str]]:
+        transformed_column_names = [
+            transform(column) for column in set((column_names or []) + [self.main_field])
+        ]
 
-        return self.driver.execute_script(
+        column_values: dict[str, list[str]] = {column: [] for column in transformed_column_names}
+
+        column_selectors = [
+            getattr(self.item_cls, column).css_selector for column in transformed_column_names
+        ]
+
+        rows = self.driver.execute_script(
             """
-            return Array.from(document.querySelectorAll(arguments[0]))
-                .map(row => row.querySelector(arguments[1])?.textContent.trim())
-                .filter(Boolean);
+            const [rowSelector, columnSelectors] = arguments;
+            return Array.from(document.querySelectorAll(rowSelector))
+                .map(row => columnSelectors.map(
+                    selector => row.querySelector(selector)?.textContent.trim()
+                ))
+                .filter(values => values.every(Boolean));
             """,
             self.item_selector_prefix.removesuffix(":nth-of-type"),
-            main_field_css_sel,
+            column_selectors,
         )
+
+        for row in rows:
+            for column_name, column_value in zip(transformed_column_names, row, strict=True):
+                column_values[column_name].append(column_value)
+
+        return column_values
 
     @abstractmethod
     def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
@@ -150,7 +166,7 @@ class VirtualizedListPage[T: NamedElement | BrowserRow](ListPage):
             return set(curr_names) != set(new_names)
 
         while True:
-            current_names = self.get_element_names()
+            current_names = self.get_element_names()[self.main_field]
             first_new_idx = next(
                 (i for i, name in enumerate(current_names) if name not in seen_names),
                 None,
@@ -179,13 +195,13 @@ class VirtualizedListPage[T: NamedElement | BrowserRow](ListPage):
         seen_names: set[str] = set()
 
         def scroll_render_succeeded(_: WebDriver, curr_names: list[str]) -> bool:
-            new_names = self.get_element_names()
+            new_names = self.get_element_names()[self.main_field]
             return set(curr_names) != set(new_names)
 
         initial_scroll_anchor, next_scroll_anchor = self.get_scroll_anchors()
         self.trigger_first_render_using_scroll()
 
-        current_names = self.get_element_names()
+        current_names = self.get_element_names()[self.main_field]
         seen_names.update(current_names)
         scroll_anchor = initial_scroll_anchor
 
@@ -198,6 +214,6 @@ class VirtualizedListPage[T: NamedElement | BrowserRow](ListPage):
             except TimeoutException:
                 return len(seen_names), sorted(seen_names)
 
-            current_names = self.get_element_names()
+            current_names = self.get_element_names()[self.main_field]
             seen_names.update(current_names)
             scroll_anchor = next_scroll_anchor
