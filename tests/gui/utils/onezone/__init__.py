@@ -141,7 +141,10 @@ class OZLoggedIn:
         ActionChains(self.web_elem).move_to_element(self._sidebar_menu).perform()
         self._wait_for_panel_to_expand()
 
-    def open_panel(self, page_cls: SidebarPanelPage | UploadsPage | ManageAccountPage) -> None:
+    def open_panel(
+        self, page_cls: type[SidebarPanelPage | UploadsPage | ManageAccountPage]
+    ) -> None:
+
         if issubclass(page_cls, SidebarPanelPage):
             panel_name = page_cls.panel_name
 
@@ -154,13 +157,12 @@ class OZLoggedIn:
 
             self.click_on_sidebar_menu_panel(panel_name)
 
-        if page_cls is ManageAccountPage:
+        elif page_cls is ManageAccountPage:
             self.expand_panel_if_needed()
             hover_and_click(self.web_elem, self.sidebar_account_icons.profile.web_elem)
             perform_action(Popups(self.web_elem).user_account_menu.options["Manage account"].click)
-            return
 
-        if page_cls is UploadsPage:
+        elif page_cls is UploadsPage:
             self.sidebar_account_icons.uploads.click()
 
     @property
