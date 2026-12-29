@@ -87,6 +87,7 @@ from tests.type_definitions import Hosts, SeleniumDrivers
 from tests.utils.bdd_utils import given, parsers, wt
 from tests.utils.entities_setup.spaces import init_storage
 from tests.utils.user_utils import Users
+from tests.utils.utils import repeat_failed
 
 
 def write_text_to_jump_input_and_wait_until_applied(
@@ -832,6 +833,8 @@ def open_modal_for_file_browser_item(
     wt_wait_for_modal_to_appear(selenium, browser_id, modal_name, tmp_memory)
 
 
+@wt(parsers.parse('user of {browser_id} sees that "{owner}" is owner of "{file_name}"'))
+@repeat_failed(attempts=5, interval=1)
 def check_file_owner(
     selenium: SeleniumDrivers,
     browser_id: str,
@@ -841,11 +844,15 @@ def check_file_owner(
 ) -> None:
     option = "Information"
     modal_name = "File details"
-
     click_menu_for_elem_in_browser(selenium, browser_id, file_name, tmp_memory)
     click_option_in_data_row_menu_in_browser(selenium, browser_id, option)
     wt_wait_for_modal_to_appear(selenium, browser_id, modal_name, tmp_memory)
-    check_file_owner_in_file_details_modal(selenium, browser_id, owner)
+    try:
+        check_file_owner_in_file_details_modal(selenium, browser_id, owner)
+    except AssertionError:
+        refresh_site(selenium, [browser_id])
+        assert_browser_in_tab_in_op(selenium, browser_id, tmp_memory, WhichBrowser.FILE_BROWSER)
+        raise
     close_modal(selenium, browser_id, modal_name)
 
 

@@ -22,7 +22,9 @@ from tests.gui.constants import WAIT_BACKEND, WAIT_FRONTEND
 from tests.gui.steps.common.common import assert_n_items_in_items_list
 from tests.gui.steps.common.miscellaneous import press_enter_on_active_element
 from tests.gui.steps.common.url import refresh_site
-from tests.gui.steps.modals.details_modal import assert_tab_in_modal
+from tests.gui.steps.modals.details_modal import (
+    assert_tab_in_modal,
+)
 from tests.gui.steps.modals.modal import click_modal_button
 from tests.gui.steps.oneprovider.data_tab import assert_browser_in_tab_in_op
 from tests.gui.type_definitions import Clipboard, TarTree, TmpMemory, WhichBrowser
@@ -448,7 +450,7 @@ def confirm_rename_directory(selenium: SeleniumDrivers, browser_id: str, option:
         r"user of (?P<browser_id>.+?)(?: (?P<carefully>carefully))?"
         r" scrolls to the bottom of "
         r"(?P<which_browser>file browser|archive file browser|"
-        r"dataset archive browser|archive recall browser) "
+        r"dataset archive browser|archive recall browser|dataset file browser) "
         r"and sees there are (?P<count>.+?) files"
     ),
     converters={"which_browser": WhichBrowser, "carefully": bool},

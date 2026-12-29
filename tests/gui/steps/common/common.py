@@ -42,6 +42,7 @@ from tests.gui.utils.core.base import NamedElement
 from tests.gui.utils.enums import ListElement
 from tests.gui.utils.generic import perform_action, transform
 from tests.gui.utils.oneprovider.browser import Browser
+from tests.gui.utils.onezone import SidebarPanel
 from tests.gui.utils.onezone.automation_page import AutomationPage
 from tests.gui.utils.onezone.clusters_page import ClustersPage
 from tests.gui.utils.onezone.data_page import DataPage
@@ -158,7 +159,7 @@ def get_visible_items_list(
     items_type: ListElement,
     main_field: ListItemMainField = "name",
 ) -> Sequence[NamedElement]:
-    items_type_str = transform(items_type.value)
+    items_type_str = transform(items_type) if items_type is not ListElement.ARCHIVES else "files"
     elements_list = getattr(page, f"{items_type_str}_list")
     if isinstance(page, Browser):
         return page.get_visible_file_rows(elements_list, main_field)
@@ -320,12 +321,12 @@ def scroll_and_get_columns(
     initial_scroll, next_scroll = modal.get_scroll_anchors()
 
     def scroll_render_succeeded(_: WebDriver, curr_names: list[str]) -> bool:
-        new_names = modal.get_rendered_column_values(columns)[main_column]
+        new_names = modal.get_element_names(columns)[main_column]
         return set(curr_names) != set(new_names)
 
     modal.trigger_first_render_using_scroll()
 
-    visible_names = modal.get_rendered_column_values(columns)[main_column]
+    visible_names = modal.get_element_names(columns)[main_column]
     checked_names.update(visible_names)
     scroll_anchor = initial_scroll
 
@@ -338,7 +339,7 @@ def scroll_and_get_columns(
         except TimeoutException:
             return list(checked_names)
 
-        visible_names = modal.get_rendered_column_values(columns)[main_column]
+        visible_names = modal.get_element_names(columns)[main_column]
         checked_names.update(visible_names)
         scroll_anchor = next_scroll
 
@@ -521,5 +522,5 @@ def get_onezone_subpage(driver: WebDriver, page_name: PageName) -> SidebarPanelP
 
 def get_onezone_subpage(driver: WebDriver, page_name: PageName) -> SidebarPanelPage:
     oz_page = OZLoggedIn(driver)
-    oz_page.open_panel(OZLoggedIn.get_page_class(page_name))
+    oz_page.open_panel(SidebarPanel.get_page_class(page_name))
     return getattr(oz_page, page_name)

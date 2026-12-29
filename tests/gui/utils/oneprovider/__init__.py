@@ -34,6 +34,9 @@ class OPLoggedIn:
     archive_file_browser = ArchiveFileBrowser(
         ".content-space-datasets .dataset-archives-browser .filesystem-browser"
     )
+    dataset_file_browser = ArchiveFileBrowser(
+        ".dataset-archives-browser .archive-filesystem-browser"
+    )
     archive_browser = ArchiveBrowser(".content-space-datasets .archive-browser")
     archive_container = ArchiveContainer(".archive-browser-container")
     provider_configuration = ProviderConfiguration(".provider-config")

@@ -31,6 +31,7 @@ class WhichBrowser(StrEnum):
     SHARES_FILE_BROWSER = "share's file browser"
     DATASET_ARCHIVE_BROWSER = "dataset archive browser"
     ARCHIVE_RECALL_BROWSER = "archive recall browser"
+    DATASET_FILE_BROWSER = "dataset file browser"
 
 
 type TmpMemory = defaultdict[str, dict[str, Any]]

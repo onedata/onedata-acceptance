@@ -5,15 +5,22 @@ __copyright__ = "Copyright (C) 2026 Onedata (onedata.org)"
 __license__ = "This software is released under the MIT license cited in LICENSE.txt"
 
 from functools import partial
+from typing import override
 
 from tests.gui.utils.core.web_elements import WebItem
+from tests.gui.utils.onezone.virtualized_list_page import ScrollAnchors
 
-from ..browser import Browser
+from ..browser import BROWSER_ROW_SELECTOR_PREFIX, Browser
 from .data_row import DataRow
 
 
 class _ArchiveRecallBrowser(Browser[DataRow]):
     item_cls = DataRow
+    item_selector_prefix = f".archive-recall-browser {BROWSER_ROW_SELECTOR_PREFIX}:nth-of-type"
+
+    @override
+    def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
+        return ScrollAnchors(14, 14)
 
 
 ArchiveRecallBrowser = partial(WebItem, cls=_ArchiveRecallBrowser)
