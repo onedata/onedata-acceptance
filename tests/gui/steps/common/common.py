@@ -159,7 +159,7 @@ def get_visible_items_list(
     items_type: ListElement,
     main_field: ListItemMainField = "name",
 ) -> Sequence[NamedElement]:
-    items_type_str = transform(items_type.value)
+    items_type_str = transform(items_type) if items_type is not ListElement.ARCHIVES else "files"
     elements_list = getattr(page, f"{items_type_str}_list")
     if isinstance(page, Browser):
         return page.get_visible_file_rows(elements_list, main_field)

@@ -14,6 +14,7 @@ from tests.gui.utils.core.web_elements import (
     WebItem,
     WebItemsSequence,
 )
+from tests.gui.utils.onezone.virtualized_list_page import ScrollAnchors
 
 from ..browser import Browser
 from .data_row import DataRow
@@ -33,6 +34,9 @@ class _ArchiveBrowser(Browser[DataRow]):
     create_archive = Button(".hidden-xs .toolbar-buttons .oneicon-browser-archive-add")
     create_archive_elem = WebElement(".hidden-xs .toolbar-buttons .oneicon-browser-archive-add")
     create_a_new_archive = Button(".empty-archives-create-action")
+
+    def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
+        return ScrollAnchors(14, 14)
 
     def __str__(self) -> str:
         return f"archive browser in {self.parent}"

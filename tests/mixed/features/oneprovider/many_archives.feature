@@ -65,7 +65,8 @@ Feature: Management of a great number of archives
 
     And user of browser clicks and presses enter on archive with description: "first archive" on archives list in dataset archive browser
     And user of browser clicks and presses enter on item named "dir1" in dataset archive browser
-    Then user of browser scrolls to the bottom of dataset archive browser and sees there are 100 files
+    And user of browser sees dataset file browser in archives tab in Oneprovider page
+    Then user of browser scrolls to the bottom of dataset file browser and sees there are 100 files
 
 
   Scenario: User can see correct number of created archives in dataset archive browser

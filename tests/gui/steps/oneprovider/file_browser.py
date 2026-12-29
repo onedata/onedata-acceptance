@@ -450,7 +450,7 @@ def confirm_rename_directory(selenium: SeleniumDrivers, browser_id: str, option:
         r"user of (?P<browser_id>.+?)(?: (?P<carefully>carefully))?"
         r" scrolls to the bottom of "
         r"(?P<which_browser>file browser|archive file browser|"
-        r"dataset archive browser|archive recall browser) "
+        r"dataset archive browser|archive recall browser|dataset file browser) "
         r"and sees there are (?P<count>.+?) files"
     ),
     converters={"which_browser": WhichBrowser, "carefully": bool},

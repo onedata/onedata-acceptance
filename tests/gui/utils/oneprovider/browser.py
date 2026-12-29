@@ -7,7 +7,7 @@ __copyright__ = "Copyright (C) 2026 Onedata (onedata.org)"
 __license__ = "This software is released under the MIT license cited in LICENSE.txt"
 
 from collections.abc import Collection, Iterable
-from typing import ClassVar, Literal
+from typing import ClassVar, Literal, override
 
 from selenium.webdriver import ActionChains
 from selenium.webdriver.common.keys import Keys
@@ -87,9 +87,11 @@ class Browser[T: NamedElement](VirtualizedListPage[T]):
     ) -> None:
         super().scroll_to_top(timeout, selector)
 
+    @override
     def scroll_to_list_top(self, timeout: float = WAIT_BACKEND) -> None:
         self.scroll_to_top(timeout=timeout)
 
+    @override
     def get_initial_and_next_scroll_anchors(self) -> ScrollAnchors:
         return ScrollAnchors(20, 20)
 
