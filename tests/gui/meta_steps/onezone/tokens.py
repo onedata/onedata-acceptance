@@ -9,6 +9,11 @@ __license__ = "This software is released under the MIT license cited in LICENSE.
 import time
 
 import yaml
+from selenium.common.exceptions import (
+    ElementClickInterceptedException,
+    NoSuchElementException,
+    StaleElementReferenceException,
+)
 
 from tests.gui.constants import WAIT_FRONTEND
 from tests.gui.meta_steps.oneprovider.data import (
@@ -70,8 +75,11 @@ from tests.gui.steps.onezone.tokens import (
 from tests.gui.type_definitions import Clipboard, TmpMemory
 from tests.gui.utils import Modals, OZLoggedIn
 from tests.gui.utils.common.popups.generic import AlertPopup
+from tests.gui.utils.core.web_objects import PageObjectsSequence
 from tests.gui.utils.generic import perform_action
 from tests.gui.utils.onezone.token_caveats import TokenCaveats
+from tests.gui.utils.onezone.tokens_page import TokenRow
+from tests.gui.utils.web_elem_utils import hover_and_click
 from tests.type_definitions import Hosts, SeleniumDrivers
 from tests.utils.bdd_utils import given, parsers, wt
 from tests.utils.user_utils import Users
@@ -881,14 +889,27 @@ def remove_token(selenium: SeleniumDrivers, browser_id: str, token_name: str) ->
 @wt(parsers.parse("user of {browser_id} removes all tokens"))
 def remove_all_tokens(selenium: SeleniumDrivers, browser_id: str) -> None:
     driver = selenium[browser_id]
-    tokens = perform_action(lambda: get_onezone_subpage(driver, "tokens").sidebar.tokens)
-    if len(tokens):
-        tokens[0].click()
+    tokens: PageObjectsSequence[TokenRow] = perform_action(
+        lambda: get_onezone_subpage(driver, "tokens").sidebar.tokens
+    )
 
-        for token in OZLoggedIn(driver).tokens.sidebar.tokens:
+    if not len(tokens):
+        return
+
+    hover_and_click(driver, tokens[0].icon)
+
+    for token in OZLoggedIn(driver).tokens.sidebar.tokens:
+        try:
             token.menu_button.click()
-            click_option_for_token_row_menu(driver, "remove")
-            click_modal_button(selenium, browser_id, "Remove", "Remove token")
+        except (
+            ElementClickInterceptedException,
+            StaleElementReferenceException,
+            NoSuchElementException,
+        ):
+            hover_and_click(driver, token.menu_button.web_elem)
+
+        click_option_for_token_row_menu(driver, "remove")
+        click_modal_button(selenium, browser_id, "Remove", "Remove token")
 
 
 @wt(
