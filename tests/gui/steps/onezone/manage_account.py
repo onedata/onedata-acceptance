@@ -20,7 +20,6 @@ from tests.utils.utils import repeat_failed
 def open_manage_account_page(selenium: SeleniumDrivers, browser_id: str) -> None:
     oz_page = OZLoggedIn(selenium[browser_id])
     oz_page.open_panel(ManageAccountPage)
-    oz_page.expand_panel_if_needed()
 
 
 @wt(parsers.parse("user of {browser_id} expands account settings dropdown in the sidebar"))
@@ -52,10 +51,13 @@ def click_on_option_in_account_settings_in_oz(
     Popups(driver).user_account_menu.options["Logout"].click()
 
 
+@wt(parsers.parse("user of {browser_id} logs out from Onezone Emergency panel"))
 @repeat_failed(timeout=WAIT_FRONTEND)
 def click_emergency_panel_logout(selenium: SeleniumDrivers, browser_id: str) -> None:
     driver = selenium[browser_id]
-    button = OZLoggedIn(driver).profile.logout.web_elem
+    oz_page = OZLoggedIn(driver)
+    oz_page.expand_panel_if_needed()
+    button = oz_page.profile.logout.web_elem
     hover_and_click(driver, button)
 
 

@@ -28,7 +28,6 @@ from tests.gui.steps.oneprovider.data_tab import (
 )
 from tests.gui.steps.onezone.manage_account import (
     click_edit_password_form,
-    click_emergency_panel_logout,
     click_on_option_in_account_settings_in_oz,
     confirm_password_change,
     confirm_username_change,
@@ -310,15 +309,8 @@ def search_for_members(
 
 @wt(parsers.parse("user of {browser_id} logs out from Onezone page"))
 def logout_from_onezone_page(selenium: SeleniumDrivers, browser_id: str) -> None:
-    open_manage_account_page(selenium, browser_id)
     expand_account_settings_in_oz(selenium, browser_id)
     click_on_option_in_account_settings_in_oz(selenium, browser_id, "Logout")
-
-
-@wt(parsers.parse("user of {browser_id} logs out from Onezone Emergency panel"))
-def logout_from_onezone_emergency_panel(selenium: SeleniumDrivers, browser_id: str) -> None:
-    open_manage_account_page(selenium, browser_id)
-    click_emergency_panel_logout(selenium, browser_id)
 
 
 @wt(parsers.parse("user of {browser_id} changes {username} username to {new_username}"))
@@ -330,8 +322,6 @@ def change_username(
     users: Users,
 ) -> None:
     open_manage_account_page(selenium, browser_id)
-    expand_account_settings_in_oz(selenium, browser_id)
-    click_on_option_in_account_settings_in_oz(selenium, browser_id, "Manage account")
     start_username_change(selenium, browser_id)
     enter_new_username(selenium, browser_id, new_username)
     confirm_username_change(selenium, browser_id)
@@ -348,8 +338,6 @@ def change_password(
 ) -> None:
     cur_passwd = users[username].password
     open_manage_account_page(selenium, browser_id)
-    expand_account_settings_in_oz(selenium, browser_id)
-    click_on_option_in_account_settings_in_oz(selenium, browser_id, "Manage account")
     click_edit_password_form(selenium, browser_id)
     enter_password_change_values(selenium, browser_id, cur_passwd, new_password)
     confirm_password_change(selenium, browser_id)
